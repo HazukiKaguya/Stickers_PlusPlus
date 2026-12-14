@@ -1,0 +1,36 @@
+/* 60 px 的固定点击区域始终占位，只有实际加载的图片启动旋转动画。 */
+.stickerpp-image-panel { line-height: 0; }
+.stickerpp-image-panel button.stickerpp-tile {
+    position: relative; display: inline-block; box-sizing: border-box; vertical-align: top;
+    width: 60px; height: 60px; min-width: 0; min-height: 0; padding: 0; margin: 0;
+    background: transparent; border: 0; border-radius: 9px; box-shadow: none;
+    appearance: none; cursor: pointer; opacity: 1; line-height: 0;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.stickerpp-tile .stickerpp-smile {
+    display: block; width: 60px; height: 60px; object-fit: scale-down; padding: 0;
+    border: 0; margin: 0; visibility: hidden;
+}
+.stickerpp-tile:not([data-state="ready"])::before {
+    content: ""; position: absolute; inset: 3px; border-radius: 8px;
+    background-color: rgba(103, 134, 169, .09);
+}
+.stickerpp-tile[data-state="loading"]::after, .stickerpp-tile[data-state="error"]::after {
+    content: ""; position: absolute; inset: 19px;
+    background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b82ce' stroke-width='2.5'%3E%3Ccircle cx='12' cy='12' r='9' opacity='.2'/%3E%3Cpath d='M12 3a9 9 0 0 1 9 9' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.stickerpp-tile[data-state="loading"]::after { animation: stickerpp-rotate .85s linear infinite; }
+.stickerpp-image-panel button.stickerpp-tile:disabled { cursor: progress; opacity: 1; }
+.stickerpp-tile[data-state="error"]::before { background-color: rgba(220, 119, 44, .11); }
+.stickerpp-tile[data-state="error"]::after {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cc7024' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10a8 8 0 1 0-1 7M20 4v6h-6'/%3E%3C/svg%3E");
+}
+.stickerpp-tile[data-state="ready"] .stickerpp-smile { visibility: visible; animation: stickerpp-appear .12s ease-out; }
+.stickerpp-image-panel button.stickerpp-tile:is(:enabled:hover, :focus-visible) {
+    outline: 2px solid var(--spp-focus, #4386ca); outline-offset: -2px;
+}
+@keyframes stickerpp-rotate { to { transform: rotate(360deg); } }
+@keyframes stickerpp-appear { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+    .stickerpp-tile[data-state="loading"]::after, .stickerpp-tile[data-state="ready"] .stickerpp-smile { animation: none; }
+}

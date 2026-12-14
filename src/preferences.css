@@ -1,0 +1,157 @@
+/* 设置正文由 dialog 的 slot 承载，单独隔离论坛表格、按钮和表单的排版规则。 */
+#spp-preferences.stickerpp-conf-panel {
+    display: grid; grid-template-columns: 178px minmax(0, 1fr); width: 100%; min-height: 0;
+    padding: 0; margin: 0; background: var(--spp-paper); border: 0; max-height: 100%;
+}
+#spp-preferences :is(div, span, section, small, h3, label, input, select, progress) { box-sizing: border-box; min-width: 0; }
+#spp-preferences :is(div,section,label,small,h3) { font-family: var(--spp-font); text-align: start; color: inherit; background-image: none; border: 0; margin: 0; padding: 0; letter-spacing: normal; }
+#spp-preferences .spp-pref-side {
+    padding: 18px 12px; border-right: 1px solid var(--spp-border); background: var(--spp-layer);
+    display: flex; justify-content: space-between; flex-direction: column; gap: 18px;
+}
+#spp-preferences .spp-pref-nav { display: grid; gap: 6px; }
+#spp-preferences .spp-pref-nav button {
+    gap: 11px; padding: 12px 14px; justify-content: start; --spp-type: 14px;
+}
+#spp-preferences .spp-pref-nav button[aria-selected="true"] {
+    --spp-fill: var(--spp-wash); --spp-fg: var(--spp-accent); font-weight: 650 !important;
+}
+#spp-preferences .spp-pref-nav button[role="tab"]:focus-visible { outline-offset: -3px; }
+#spp-preferences .spp-pref-about { padding-left: 14px; color: var(--spp-soft); font-size: 12px; }
+#spp-preferences .spp-pref-pages { padding: 23px 27px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+#spp-preferences h3 {
+    margin: 0 0 10px; font-size: 16px; font-weight: 700; line-height: 1.5;
+}
+#spp-preferences * + h3 { margin-top: 19px; padding-top: 17px; border-top: 1px solid var(--spp-border); }
+#spp-preferences small {
+    display: block; color: var(--spp-soft); margin-top: 3px; font-size: 12px; line-height: 1.55;
+}
+#spp-preferences :is(.spp-pref-row,.spp-pref-toggle,.spp-line,.spp-bulk,.spp-reset-area) {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+}
+#spp-preferences .spp-pref-row { min-height: 38px; flex-wrap: wrap; margin: 4px 0; }
+#spp-preferences .spp-pref-row h3 { margin: 0; }
+#spp-preferences .spp-syntax { margin-top: 18px; gap: 10px; }
+#spp-preferences :is(.spp-syntax > div:first-child,.spp-online-summary) { flex: 1 1 175px; }
+#spp-preferences b { font-weight: 550; }
+#spp-preferences .spp-online-names { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#spp-preferences .spp-format { display: flex; padding: 3px; background: var(--spp-layer); border-radius: 11px; width: 205px; }
+#spp-preferences .spp-format label { position: relative; flex: 1; }
+#spp-preferences .spp-format input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; opacity: 0; }
+#spp-preferences .spp-format span {
+    display: block; text-align: center; padding: 7px 3px; font-size: 13px;
+    color: var(--spp-soft); border-radius: 8px;
+}
+#spp-preferences .spp-format :checked + span {
+    color: var(--spp-accent); background: var(--spp-paper); font-weight: 650; box-shadow: 0 1px 4px #24214922;
+}
+#spp-preferences .spp-format :focus-visible + span { outline: 2px solid var(--spp-focus); }
+#spp-preferences .spp-pref-toggle { cursor: pointer; padding: 9px 0; }
+#spp-preferences :is(.spp-pref-row,.spp-pref-toggle) > span:first-child,
+#spp-preferences .spp-pref-field > label { font-size: 14px; font-weight: 550; }
+#spp-preferences .spp-pref-toggle small { font-weight: 400; }
+#spp-preferences .spp-pref-toggle input {
+    appearance: none !important; -webkit-appearance: none !important; float: none;
+    position: relative; cursor: pointer; flex: none; margin: 0; padding: 0; width: 39px; height: 23px;
+    background: #8f92a7 !important; border: 0; border-radius: 20px; box-shadow: none;
+}
+#spp-preferences .spp-pref-toggle input::before {
+    content: ""; position: absolute; height: 17px; width: 17px; border-radius: 50%; left: 3px; top: 3px; background: white;
+    box-shadow: 0 1px 3px #100b3833;
+}
+#spp-preferences .spp-pref-toggle input:checked { background: var(--spp-control) !important; }
+#spp-preferences .spp-pref-toggle input:checked::before { transform: translateX(16px); background: var(--spp-on-control); }
+#spp-preferences .spp-pref-toggle input:disabled { opacity: .4; cursor: not-allowed; }
+#spp-preferences .spp-pref-toggle:has(input:disabled) { color: var(--spp-soft); cursor: not-allowed; }
+#spp-preferences .spp-storage { margin-top: 8px; border-radius: 12px; padding: 10px 14px 13px; background: var(--spp-layer); }
+#spp-preferences .spp-storage .spp-pref-row { margin: 0; gap: 6px; min-height: 32px; }
+#spp-preferences .spp-storage .stickerpp-cache-info { color: var(--spp-soft); font-size: 13px; }
+#spp-preferences .spp-cache-meter {
+    display: block; appearance: none; width: 100%; height: 6px; margin: 10px 0 0;
+    overflow: hidden; border: 0; border-radius: 6px; background: var(--spp-border); accent-color: var(--spp-control);
+}
+#spp-preferences .spp-cache-meter::-webkit-progress-bar { background: var(--spp-border); }
+#spp-preferences .spp-cache-meter::-webkit-progress-value { background: var(--spp-control); border-radius: 6px; }
+#spp-preferences .spp-cache-meter::-moz-progress-bar { background: var(--spp-control); border-radius: 6px; }
+#spp-preferences .spp-action { --spp-edge: var(--spp-border); --spp-fg: var(--spp-ink); --spp-fill: var(--spp-paper); flex: none; }
+#spp-preferences .spp-action:hover:enabled, #spp-preferences .spp-open-shop { --spp-fg: var(--spp-accent); --spp-fill: var(--spp-wash); }
+#spp-preferences :is(select,input[type="text"],input[type="number"]) {
+    height: 39px; padding: 8px 11px; border: 1px solid var(--spp-border); border-radius: 9px; background: var(--spp-layer);
+    color: var(--spp-ink); font: 14px/1.45 var(--spp-font); margin: 0; max-width: 100%; box-shadow: none;
+}
+#spp-preferences select { width: 205px; cursor: pointer; }
+#spp-preferences input[type="text"] { flex: 1; }
+#spp-preferences input[type="text"]:disabled { color: var(--spp-soft); cursor: default; }
+#spp-preferences .spp-pref-field { margin-top: 15px; }
+#spp-preferences .spp-line { gap: 8px; margin-top: 7px; }
+#spp-preferences .spp-reset { width: 36px; height: 36px; flex: none; padding: 7px; }
+#spp-preferences .stickerpp-res-olimglists { --spp-fg: var(--spp-red); }
+#spp-preferences .stickerpp-res-olimglists:hover { --spp-fill: var(--spp-red-bg); }
+#spp-preferences input[aria-invalid="true"] { border-color: var(--spp-red); }
+#spp-preferences [role="alert"] { color: var(--spp-red); }
+#spp-preferences .stickerpp-copy-log { --spp-fg: var(--spp-accent); margin: 3px 0; padding: 3px 6px; min-height: 28px; }
+#spp-preferences .spp-reset-area { margin: 15px 0 2px; padding-top: 18px; border-top: 1px solid var(--spp-border); }
+#spp-preferences .spp-reset-area span { font-size: 12px; color: var(--spp-soft); }
+#spp-preferences .stickerpp-res-all { --spp-fg: var(--spp-red); --spp-fill: var(--spp-red-bg); --spp-edge: transparent; }
+#spp-preferences .spp-mascot-row { display: grid; grid-template-columns: 138px minmax(0,1fr); gap: 18px; align-items: center; }
+#spp-preferences .spp-mascot-row .spp-action { margin-top: 9px; }
+#spp-preferences .spp-mascot-sample {
+    position: relative; padding-bottom: 17px;
+    display: grid; place-items: center; height: 134px; border-radius: 13px; border: 1px solid var(--spp-border);
+    background: repeating-conic-gradient(var(--spp-layer) 0 25%, var(--spp-paper) 0 50%) 0 0/18px 18px;
+}
+#spp-preferences .spp-mascot-sample img { display: block; margin: 0; border: 0; max-height: 130px; object-fit: contain; }
+#spp-preferences .spp-mascot-sample span { text-align: center; font-size: 12px; color: var(--spp-soft); }
+#spp-preferences .spp-preview-size {
+    position: absolute; bottom: 4px; padding: 0 7px; text-align: center; font-size: 11px;
+    background: var(--spp-paper); border-radius: 7px;
+}
+#spp-preferences .spp-unit { display: inline-flex; align-items: center; gap: 6px; color: var(--spp-soft); }
+#spp-preferences .spp-unit input { width: 75px; text-align: center; }
+#spp-preferences input[type="range"] { flex: 1; height: 33px; min-width: 40px; accent-color: var(--spp-control); cursor: pointer; margin: 0 6px 0 0; }
+#spp-preferences .stickerpp-local-packs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 12px; }
+#spp-preferences .spp-pack {
+    display: flex; padding: 8px 10px; gap: 9px; align-items: center; font-size: 13px; cursor: pointer;
+    border: 1px solid var(--spp-border); border-radius: 9px;
+}
+#spp-preferences .spp-pack input { height: 16px; width: 16px; margin: 0; flex: none; accent-color: var(--spp-control); }
+#spp-preferences .spp-pack:has(:checked) { color: var(--spp-accent); background: var(--spp-wash); border-color: transparent; }
+#spp-preferences .spp-local-count { color: var(--spp-soft); font-size: 13px; }
+#spp-preferences .spp-bulk { margin-top: 12px; justify-content: flex-end; gap: 8px; }
+@media (min-width: 671px) {
+    #spp-preferences #spp-pref-packs > .spp-pref-row:first-child { margin: 0 0 10px; min-height: 24px; }
+    #spp-preferences .spp-pack { padding-block: 7px; }
+    #spp-preferences .spp-bulk { margin-top: 9px; }
+    #spp-preferences .spp-bulk + h3 { margin-top: 13px; padding-top: 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    #spp-preferences .spp-pref-toggle input::before { transition: transform .16s ease; }
+}
+@media (max-width: 670px) {
+    #spp-preferences.stickerpp-conf-panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    #spp-preferences .spp-pref-side { padding: 8px 11px; border-right: none; border-bottom: 1px solid var(--spp-border); }
+    #spp-preferences .spp-pref-about { display: none; }
+    #spp-preferences .spp-pref-nav { display: flex; gap: 4px; overflow: auto hidden; scrollbar-width: none; }
+    #spp-preferences .spp-pref-nav button { flex: 1 0 auto; justify-content: center; padding: 9px; gap: 5px; --spp-type: 13px; }
+    #spp-preferences .spp-pref-pages { padding: 14px 17px; }
+    #spp-preferences .spp-pref-toggle { gap: 10px; }
+    #spp-preferences .spp-mascot-row { grid-template-columns: 30% 1fr; gap: 12px; }
+    #spp-preferences .spp-mascot-sample { height: 110px; }
+    #spp-preferences .spp-mascot-sample img { max-height: 105px; }
+    #spp-preferences :is(select,input[type="text"],input[type="number"]) { font-size: 16px; }
+}
+@media (max-width: 495px) {
+    #spp-preferences .spp-pref-nav button .icon { display: none; }
+    #spp-preferences .spp-pref-nav button { padding-inline: 7px; }
+    #spp-preferences .spp-pref-row { gap: 6px; }
+    #spp-preferences .spp-pref-row select, #spp-preferences .spp-format { width: 100%; }
+    #spp-preferences .spp-reset-area { flex-wrap: wrap; gap: 10px; }
+    #spp-preferences .stickerpp-local-packs { gap: 7px; }
+    #spp-preferences .spp-pack { gap: 6px; padding-inline: 7px; }
+    #spp-preferences .spp-line:has(#olimglists0) { flex-wrap: wrap; }
+    #spp-preferences .stickerpp-refresh-olimglists { width: 100%; }
+}
+@media (forced-colors: active) {
+    #spp-preferences .spp-pref-toggle input { appearance: auto !important; }
+    #spp-preferences .spp-pref-toggle input::before { display: none; }
+}

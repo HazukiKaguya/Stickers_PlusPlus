@@ -1,0 +1,125 @@
+/* 选择范围、明暗模式与主题色。预览缩略图只使用 CSS，不请求外部图片。 */
+#spp-preferences .spp-scope { margin: 0; }
+#spp-preferences .spp-scope .spp-format { width: min(260px,100%); }
+#spp-preferences .spp-scope-help {
+    overflow-wrap: anywhere; margin: 7px 0 0; color: var(--spp-soft); font-size: 13px;
+}
+#spp-preferences .spp-looks {
+    display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-top: 12px;
+}
+#spp-preferences :is(.spp-look,.spp-swatch,.spp-picker) { position: relative; display: block; cursor: pointer; }
+#spp-preferences :is(.spp-look,.spp-swatch,.spp-picker) > input {
+    display: block !important; position: absolute !important; inset: 0 !important; opacity: 0 !important;
+    width: 100% !important; height: 100% !important; padding: 0 !important; margin: 0 !important;
+    cursor: pointer; min-height: 0 !important; z-index: 1;
+}
+#spp-preferences .spp-look-body {
+    display: flex; flex-direction: column; gap: 9px; height: 100%; padding: 8px 8px 10px;
+    background: var(--spp-paper); border: 1px solid var(--spp-border); border-radius: 13px;
+    color: var(--spp-soft); font-size: 13px; font-weight: 550;
+}
+#spp-preferences .spp-look:hover .spp-look-body { border-color: var(--spp-focus); }
+#spp-preferences .spp-look :checked + .spp-look-body {
+    color: var(--spp-accent); background: var(--spp-wash); border-color: var(--spp-accent);
+    box-shadow: inset 0 0 0 1px var(--spp-accent);
+}
+#spp-preferences .spp-look :focus-visible + span,
+#spp-preferences .spp-swatch :focus-visible + span,
+#spp-preferences .spp-custom-color:focus-within { outline: 2px solid var(--spp-focus); outline-offset: 3px; }
+#spp-preferences .spp-look-caption {
+    display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center;
+}
+#spp-preferences .spp-look-caption .icon { width: 16px; height: 16px; }
+#spp-preferences .spp-sample-window {
+    display: block; height: 76px; border-radius: 7px; position: relative; overflow: hidden;
+    box-shadow: 0 0 0 1px var(--spp-border);
+}
+#spp-preferences .spp-sample {
+    --canvas: #f1f2f8; --sample-paper: white; --sample-line: #d6d9e6;
+    position: absolute; inset: 0; background: var(--canvas);
+}
+#spp-preferences .spp-sample-dark { --canvas: #202231; --sample-paper: #35384d; --sample-line: #676a80; }
+#spp-preferences .spp-sample + .spp-sample { clip-path: polygon(58% 0,100% 0,100% 100%,42% 100%); }
+#spp-preferences .spp-sample i { all: unset; display: block; position: absolute; border-radius: 4px; }
+#spp-preferences .spp-sample i:nth-child(1) { inset: 13% 8% 0; background: var(--sample-paper); border-radius: 5px 5px 0 0; }
+#spp-preferences .spp-sample i:nth-child(2) { inset: 13% auto 0 8%; width: 20%; background: var(--spp-sample); opacity: .14; }
+#spp-preferences .spp-sample i:nth-child(3) { inset: 28% auto auto 12%; width: 12%; height: 9%; background: var(--spp-sample); }
+#spp-preferences .spp-sample i:nth-child(4) {
+    inset: 30% auto auto 35%; height: 7%; width: 46%; background: var(--sample-line);
+    box-shadow: 0 11px var(--sample-line);
+}
+#spp-preferences .spp-sample i:nth-child(5) {
+    right: 16%; bottom: 14%; width: 22%; height: 15%; background: var(--spp-sample); box-shadow: 0 0 0 1px #7e839433;
+}
+#spp-preferences .spp-pref-field.spp-colors {
+    border-top: 1px solid var(--spp-border); margin-top: 19px; padding-top: 11px;
+}
+#spp-preferences .spp-colors .spp-pref-row { margin: 0 0 7px; min-height: 32px; }
+#spp-preferences .spp-accent-name { font-size: 13px; color: var(--spp-soft); }
+#spp-preferences .spp-ink-controls {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; margin: 0 0 8px;
+}
+#spp-preferences .spp-swatches { display: grid; grid-template-columns: repeat(8, minmax(0,1fr)); flex: 1 1 300px; }
+#spp-preferences .spp-swatch { display: grid; place-items: center; min-height: 40px; }
+#spp-preferences .spp-swatch > span {
+    width: min(29px, 82%); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%;
+    background: var(--swatch); color: var(--swatch-ink); box-shadow: inset 0 0 0 1px #81869b45;
+}
+#spp-preferences .spp-swatch input:not(:checked) + span .icon { visibility: hidden; }
+#spp-preferences .spp-swatch input:checked + span {
+    box-shadow: 0 0 0 2px var(--spp-paper), 0 0 0 4px var(--spp-accent);
+}
+#spp-preferences .spp-swatch .icon svg { stroke-width: 2.7; }
+#spp-preferences .spp-custom-color {
+    display: flex; align-items: center; gap: 9px; padding-inline: 8px; min-height: 39px;
+    border: 1px solid var(--spp-border); border-radius: 9px; background: var(--spp-layer);
+}
+#spp-preferences .spp-custom-color:has([aria-invalid="true"]) { border-color: var(--spp-red); }
+#spp-preferences .spp-picker { flex: none; width: 26px; height: 26px; }
+#spp-preferences .spp-picker span {
+    display: block; height: 100%; background: var(--spp-sample); border-radius: 6px;
+    border: 1px solid #81869b55;
+}
+#spp-preferences #spp-accent-hex {
+    width: 9ch !important; height: 36px; min-height: 0; padding: 0; margin: 0;
+    border: 0; outline: 0; font: 14px/1.45 ui-monospace, monospace;
+    color: var(--spp-ink); background: transparent; letter-spacing: .03em; box-shadow: none;
+}
+#spp-preferences .spp-theme-footer { display: flex; justify-content: flex-end; margin-top: 15px; }
+@media (max-width:670px) {
+    #spp-preferences .spp-pref-nav { gap: 2px; }
+    #spp-preferences .spp-pref-nav button { gap: 4px; padding-inline: 5px; }
+    #spp-preferences .spp-looks { gap: 7px; }
+    #spp-preferences .spp-sample-window { height: 58px; }
+    #spp-preferences .spp-look-body { padding: 6px 5px 8px; }
+    #spp-preferences #spp-accent-hex { font-size: 16px; }
+}
+@media (max-width:540px) {
+    #spp-preferences .spp-pref-nav button .icon { display:none; }
+    #spp-preferences .spp-scope .spp-format { width: 100%; }
+    #spp-preferences .spp-look-caption { gap: 4px; }
+    #spp-preferences .spp-custom-color { flex: auto; }
+    #spp-preferences #spp-accent-hex { flex: 1; }
+}
+@media (max-width:380px) {
+    #spp-preferences .spp-pref-side { padding-inline: 6px; }
+    #spp-preferences .spp-pref-nav button { --spp-type: 12px; padding-inline: 2px; }
+    #spp-preferences .spp-look-caption .icon { display: none; }
+    #spp-preferences .spp-look-body { font-size: 12px; }
+    #spp-preferences .spp-pref-pages { padding-inline: 13px; }
+}
+@media (max-width:540px) and (max-height:780px) {
+    #spp-preferences .spp-pref-pages:has(#spp-pref-appearance:not([hidden])) { padding-block: 10px; }
+    #spp-preferences .spp-scope { gap: 4px; }
+    #spp-preferences .spp-scope-help { font-size: 12px; margin-top: 5px; }
+    #spp-preferences #spp-theme-mode-label, #spp-preferences .spp-pref-field.spp-colors { margin-top: 10px; padding-top: 9px; }
+    #spp-preferences .spp-looks { margin-top: 6px; }
+    #spp-preferences .spp-sample-window { height: 47px; }
+    #spp-preferences .spp-look-body { gap: 5px; padding: 4px 4px 6px; }
+    #spp-preferences .spp-ink-controls { row-gap: 8px; margin-bottom: 5px; }
+    #spp-preferences .spp-theme-footer { margin-top: 8px; }
+}
+@media (forced-colors: active) {
+    #spp-preferences .spp-swatch > span { forced-color-adjust: none; }
+    #spp-preferences .spp-swatch input:checked + span, #spp-preferences .spp-look :checked + span { outline: 2px solid Highlight; }
+}

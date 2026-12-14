@@ -1,0 +1,273 @@
+/* 原生论坛表单内的工具栏仅重置插件按钮，不覆盖帖子正文和富文本内容。 */
+:is(.stickerpp-container, .stickerpp-output, #spp-preferences, .stickerpp-upload-extra, .stickerpp-zoom-in) {
+    --spp-ink: #27253e;
+    --spp-soft: #5e6077;
+    --spp-paper: #fff;
+    --spp-layer: #f6f6fb;
+    --spp-border: #e3e3ee;
+    --spp-red: #bd304c;
+    --spp-red-bg: #ffedf1;
+    --spp-ok: #158265;
+    --spp-ok-bg: #e0f6ef;
+    --spp-font: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Yu Gothic UI", sans-serif;
+    color-scheme: light;
+    box-sizing: border-box;
+    max-width: 100%; min-width: 0;
+    font: 400 14px/1.5 var(--spp-font); color: var(--spp-ink);
+    text-align: start; letter-spacing: normal; text-shadow: none; direction: ltr;
+    -webkit-text-size-adjust: 100%;
+}
+:is(.stickerpp-container, .stickerpp-output, #spp-preferences, .stickerpp-upload-extra, .stickerpp-zoom-in)[data-spp-theme="dark"] {
+    color-scheme: dark;
+    --spp-ink: #f5f4ff; --spp-soft: #babcd1; --spp-paper: #222332;
+    --spp-layer: #2c2e41; --spp-border: #3e4155;
+    --spp-red: #ffa2b2; --spp-red-bg: #522735; --spp-ok: #86e6c6; --spp-ok-bg: #193d37;
+}
+:is(.stickerpp-container, .stickerpp-output, .stickerpp-conf-panel) :where(button:not(.stickerpp-tile), .stickerpp-sub-menu, .stickerpp-smile-text) {
+    all: unset;
+    font: 550 var(--spp-type, 13px)/1.4 var(--spp-font) !important;
+    display: inline-flex; position: relative; align-items: center; justify-content: center;
+    cursor: pointer; gap: 6px; padding: 7px 10px; min-height: 34px; min-width: 0; max-width: 100%;
+    border: 1px solid var(--spp-edge,transparent) !important; border-radius: 9px;
+    background: var(--spp-fill,transparent) !important; color: var(--spp-fg,var(--spp-soft)) !important;
+    text-align: center; vertical-align: middle; touch-action: manipulation; user-select: none;
+    text-decoration: none !important; box-sizing: border-box; white-space: normal; overflow-wrap: anywhere;
+    -webkit-tap-highlight-color: transparent;
+}
+:is(.stickerpp-container, .stickerpp-output, .stickerpp-conf-panel) :where(button:not(.stickerpp-tile), .stickerpp-sub-menu, .stickerpp-smile-text):is(:hover,:focus-visible):not(:disabled) {
+    --spp-fill: var(--spp-wash); --spp-fg: var(--spp-accent);
+}
+:is(.stickerpp-container, .stickerpp-output, #spp-preferences) :is(button,a,input,select,textarea):focus-visible:not(.spp-find input) {
+    outline: 2px solid var(--spp-focus); outline-offset: 1px;
+}
+:is(.stickerpp-menu, .StickerPPHtmlediterF, #spp-preferences) :is(button,a):focus:not(:focus-visible) {
+    outline: none;
+}
+:is(.stickerpp-container, .stickerpp-output, #spp-preferences) button:disabled { cursor: default; opacity: .45; }
+.stickerpp-container .icon, .stickerpp-output .spp-copy-source .icon, #spp-preferences .icon {
+    display: inline-flex; width: 17px; height: 17px; flex: none; pointer-events: none;
+}
+:is(.stickerpp-container, .stickerpp-output .spp-copy-source, #spp-preferences) .icon svg { display: block; width: 100%; height: 100%; }
+:is(.stickerpp-container, #spp-preferences) .stickerpp-menu [hidden], #spp-preferences[hidden],
+#spp-preferences [hidden], .stickerpp-output [hidden] { display: none !important; }
+.stickerpp-container {
+    position: relative; container: sticker-toolbar / inline-size;
+    width: 100%; margin: 7px 0; padding: 0;
+}
+/* 论坛提交区不在工具栏内，给插件自带的上传按钮独立的样式，不改变原站提交按钮。 */
+button.stickerpp-upload-extra[type="button"] {
+    appearance: none !important; display: inline-flex !important; align-items: center; justify-content: center;
+    position: static !important; float: none !important; vertical-align: middle; box-sizing: border-box;
+    width: auto !important; height: var(--spp-upload-size, 34px) !important; min-height: 0 !important;
+    min-width: 0 !important; max-width: 100%; flex: 0 0 auto; gap: 6px;
+    padding: 0 12px !important; margin: 0 0 0 var(--spp-upload-gap, 6px) !important;
+    border: 1px solid var(--spp-border) !important; border-color: color-mix(in srgb, var(--spp-accent) 30%, var(--spp-paper)) !important;
+    border-radius: var(--spp-upload-radius, 8px) !important; cursor: pointer;
+    background: var(--spp-paper) !important; color: var(--spp-accent) !important;
+    font: 600 13px/1.35 var(--spp-font) !important; letter-spacing: normal; white-space: nowrap;
+    box-shadow: none !important; text-shadow: none !important; text-decoration: none !important;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+button.stickerpp-upload-extra[type="button"]:is(:hover,:focus-visible) {
+    border-color: var(--spp-accent) !important; background: var(--spp-wash) !important;
+}
+button.stickerpp-upload-extra[type="button"]:focus-visible { outline: 2px solid var(--spp-focus) !important; outline-offset: 2px; }
+button.stickerpp-upload-extra[type="button"]::before, button.stickerpp-upload-extra[type="button"]::after { content: none !important; }
+button.stickerpp-upload-extra > span { color: inherit !important; background: transparent !important; font: inherit !important; padding: 0 !important; margin: 0 !important; }
+button.stickerpp-upload-extra .icon, button.stickerpp-upload-extra .icon svg {
+    display: block !important; height: 16px !important; width: 16px !important; position: static !important; flex: none;
+}
+.k_fastact > button.stickerpp-upload-extra {
+    --spp-upload-size: 30px; --spp-upload-gap: 0px; --spp-upload-radius: 4px;
+}
+.stickerpp-menu {
+    background: var(--spp-paper); border: 1px solid var(--spp-border); border-radius: 15px;
+    box-shadow: 0 2px 6px #261a5010; box-sizing: border-box; width: 100%; min-width: 0;
+}
+.stickerpp-menu :is(div,span,label,input) { box-sizing: border-box; }
+.stickerpp-menu :is(.spp-head,.spp-actions,.spp-rail,.stickerpp-links,.stickerpp-convert-controls,.spp-modes,.spp-tools,.spp-drawer-head) {
+    display: flex; align-items: center; min-width: 0;
+}
+.stickerpp-menu .spp-head { justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
+.stickerpp-menu .spp-actions, .stickerpp-menu .spp-tools { gap: 4px; flex-wrap: wrap; }
+.stickerpp-menu .spp-short { display: none; }
+.stickerpp-menu .spp-button > .icon:last-child { width: 13px; height: 13px; margin-left: -2px; }
+.stickerpp-menu .stickerpp-user-t.spp-button {
+    --spp-fill: var(--spp-main); --spp-fg: var(--spp-on-main); --spp-edge: var(--spp-main-edge);
+    margin-right: 4px; box-shadow: 0 2px 4px var(--spp-wash); padding-inline: 13px;
+}
+.stickerpp-menu .spp-actions .spp-button.stickerpp-user-t:hover { --spp-fill: var(--spp-hover); --spp-fg: var(--spp-on-main); }
+.stickerpp-menu .spp-button[aria-expanded="true"], .stickerpp-menu .stickerpp-sub-menu[aria-expanded="true"] {
+    --spp-fill: var(--spp-wash); --spp-fg: var(--spp-accent);
+}
+.stickerpp-menu .spp-button[aria-expanded="true"] > .icon:last-child { transform: rotate(180deg); }
+.stickerpp-menu .stickerpp-convert-controls { gap: 8px; font-size: 13px; }
+.stickerpp-menu .spp-quick-label { color: var(--spp-soft); font-size: 12px; padding-inline: 5px; }
+.stickerpp-menu .spp-modes { background: var(--spp-layer); padding: 3px; border-radius: 11px; }
+.stickerpp-menu .stickerpp-convert-controls label {
+    display: inline-flex; margin: 0; cursor: pointer; position: relative; text-align: center; min-width: 0;
+}
+.stickerpp-menu .stickerpp-convert-controls label input {
+    position: absolute !important; appearance: none; opacity: 0; inset: 0; width: 100% !important; height: 100% !important;
+    margin: 0; padding: 0; cursor: pointer; z-index: 1;
+}
+.stickerpp-menu .stickerpp-convert-controls label > span, .stickerpp-menu .spp-modes .spp-plain {
+    display: inline-flex; align-items: center; justify-content: center; padding: 6px 10px; min-height: 31px;
+    border-radius: 8px; font: 550 13px/1.4 var(--spp-font); color: var(--spp-soft); white-space: nowrap;
+}
+.stickerpp-menu .spp-target { margin-left: 4px; }
+.stickerpp-menu .spp-modes input:checked + span, .stickerpp-menu .spp-plain[aria-pressed="true"] {
+    --spp-fill: var(--spp-paper); --spp-fg: var(--spp-accent); color: var(--spp-accent);
+    background: var(--spp-paper); box-shadow: 0 1px 4px #24214922;
+}
+.stickerpp-menu .stickerpp-convert-controls label:hover > span { color: var(--spp-accent); }
+.stickerpp-menu .stickerpp-convert-controls input:focus-visible + span { outline: 2px solid var(--spp-focus); }
+.stickerpp-menu .spp-preview > span { gap: 6px; border: 1px solid var(--spp-border); }
+.stickerpp-menu .spp-preview input:checked + span { color: var(--spp-accent); border-color: var(--spp-focus); background: var(--spp-wash); }
+.stickerpp-menu .spp-rail { border-top: 1px solid var(--spp-border); padding: 5px 10px; min-width: 0; }
+.stickerpp-menu .stickerpp-links {
+    flex: 1; gap: 3px; padding: 3px; overflow: auto hidden; scrollbar-width: none;
+    overscroll-behavior-inline: contain; min-height: 38px;
+}
+.stickerpp-menu .stickerpp-links::-webkit-scrollbar { display: none; }
+.stickerpp-menu a.stickerpp-sub-menu { flex: none; min-height: 32px; padding: 6px 10px; border-radius: 8px; max-width: 100%; }
+.stickerpp-menu .spp-name { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.stickerpp-menu .stickerpp-sub-menu[data-key="Userimg"] .icon { color: var(--spp-accent); width: 16px; height: 16px; }
+.stickerpp-menu .stickerpp-sub-menu[data-key="Markdown"] { margin-inline-end: 10px; }
+.stickerpp-menu .stickerpp-sub-menu[data-key="Markdown"]::after {
+    content:""; position: absolute; width: 1px; height: 16px; background: var(--spp-border); right: -7px; top: calc(50% - 8px);
+}
+.stickerpp-menu .spp-arrow { flex: none; width: 30px; min-height: 36px; padding-inline: 4px; border-radius: 6px; }
+.stickerpp-menu .spp-arrow:disabled { opacity: .3; }
+.stickerpp-menu .stickerpp-user-g { flex: none; margin-left: 6px; --spp-fg: var(--spp-accent); --spp-fill: var(--spp-layer); }
+.stickerpp-menu .spp-drawer { padding: 10px 14px 12px; border-top: 1px solid var(--spp-border); }
+.stickerpp-menu .spp-drawer-head { gap: 9px; margin: 0 0 5px; }
+.stickerpp-menu .spp-drawer-title { font-size: 14px; overflow-wrap: anywhere; }
+.stickerpp-menu .spp-drawer-count { font-size: 12px; color: var(--spp-soft); }
+.stickerpp-menu .stickerpp-close-panel { flex: none; margin-inline-start: auto; min-height: 28px; padding: 4px 6px; }
+.stickerpp-menu .spp-tools { gap: 8px; }
+.stickerpp-menu .spp-tools .spp-button { --spp-edge: var(--spp-border); --spp-fg: var(--spp-ink); }
+.stickerpp-menu .spp-tools :is(.stickerpp-user-d,.stickerpp-user-out) { --spp-fg: var(--spp-red); }
+.stickerpp-menu .spp-tools :is(.stickerpp-user-c,.stickerpp-user-log,.stickerpp-user-oln) {
+    --spp-fg: var(--spp-accent); --spp-fill: var(--spp-wash); --spp-edge: transparent;
+}
+.stickerpp-menu .stickerpp-account-status { font-size: 13px; color: var(--spp-soft); margin-bottom: 10px; }
+.stickerpp-menu .spp-find {
+    display: flex; gap: 6px; align-items: center; flex: 1 1 180px; min-width: 0; padding: 7px 10px;
+    color: var(--spp-soft); background: var(--spp-layer); border-radius: 9px; border: 1px solid var(--spp-border);
+}
+.stickerpp-menu .spp-find:focus-within { border-color: var(--spp-focus); outline: 1px solid var(--spp-focus); }
+.stickerpp-container .stickerpp-menu .spp-find input[type="search"]:focus-visible { outline: none; }
+.stickerpp-menu .spp-find input { all: unset; flex: 1; min-width: 0; width: 100%; color: var(--spp-ink); font: 14px/1.4 var(--spp-font); }
+.stickerpp-menu .spp-directory { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; max-height: 180px; overflow: auto; padding: 3px; }
+.stickerpp-menu .spp-jump, .stickerpp-menu .stickerpp-smile-text { --spp-fill: var(--spp-layer); --spp-fg: var(--spp-ink); }
+.stickerpp-menu .spp-no-groups { text-align: center; color: var(--spp-soft); }
+.stickerpp-menu .stickerpp-smile-panel { display: none; overflow: auto; overscroll-behavior: contain; max-height: 194px; padding: 5px; }
+.stickerpp-menu .stickerpp-image-panel { max-height: 120px; margin-block: 5px; padding-block: 0; scrollbar-width: thin; }
+.stickerpp-menu .spp-empty { color: var(--spp-soft); font-size: 13px; }
+.stickerpp-menu .spp-empty .spp-add-empty { margin-left: 12px; --spp-fg: var(--spp-accent); --spp-fill: var(--spp-wash); }
+.stickerpp-menu .stickerpp-links.spp-more-left { --spp-left-fade: 14px; }
+.stickerpp-menu .stickerpp-links.spp-more-right { --spp-right-fade: 14px; }
+.stickerpp-menu .stickerpp-links {
+    mask-image: linear-gradient(to right, transparent, #000 var(--spp-left-fade, 0px), #000 calc(100% - var(--spp-right-fade, 0px)), transparent);
+}
+.stickerpp-menu .stickerpp-image-panel button.stickerpp-tile { font-size: 0 !important; background: transparent !important; border: 0 !important; }
+.stickerpp-menu .stickerpp-smile-text { margin: 0 5px 5px 0; }
+.stickerpp-zoom-in {
+    position: absolute; max-width: 150px; max-height: 150px; background: var(--spp-paper); border: 3px solid var(--spp-paper);
+    pointer-events: none; z-index: 1003; border-radius: 12px; box-shadow: 0 3px 16px #20135638;
+}
+/* 当编辑框比视口窄时按实际可用宽度重排。 */
+@container sticker-toolbar (max-width: 925px) {
+    .stickerpp-menu .spp-target { display: none; }
+    .stickerpp-menu .spp-head { padding: 8px; }
+    .stickerpp-menu .spp-actions .spp-button { padding-inline: 8px; }
+}
+@container sticker-toolbar (max-width: 770px) {
+    .stickerpp-menu .spp-head { gap: 8px; }
+    .stickerpp-menu .spp-actions { width: 100%; gap: 5px; }
+    .stickerpp-menu .stickerpp-user-cfg { margin-left: auto; }
+    .stickerpp-menu .spp-actions .spp-button { min-height: 36px; }
+    .stickerpp-menu .spp-actions .stickerpp-user-t { margin-right: 0; }
+    .stickerpp-menu .stickerpp-convert-controls { width: 100%; justify-content: space-between; }
+    .stickerpp-menu .spp-target { display: inline; }
+    .stickerpp-menu .spp-rail { padding-inline: 6px; }
+    .stickerpp-menu .spp-drawer { padding: 8px 10px 10px; }
+}
+@container sticker-toolbar (max-width: 505px) {
+    .stickerpp-menu .spp-target, .stickerpp-menu .spp-actions .spp-button > .icon:last-child,
+    .stickerpp-menu .stickerpp-user-cfg .spp-caption { display: none; }
+    .stickerpp-menu .spp-modes { flex: 1; }
+    .stickerpp-menu .spp-modes > * { flex: 1 0 auto; }
+    .stickerpp-menu .spp-modes label > span { width: 100%; }
+    .stickerpp-menu .stickerpp-convert-controls label > span, .stickerpp-menu .spp-modes .spp-plain { padding-inline: 5px; }
+    .stickerpp-menu .stickerpp-convert-controls .spp-preview > span { padding-inline: 9px; }
+    .stickerpp-menu .spp-actions .spp-button { padding-inline: 7px; gap: 4px; }
+    .stickerpp-menu .spp-rail .stickerpp-user-g { padding-inline: 7px; }
+    .stickerpp-menu .spp-tools .spp-button { flex: 1 1 auto; min-height: 36px; }
+    .stickerpp-menu .spp-find { flex-basis: 100%; }
+    .stickerpp-menu .spp-find input { font-size: 16px; }
+    .stickerpp-menu a.stickerpp-sub-menu { padding-inline: 8px; }
+}
+@container sticker-toolbar (max-width: 445px) {
+    .stickerpp-menu .spp-actions .spp-button > .icon:last-child, .stickerpp-menu [data-key="Shortcut"] .icon { display: none; }
+    .stickerpp-menu .spp-actions .spp-caption, .stickerpp-menu .stickerpp-user-g .spp-caption { display: none; }
+    .stickerpp-menu .spp-actions .spp-short, .stickerpp-menu .stickerpp-user-g .spp-short { display: inline; }
+    .stickerpp-menu .spp-actions .spp-button:not(.stickerpp-user-cfg) { flex: 1 1 auto; }
+}
+@container sticker-toolbar (max-width: 347px) {
+    .stickerpp-menu .spp-actions .stickerpp-user-y .spp-short, .stickerpp-menu .stickerpp-user-g .spp-short,
+    .stickerpp-menu .spp-preview > span > span:last-child { display: none; }
+    .stickerpp-menu .spp-actions .spp-button { padding-inline: 9px; }
+}
+@container sticker-toolbar (max-width: 278px) {
+    .stickerpp-menu .spp-actions .spp-button .spp-short { display: none; }
+    .stickerpp-menu .stickerpp-convert-controls { flex-wrap: wrap; }
+    .stickerpp-menu .spp-modes { flex-wrap: wrap; }
+}
+.stickerpp-container .StickerPPHtmlEditerP {
+    color: var(--spp-ink); background: var(--spp-paper);
+    margin-top: 8px; overflow: hidden; border: 1px solid var(--spp-border); border-radius: 13px;
+}
+.stickerpp-container .StickerPPHtmlediterF {
+    display: flex; flex-wrap: wrap; align-items: center; padding: 6px 8px; gap: 3px;
+    border-bottom: 1px solid var(--spp-border); background: var(--spp-layer);
+}
+.stickerpp-container .StickerPPHtmlediterF button { width: 31px; min-height: 31px; padding: 4px; }
+.stickerpp-container .StickerPPHtmlediterF button:is([data-edit="link"],[data-edit="bold"],[data-edit="justifyLeft"],[data-edit="Subscript"]) { margin-left: 8px; }
+.stickerpp-container .StickerPPHtmlediterF button[data-edit="bold"] { --spp-type: 15px; }
+.stickerpp-container .StickerPPHtmlediterF :is(sub,sup) { position: static; font-size: 10px; line-height: 1; margin-left: -6px; }
+.stickerpp-container .StickerPPHtmlediterF sub { align-self: flex-end; }
+.stickerpp-container .StickerPPHtmlediterF sup { align-self: flex-start; }
+.stickerpp-container .StickerPPHtmlediterF .spp-color-tool {
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center; flex: none;
+    width: 31px; height: 31px; margin: 0; gap: 2px; padding: 0; border-radius: 8px; cursor: pointer;
+    font: 15px/17px var(--spp-font); color: var(--spp-soft); user-select: none;
+}
+.stickerpp-container .StickerPPHtmlediterF .spp-color-tool:hover { color: var(--spp-accent); background: var(--spp-wash); }
+.stickerpp-container .spp-color-tool:focus-within { outline: 2px solid var(--spp-focus); }
+.stickerpp-container .spp-color-tool input[type="color"] {
+    appearance: none; width: 19px; height: 4px; padding: 0; border: 0; border-radius: 2px; overflow: hidden;
+    margin: 0; outline: none; cursor: pointer; background: transparent; box-shadow: 0 0 0 1px var(--spp-border);
+}
+.stickerpp-container .spp-color-tool input::-webkit-color-swatch-wrapper { padding: 0; }
+.stickerpp-container .spp-color-tool input::-webkit-color-swatch { border: 0; }
+.stickerpp-container .spp-color-tool input::-moz-color-swatch { border: 0; }
+.stickerpp-container .StickerPPHtmlEditer { height: 300px; overflow: auto; outline: none; padding: 12px; }
+.stickerpp-container .StickerPPHtmlEditerP:focus-within { border-color: var(--spp-focus); }
+.stickerpp-output .stickerpp-md-help { padding: 8px 10px; background: var(--spp-wash); border-radius: 10px; }
+.stickerpp-output .stickerpp-md-help > span { flex: 1 1 240px; }
+.stickerpp-output .stickerpp-md-restore { --spp-fill: var(--spp-paper); --spp-fg: var(--spp-accent); }
+.stickerpp-output .stickerpp-md-source { border-radius: 9px; border: 1px solid var(--spp-border); padding: 10px; background: var(--spp-paper); color: var(--spp-ink); }
+.stickerpp-output .stickerpp-preview { border-radius: 12px; border-color: var(--spp-border); background: var(--spp-paper); }
+.stickerpp-output .stickerpp-warning { color: var(--spp-red); }
+.stickerpp-output .stickerpp-bb-source { background: var(--spp-layer); border-radius: 8px; }
+.stickerpp-output .spp-source-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.stickerpp-output .spp-copy-source { --spp-fg: var(--spp-accent); min-height: 30px; padding: 5px 9px; }
+.stickerpp-output .stickerpp-copy-log, .stickerpp-container .stickerpp-copy-log { --spp-edge: var(--spp-border); }
+@media (prefers-reduced-motion: no-preference) {
+    .stickerpp-menu :is(.spp-button,.stickerpp-sub-menu,.spp-modes > button,.spp-preview > span) { transition: color .15s, background .15s; }
+}
+@media (forced-colors: active) {
+    .stickerpp-menu [aria-expanded=true], .stickerpp-menu .spp-modes [aria-pressed=true], .stickerpp-menu input:checked + span { outline: 2px solid Highlight; }
+}

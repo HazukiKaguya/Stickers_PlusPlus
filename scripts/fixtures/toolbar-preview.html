@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stickers PlusPlus · 编辑器交互预览</title>
+<style>
+:root{color-scheme:light dark;--paper:#fff;--ink:#252242;--base:#f5f6fc;--line:#dddff0;--sub:#656480;--accent:#6142cc;--shade:#ece9ff}
+@media(prefers-color-scheme:dark){:root{--paper:#222332;--ink:#f4f3ff;--base:#171824;--line:#41425f;--sub:#bbbad0;--accent:#c6b5ff;--shade:#383052}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:var(--ink);font:15px/1.65 system-ui,sans-serif}
+main{margin:clamp(20px,6vh,68px) auto 92px;width:min(1250px,94%)}
+.demo-top,.demo-row,.demo-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.demo-top{margin-bottom:16px;color:var(--accent);font-weight:700}
+.demo-top svg{width:34px;height:34px}
+.demo-top small{font-size:13px;font-weight:500;padding:2px 9px;border-radius:7px;background:var(--shade)}
+.demo-top select,.demo-row button,.demo-actions button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:7px 14px;cursor:pointer}
+.demo-top select{margin-left:auto}
+.demo-row button:hover,.demo-actions button:hover,.demo-top select:hover{border-color:var(--accent)}
+.demo-row h1{font-size:clamp(18px,3vw,24px);margin:0 auto 0 0}
+#demo-note{color:var(--sub);margin:6px 0 24px}
+.demo-actions{margin:13px 0 0;justify-content:flex-end}
+.demo-actions .demo-output,.demo-row button[aria-expanded=true]{font-weight:600;background:var(--shade);color:var(--accent);border-color:transparent}
+.demo-sites{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0;color:var(--sub);font-size:14px}
+.demo-sites select,.demo-sites button{font:inherit;border:1px solid var(--line);border-radius:9px;color:var(--ink);background:var(--paper);cursor:pointer;padding:8px 12px}
+.demo-sites button{background:var(--shade);border-color:transparent;color:var(--accent);font-weight:600}
+#demo-swatch{width:16px;height:16px;border:1px solid #8885;border-radius:50%}
+.demo-current{display:inline-flex;gap:7px;align-items:center}
+@media(max-width:540px){.demo-sites{gap:8px;font-size:13px}.demo-sites select,.demo-sites button{padding:7px}.demo-current{width:100%}}
+.demo-reply{margin-top:20px}
+.demo-reply>textarea{background:var(--paper);color:var(--ink);display:block;border:1px solid var(--line);border-radius:14px;padding:18px;font:16px/1.7 system-ui,sans-serif;width:100%;min-height:164px;resize:vertical}
+.demo-reply>textarea:focus,.demo-reply>textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.demo-reply>pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);padding:14px;border:1px dashed var(--line);border-radius:14px}
+@media(max-width:640px){
+    main{width:96%}.demo-top,.demo-row,.demo-actions{gap:7px}
+    .demo-row button,.demo-actions button,.demo-top select{font-size:13px;padding:7px 9px}
+    .demo-top small{display:none}#demo-note{font-size:13px;margin-bottom:16px}
+}
+</style></head><body>
+<main>
+    <div class="demo-top">
+        <svg viewBox="0 0 36 36" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <rect width="36" height="36" rx="11" fill="#6844d5"/>
+            <g stroke="#fff" stroke-width="1.9"><path d="M27 20V12a4 4 0 0 0-4-4H13a5 5 0 0 0-5 5v10a5 5 0 0 0 5 5h6zM19 28v-6a2 2 0 0 1 2-2h6M13 14v1m7-1v1m-6 4q2 2 4 0"/></g>
+        </svg>
+        Stickers PlusPlus <small id="demo-version"></small>
+        <select id="demo-language" aria-label="界面语言">
+            <option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="ja">日本語</option><option value="en">English</option>
+        </select>
+    </div>
+    <div class="demo-row">
+        <h1 id="demo-title"></h1><button type="button" aria-expanded="false" id="demo-other"></button>
+    </div>
+    <p id="demo-note"></p>
+    <div class="demo-sites">
+        <label id="demo-site-label" for="demo-site"></label>
+        <select id="demo-site"><option>forum.example</option><option>club.example</option></select>
+        <button type="button" id="demo-appearance"></button>
+        <span class="demo-current"><span id="demo-swatch"></span><span id="demo-color"></span></span>
+    </div>
+    <form class="demo-reply">
+        <textarea name="message" autocomplete="off" aria-label="回复内容">今天也来分享一下我收藏的贴纸。</textarea>
+        <div class="demo-actions">
+            <button id="demo-error" type="button"></button>
+            <button class="demo-output" type="submit"></button>
+        </div>
+        <pre class="demo-source" hidden aria-live="polite"></pre>
+    </form>
+    <form class="demo-reply" id="demo-second" hidden>
+        <textarea name="message" autocomplete="off" aria-label="第二个回复框"></textarea>
+        <div class="demo-actions"><button class="demo-output" type="submit"></button></div>
+        <pre class="demo-source" hidden aria-live="polite"></pre>
+    </form>
+</main>

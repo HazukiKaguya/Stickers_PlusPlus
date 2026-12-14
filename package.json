@@ -1,0 +1,16 @@
+{
+  "name": "stickers-plusplus",
+  "version": "2.2.0",
+  "private": true,
+  "scripts": {
+    "build": "npm run build:editor && npm run build:locales",
+    "build:editor": "node scripts/build-editor.cjs",
+    "build:locales": "node scripts/build-locales.cjs",
+    "test": "node scripts/build-editor.cjs --check && node scripts/build-locales.cjs --check && node --test --experimental-test-isolation=none tests/*.test.cjs"
+  },
+  "devDependencies": {
+    "jquery": "2.2.4",
+    "jsdom": "26.1.0",
+    "marked": "17.0.5"
+  }
+}
