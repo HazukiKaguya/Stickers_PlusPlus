@@ -8,12 +8,22 @@
 
 ## 功能演示
 
-![搜索分组，点击贴纸插入当前回复框](img/toolbar-stickers.png)
+点开分组，贴纸会分批加载。遇到加载失败的图片，点橙色箭头重试。插入贴纸后，点「预览」查看发帖效果。
+
+![贴纸分批加载、单张重试、插入回复和 BBCode 预览](img/sticker-loading.gif)
 
 | 贴纸商店 | 分站配色 |
 | --- | --- |
 | ![预览并启用表情组](img/sticker-shop.png) | ![为当前网站选择主题色和明暗模式](img/appearance-light.png) |
 | **全部分组 → 贴纸商店**，预览后启用喜欢的表情组。 | **个性设置 → 外观**，为每个论坛单独选择颜色，也可跟随系统。 |
+
+| 富文本编辑 | 管理贴纸 |
+| --- | --- |
+| ![在富文本编辑器中排版标题、引用、彩色文字和贴纸](img/toolbar-rich.png) | ![按序号或缩略图选择贴纸并替换图片地址](img/sticker-manager.png) |
+
+| 手机快捷回复 | 深色模式 | 复制排错日志 |
+| --- | --- | --- |
+| ![手机快捷回复框中展开我的贴纸](img/forum-mobile-reply.png) | ![为本站选择深色模式和主题色](img/appearance-mobile-dark.png) | ![选择一条报错记录，预览并复制脱敏日志](img/sticker-diagnostics.png) |
 
 ### 在只支持 BBCode 的论坛写 Markdown
 
@@ -22,11 +32,7 @@
 | 输入 | 提交 |
 | --- | --- |
 | `**粗体**` | `[b]粗体[/b]` |
-| `![贴纸](https://example.org/a.png)` | `[img]https://example.org/a.png[/img]` |
-
-[富文本编辑](img/toolbar-rich.png) · [手机快捷回复](img/forum-mobile-reply.png) · [深色模式](img/appearance-mobile-dark.png) · [管理贴纸](img/sticker-manager.png) · [复制排错日志](img/sticker-diagnostics.png)
-
-![贴纸按需加载、失败重试与插入演示](img/sticker-loading.gif)
+| `![图](https://a.test/p)` | `[img]https://a.test/p[/img]` |
 
 ## 2.2.0 更新说明
 
