@@ -12,7 +12,7 @@ function toolButton(name, key, icon, more = false) {
 
 function getSubMenuHtml() {
     const links = document.createElement('div');
-    const order = ['Userimg', 'Shortcut', 'Markdown', 'KfSmile', 'Kaomoji', 'Random'];
+    const order = ['Userimg', 'Bangumi', 'Shortcut', 'Markdown', 'KfSmile', 'Kaomoji', 'Random'];
     const glyphs = { Shortcut: 'code', Userimg: 'star', Random: 'shuffle' };
     for (const key of new Set([...order, ...Object.keys(menus)])) {
         const data = menus[key];
@@ -40,8 +40,11 @@ function toolbarMarkup(qufen) {
                 ${toolButton('i', 'toolbar.custom', 'sticker', true)}
                 ${toolButton('y', 'toolbar.cloud', 'cloud', true)}
                 ${toolButton('cfg', 'toolbar.settings', 'settings')}
+                <button type="button" class="spp-compact-toggle" aria-expanded="true" aria-controls="spp-convert-${qufen}" data-spp-title="toolbar.collapseToolbar">
+                    ${toolbarIcon('up')}<span data-spp-text="toolbar.collapseToolbar"></span>
+                </button>
             </div>
-            <div class="stickerpp-convert-controls">
+            <div class="stickerpp-convert-controls" id="spp-convert-${qufen}">
                 <div class="spp-modes" role="group" data-spp-title="toolbar.mode">
                     <button type="button" class="spp-plain" data-spp-text="toolbar.textMode" aria-pressed="true"></button>
                     <label data-spp-title="menu.markdownDesc"><input type="checkbox" class="stickerpp-md-mode" aria-label="Markdown → BBCode" id="spp-md-mode${qufen}"><span>Markdown<span class="spp-target"> → BBCode</span></span></label>
@@ -101,6 +104,8 @@ function bindToolbar(state) {
     const $container = $(container);
     const find = selector => container.querySelector(selector);
     const drawer = find('.spp-drawer');
+    const menu = find('.stickerpp-menu'), head = find('.spp-head');
+    const compactToggle = find('.spp-compact-toggle');
     const strip = find('.stickerpp-links');
     const rail = find('.spp-rail');
     const back = find('.spp-back'), forward = find('.spp-forward');
@@ -304,7 +309,34 @@ function bindToolbar(state) {
         edges();
         if (active?.key) reveal(active.button);
     }
+    // 复用分组栏，避免重复控件或中断编辑器。折叠只改变排版，不切换发帖模式。
+    function syncCompact() {
+        const compact = siteControls.compact;
+        if (menu.classList.contains('spp-compact') === compact) return;
+        const focus = document.activeElement;
+        if (compact) {
+            collapse();
+            head.prepend(rail);
+            strip.scrollLeft = 0;
+        } else head.after(rail);
+        menu.classList.toggle('spp-compact', compact);
+        compactToggle.setAttribute('aria-expanded', String(!compact));
+        const key = compact ? 'toolbar.expandToolbar' : 'toolbar.collapseToolbar';
+        compactToggle.dataset.sppTitle = compactToggle.querySelector('[data-spp-text]').dataset.sppText = key;
+        translateControls(compactToggle);
+        compactToggle.removeAttribute('lang'); // 继承工具栏语言，便于打开设置后即时切换。
+        edges();
+        if (rail.contains(focus)) {
+            focus.focus({ preventScroll: true });
+            if (strip.contains(focus)) reveal(focus);
+        } else if (compact && (drawer.contains(focus) || find('.stickerpp-convert-controls').contains(focus))) {
+            compactToggle.focus({ preventScroll: true });
+        }
+        if (active?.key) reveal(active.button);
+    }
+    compactToggle.addEventListener('click', () => saveCompactToolbar(!menu.classList.contains('spp-compact')));
     function mount() {
+        syncCompact();
         if (typeof ResizeObserver === 'function') {
             observer = new ResizeObserver(edges);
             observer.observe(rail);
@@ -316,7 +348,7 @@ function bindToolbar(state) {
         window.removeEventListener('resize', edges);
         collapse();
     }
-    state.toolbar = { mount, unmount, refresh };
+    state.toolbar = { mount, unmount, refresh, syncCompact };
 
     // 开始写正文时收起管理面板，贴纸面板可留着连续插入。
     function closeTools() { if (active?.title) collapse(); }

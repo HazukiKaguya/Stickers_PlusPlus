@@ -44,6 +44,10 @@ const preferencesWindow = (() => {
         <div class="spp-pref-pages">
             <section id="spp-pref-general" role="tabpanel" aria-labelledby="spp-tab-general">
                 ${heading('prefs.interface')}
+                <div class="spp-pref-row spp-site-row">
+                    <span data-spp-text="sites.title"></span>
+                    <button type="button" class="spp-action spp-site-settings">${toolbarIcon('sliders')}<span data-spp-text="sites.manage"></span></button>
+                </div>
                 <label class="spp-pref-row"><span data-spp-text="settings.language"></span>
                     <select class="stickerpp-language" id="stickerpp-language0">
                         <option value="auto" data-spp-text="settings.auto"></option>
@@ -384,7 +388,8 @@ const preferencesWindow = (() => {
             saved(saveConfig({ lcimglists: Array.from(selected) }));
         }).on('click', '[data-all]', function () {
             saved(saveConfig({ lcimglists: this.dataset.all === 'yes' ? LocalRaws.map((_, i) => i) : [] }));
-        }).on('click', '.spp-open-shop', () => stickerShop.open())
+        }).on('click', '.spp-site-settings', () => siteControls.open())
+        .on('click', '.spp-open-shop', () => stickerShop.open())
         .on('change', '#writeable0', function () {
             input('olimglists').disabled = !this.checked;
             if (this.checked && activePage === 'advanced' && view?.active) input('olimglists').focus();

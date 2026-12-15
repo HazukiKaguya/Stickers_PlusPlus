@@ -15,6 +15,7 @@ function isSafeBBUrl(value, link = false) {
 // 只在遇到配对的结束标签后才生成 HTML，避免浏览器自动修补未闭合的 BBCode。
 function bb2html(str, textArea) {
     const source = String(str ?? '');
+    const bangumi = typeof isBangumiSite === 'function' && isBangumiSite();
     const stack = [{ tag: '', parts: [] }];
     const token = /\[(?:s:(\d+)|(\/?)([a-z][a-z0-9]*|\*)(?:=([^\[\]\r\n]*))?)\]/gi;
     const escape = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -37,7 +38,14 @@ function bb2html(str, textArea) {
         if (parent === 'table' || parent === 'tr' || (parent === 'list' && !raw.trim())) {
             append(escape(raw));
         } else {
-            append(escape(raw).replace(/\r\n?|\n/g, '<br data-bb-tag="br">'));
+            let html = escape(raw).replace(/\r\n?|\n/g, '<br data-bb-tag="br">');
+            if (bangumi && raw.includes('(bgm')) {
+                html = html.replace(/\(bgm\d{2,3}\)/g, code => {
+                    const src = bangumiSmileUrl(code);
+                    return src ? '<img src="' + src + '" data-bgm-code="' + code + '" alt="' + code + '">' : code;
+                });
+            }
+            append(html);
         }
     }
 
@@ -72,6 +80,8 @@ function bb2html(str, textArea) {
         const raw = () => source.slice(start, end);
 
         if (/^(b|i|u|strike|sub|sup)$/.test(tag)) return '<' + tag + '>' + body + '</' + tag + '>';
+        if (bangumi && tag === 's') return '<s>' + body + '</s>';
+        if (bangumi && tag === 'mask') return '<span' + attrs + '>' + body + '</span>';
         if (/^(blockquote|h[1-6]|tr|li)$/.test(tag)) return '<' + tag + attrs + '>' + body + '</' + tag + '>';
         if (/^(quote|sell|hide|collapse|spoiler)$/.test(tag)) {
             const legend = tag + (hasArg ? '=' + value : ':');
@@ -114,6 +124,10 @@ function bb2html(str, textArea) {
             case 'color':
             case 'backcolor': {
                 if (!arg || (tag === 'size' && !/^\d+$/.test(arg))) return '';
+                if (bangumi && tag === 'size') {
+                    if (!(Number(arg) >= 1 && Number(arg) <= 49)) return '';
+                    return '<span style="font-size:' + value + 'px"' + attrs + '>' + body + '</span>';
+                }
                 if ((tag === 'color' || tag === 'backcolor') &&
                     !/^(?:#[\da-f]{3,8}|[a-z]+|(?:rgb|hsl)a?\([\d.,%+\s/-]+\))$/i.test(arg)) return '';
                 const style = tag === 'backcolor' ? 'style="background-color:' + value + '"'
@@ -185,7 +199,8 @@ function bb2html(str, textArea) {
         }
 
         const parent = current().tag;
-        const simple = !hasArg && /^(b|i|u|strike|sub|sup|blockquote|h[1-6]|pre|li|\*|tr|audio|video)$/.test(tag);
+        const simple = !hasArg && (/^(b|i|u|strike|sub|sup|blockquote|h[1-6]|pre|li|\*|tr|audio|video)$/.test(tag) ||
+            (bangumi && (tag === 's' || tag === 'mask')));
         const configurable = /^(quote|code|sell|hide|collapse|spoiler|url|email|img|size|font|color|backcolor|align|list|table|td|th)$/.test(tag);
         if ((!simple && !configurable) ||
             ((tag === 'li' || tag === '*') && parent !== 'list') ||

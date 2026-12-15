@@ -173,7 +173,7 @@ function setupMascot() {
     function update() {
         const size = Math.floor(Number(customize.kanbansize) / (mobile ? 2 : 1));
         const hidden = customize.showMascot === false || !customize.kanbanimg || customize.kanbanimg === nullimg ||
-            !(size > 0) || Number(customize.kbopacity) <= 0;
+            !(size > 0) || Number(customize.kbopacity) <= 0 || (isBangumiSite() && !editors.length);
         box.hidden = hidden;
         box.style.display = hidden ? 'none' : 'block';
         observeEditors();

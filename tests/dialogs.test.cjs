@@ -233,6 +233,73 @@ for (const file of ['Stickerspp.user.js', 'Stickersppg.user.js']) {
         assert.equal(ui.top(),undefined);
     });
 
+    test(file+' 注册只返回 ID 时明确提示登录，密码不回填，请求地址不含账号与密码', t => {
+        const { credentials, click, pending, local, gm } = setup(t,script);
+        click('reg');
+        const reg = credentials();
+        const [user, pass, repeat] = reg.querySelectorAll('input');
+        const value = '甲+& %=', secret = 'ab+&=%# 中';
+        user.value = value;
+        pass.value = repeat.value = secret;
+        function check(index, method) {
+            const {options} = pending[index];
+            assert.equal(options.type, 'POST');
+            assert.equal(options.global, false);
+            assert.ok(options.url.endsWith('.' + method));
+            assert.deepEqual([...new URLSearchParams(options.data)], [['username',value],['password',secret]]);
+            assert.ok(!/[?&](?:username|password)=/.test(options.url));
+        }
+        reg.querySelector('[data-action=accept]').click();
+        check(0, 'Register');
+        reg.querySelector('.switch-login').click();
+        assert.equal(credentials(), reg);
+        pending[0].request.resolve({ret:'200', data:{user_id:'52'}}, 'success', {status:200});
+        assert.equal(pass.value, '');
+        assert.equal(repeat.value, '');
+        assert.equal(pending.length, 1);
+        assert.equal(local.logindata, undefined);
+        assert.equal(gm.has('sppuid'), false);
+        assert.equal(gm.has('spptoken'), false);
+        const login = credentials();
+        assert.equal(login.dataset.kind, 'login');
+        assert.match(login.querySelector('.signup-success').textContent,/已创建/);
+        const [username, password] = login.querySelectorAll('input');
+        assert.equal(username.value, value);
+        assert.equal(password.value, '');
+        password.value = secret;
+        login.querySelector('[data-action=accept]').click();
+        check(1, 'Login');
+        pending[1].request.resolve({ret:200, data:{is_login:true,user_id:52,token:'mock'}});
+        assert.deepEqual(JSON.parse(local.logindata),[52,'mock']);
+        assert.equal(gm.get('pass'),'legacy-entry');
+    });
+
+    test(file+' 不完整、异常或明确拒绝的注册响应不建立会话，转登录只带用户名', t => {
+        const { credentials, click, pending, local, gm } = setup(t,script);
+        click('reg');
+        const reg = credentials();
+        const [user, pass, repeat] = reg.querySelectorAll('input');
+        user.value = 'participant';
+        pass.value = repeat.value = 'example-23';
+        const cases = [{}, {user_id:0}, {user_id:[2]}, {user_id:'invalid'}, {code:400,user_id:5},
+            {code:400,user_id:5,token:'mock'}, {user_id:5,token:[]}, {user_id:5,token:'  '}];
+        for (const data of cases) {
+            reg.querySelector('[data-action=accept]').click();
+            pending.at(-1).request.resolve({ret:200, data});
+            assert.equal(credentials(), reg);
+            assert.equal(reg.querySelector('.error-box').hidden, false);
+            assert.equal(local.logindata, undefined);
+            assert.equal(gm.has('sppuid'), false);
+        }
+        reg.querySelector('.switch-login').click();
+        const login = credentials();
+        assert.equal(login.dataset.kind,'login');
+        assert.equal(login.querySelector('.signup-success'),null);
+        assert.deepEqual([...login.querySelectorAll('input')].map(el=>el.value), ['participant','']);
+        assert.equal(pass.value + repeat.value, '');
+        assert.equal(pending.length, cases.length);
+    });
+
     test(file+' 手动登录与注册使用密文输入，关闭后迟到结果无效，成功时仅更新令牌和用户名', t => {
         const { credentials, click, pending, local, doc, gm, ui } = setup(t,script);
         click('log');

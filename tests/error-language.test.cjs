@@ -92,7 +92,7 @@ for(const file of ['Stickerspp.user.js','Stickersppg.user.js']) {
                     continue;
                 }
                 const params={version,count:2,id:17,code:429,number:3,name:'Sample $&',page:2,pages:8,
-                    limit:'50 MB',email:'test@example.org',size:'0.5',site:'forum.example'};
+                    limit:'50 MB',email:'test@example.org',size:'0.5',site:'forum.example',mode:'Compact'};
                 const expected=template.replace(/\{(\w+)\}/g,(_,name)=>{
                     assert.ok(Object.hasOwn(params,name),tag+' '+key+' 未测试参数 '+name);
                     return params[name];

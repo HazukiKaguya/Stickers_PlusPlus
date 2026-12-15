@@ -16,6 +16,7 @@ function patch(from, to) {
 patch('const stickerBuild = ' + JSON.stringify({ version }), 'const stickerBuild = ' + JSON.stringify({ version, preview: true }));
 // 仅预览文件提供模拟域名切换。实际脚本的域名由浏览器提供。
 patch('const site = appearanceHost();', "let site = 'forum.example';");
+patch('const host = () => appearanceHost();', "const host = () => document.getElementById('demo-site').value || 'forum.example';");
 patch('return { site, presets, selected, paint, refresh, watch, save, ink };',
     'return { get site(){return site;}, demoSite(next){site=next;refresh();}, presets, selected, paint, refresh, watch, save, ink };');
 patch("accountData.active ? 'theme.shared' : 'theme.guest'", "'theme.shared'");
@@ -118,6 +119,7 @@ function bindDemo() {
     siteSelect.value = sppAppearance.site;
     siteSelect.onchange = () => {
         sppAppearance.demoSite(siteSelect.value);
+        siteControls.sync();
         preferencesWindow.sync();
         updateSwatch();
     };

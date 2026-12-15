@@ -316,7 +316,7 @@ const sppUi = (() => {
                 primary.click();
             }
             if (event.key !== 'Tab') return;
-            const list = Array.from(dialog.querySelectorAll('button:enabled, input:enabled, textarea:enabled, a[href], summary, iframe, [tabindex="0"]'))
+            const list = Array.from(dialog.querySelectorAll('button:enabled, input:enabled, textarea:enabled, select:enabled, a[href], summary, iframe, [tabindex="0"]'))
                 .filter(el => !el.closest('[hidden]') && !el.parentElement.closest('details:not([open]) > :not(summary)'));
             const edge = event.shiftKey ? list[0] : list[list.length - 1];
             if (event.target === edge) {

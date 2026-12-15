@@ -46,7 +46,9 @@ async function fixture(browser, file, mobile = false, locale = 'zh-CN') {
         }
         if (method === 'CheckSession') return route.fulfill({json:{ret:200,data:{is_login:true,user_id:91}}});
         if (method === 'Login') {
-            const ok = url.searchParams.get('username') === 'testuser' && url.searchParams.get('password') === 'sample-user-only';
+            const fields = new URLSearchParams(req.postData() || '');
+            const ok = !url.searchParams.has('username') && !url.searchParams.has('password') &&
+                fields.get('username') === 'testuser' && fields.get('password') === 'sample-user-only';
             return route.fulfill({ json:{ ret:200, data:{ is_login:ok, user_id:91, token:'mock' } } });
         }
         if (method === 'Tutoken') return route.fulfill({ json:{ret:200,data:{tutoken:'test-image-token'}} });

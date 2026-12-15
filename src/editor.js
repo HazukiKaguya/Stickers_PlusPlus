@@ -81,7 +81,7 @@ function renderPreview(state) {
     // 文末续写普通文字时保留已有图片、链接和媒体节点。可能改变标签或换行时仍完整解析。
     if (previous && value.startsWith(previous)) {
         const suffix = value.slice(previous.length);
-        if (!/[\[\]\r\n\0]/.test(suffix)) {
+        if (!/[\[\]\r\n\0]/.test(suffix) && !(isBangumiSite() && suffix.includes(')'))) {
             const tail = state.rendered.lastChild;
             if (tail?.nodeType === 3) tail.appendData(suffix);
             else state.rendered.append(suffix);
@@ -90,6 +90,9 @@ function renderPreview(state) {
         }
     }
     state.rendered.innerHTML = bb2html(value, state.textArea);
+    if (isBangumiSite()) {
+        for (const mask of state.rendered.querySelectorAll('[data-bb-tag="mask"]')) mask.tabIndex = 0;
+    }
     // 论坛附件和表情的实际地址可能变化，不能单凭原文复用上次的预览。
     state.previewValue = /\[(?:upload=|attachment=|s:)\d+\]/i.test(value) ? null : value;
     for (const link of state.rendered.querySelectorAll('a')) {
@@ -354,8 +357,12 @@ function resetEditors(event) {
 
 function insertInEditor(state, root, code, url) {
     const doc = root.ownerDocument;
-    const node = code ? doc.createTextNode(code) : doc.createElement('img');
-    if (!code) {
+    const smile = code && isBangumiSite() && bangumiSmileUrl(code);
+    const node = code && !smile ? doc.createTextNode(code) : doc.createElement('img');
+    if (smile) {
+        node.src = smile;
+        node.dataset.bgmCode = node.alt = code;
+    } else if (!code) {
         node.src = url;
         node.alt = '';
         node.style.maxWidth = '400px';

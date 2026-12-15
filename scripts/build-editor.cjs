@@ -6,7 +6,7 @@ const read = path => readFileSync(path, 'utf8').replace(/\r\n/g, '\n').trimEnd()
 const marked = dirname(require.resolve('marked/package.json'));
 const license = read(join(marked, 'LICENSE.md'));
 const umd = read(join(marked, 'lib/marked.umd.js')).replace(/^\/\/# sourceMappingURL=.*$/m, '').trimEnd();
-const parts = ['bb-render', 'bb-serialize', 'markdown', 'rich-toolbar', 'editor', 'editor-fields', 'forum-reply'];
+const parts = ['bb-render', 'bb-serialize', 'markdown', 'rich-toolbar', 'editor', 'bangumi', 'editor-fields', 'forum-reply'];
 const editorBundle = [
     '// BEGIN GENERATED EDITOR — npm run build:editor',
     '/*\n' + license + '\n*/',
@@ -32,7 +32,7 @@ if (!/^\d+\.\d+\.\d+$/.test(version)) throw Error('请检查 package.json 的版
 const toolbarBundle = [
     '// BEGIN GENERATED TOOLBAR — npm run build:editor',
     'const stickerToolbarCss = ' + JSON.stringify(['toolbar','preferences','theme-controls'].map(name => read(join(root, 'src', name + '.css'))).join('\n')) + ';',
-    ...['appearance','theme-controls','preferences','toolbar'].map(name => '// src/' + name + '.js\n' + read(join(root, 'src', name + '.js'))),
+    ...['site-controls','appearance','theme-controls','preferences','toolbar'].map(name => '// src/' + name + '.js\n' + read(join(root, 'src', name + '.js'))),
     '// END GENERATED TOOLBAR'
 ].join('\n\n');
 const dialogBundle = [

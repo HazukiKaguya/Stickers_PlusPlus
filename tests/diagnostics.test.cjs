@@ -90,6 +90,39 @@ for (const file of ['Stickerspp.user.js','Stickersppg.user.js']) {
     const source=read(file), script=new Script(source,{filename:file});
     const version=source.match(/^\/\/ @version\s+(\S+)/m)[1];
 
+    test(file+' 注册 400 区分重名、字段、限流和未知原因，日志不带服务端原文', async t=>{
+        const f = fixture(t,script);
+        f.click('reg');
+        const dialog = f.credentials.at(-1).querySelector('dialog');
+        const [user, password, repeat] = dialog.querySelectorAll('input');
+        user.value = marker;
+        password.value = repeat.value = marker;
+        for (const [payload, reason] of [
+            [{ret:400,msg:'非法请求：'+marker+'账号已注册'},'error.nameTaken'],
+            [{ret:400,msg:marker+'帳號已存在'},'error.nameTaken'],
+            [{ret:400,msg:'invalid parameter username '+marker},'error.registerUsername'],
+            [{ret:400,msg:'非法请求：参数password长度不符合要求 '+marker},'error.registerPassword'],
+            [{ret:400,msg:'暂时关闭注册 '+marker},'error.registrationClosed'],
+            [{ret:400,msg:'请求过于频繁 '+marker},'error.rateLimit'],
+            [{ret:200,data:{code:400,message:'username already taken '+marker}},'error.nameTaken'],
+            [{ret:400,msg:marker},'error.registrationRejected']
+        ]) {
+            dialog.querySelector('[data-action=accept]').click();
+            f.next().resolve(payload,'success',{status:200});
+            const log = await f.copy(dialog.querySelector('.error-feedback .copy-log'));
+            assert.equal(log.reason,reason);
+            assert.equal(log.event,'dialog.registerError');
+            assert.equal(log.source,'register');
+            assert.equal(log.operation,'Register');
+            assert.equal(log.httpStatus,200);
+            assert.equal(log.apiCode,'400');
+            assert.equal(log.failure,'api');
+            assert.ok(log.summary.includes(words['zh-CN'][reason]));
+            assert.doesNotMatch(dialog.querySelector('.error-box').textContent,/DO-NOT-COPY/);
+        }
+        assert.equal(f.local.logindata,undefined);
+    });
+
     test(file+' 直接复制本次商店错误，脚本版本准确且重绘不改变事件快照',async t=>{
         const f=fixture(t,script), {click,ui,next,copy,copies,language}=f;
         click('oln');
@@ -163,7 +196,10 @@ for (const file of ['Stickerspp.user.js','Stickersppg.user.js']) {
         name.value=marker+'@example.org';
         password.value=marker;
         dialog.querySelector('[data-action="accept"]').click();
-        assert.ok(f.requests[0].options.url.includes(marker));
+        assert.equal(f.requests[0].options.url.includes(marker),false);
+        const fields=new URLSearchParams(f.requests[0].options.data);
+        assert.equal(fields.get('username'),name.value);
+        assert.equal(fields.get('password'),marker);
         f.next().reject({status:401,responseText:marker,responseJSON:{password:marker, msg:marker}},'error');
         assert.deepEqual(f.copies,[]);
         const result=await f.copy(dialog.querySelector('.error-feedback .copy-log'));

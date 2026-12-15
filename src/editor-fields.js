@@ -29,6 +29,7 @@ function fastPostIsHint(area) {
 
 function writableField(area) {
     if (!area.isConnected || area.matches(':disabled, [readonly]') || area.closest('[inert], ' + pluginFields)) return false;
+    if (isBangumiSite()) return isBangumiEditor(area);
     return area.localName === 'textarea' || (area.localName === 'input' && openFastPost(area));
 }
 
@@ -230,7 +231,8 @@ function watchEditorFields(start) {
         updateAccountStatus();
         updateUploadButtons();
         updateForumButtons();
-        mascot.observeEditors();
+        if (isBangumiSite() && hadEditors !== !!editors.length) mascot.update();
+        else mascot.observeEditors();
         if (!editors.length) stickerImages.schedule(true);
         else if (!hadEditors) stickerImages.schedule();
     }

@@ -10,15 +10,22 @@ const accountDialogs = (() => {
         line.append(label('span', '', 'account.service'), origin ? node('bdi', '', origin) : label('bdi', '', 'error.invalidEndpoint'));
         view.body.append(line);
     }
-    function credentials(register) {
+    function credentials(register, suggestedUser, created = false) {
         const title = register ? 'account.register' : 'account.login';
         const view = panel({ title: register ? 'account.registerTitle' : 'account.loginTitle',
             kind: register ? 'register' : 'login', symbol: 'user', privateForm: true });
         const endpoint = cApi;
         destination(view, endpoint);
-        const username = view.field('dialog.username', { value: register ? '' : read('user'), hint: register ? 'dialog.registerName' : '' });
+        if (created) view.body.append(label('p', 'message signup-success', 'dialog.createdLogin'));
+        const username = view.field('dialog.username', { value: register ? '' : suggestedUser ?? read('user'), hint: register ? 'dialog.registerName' : '' });
         const password = view.field('dialog.password', { type: 'password', hint: register ? 'dialog.registerPassword' : '' });
         const repeat = register && view.field('dialog.confirmPassword', { type: 'password' });
+        if (register) view.actions.append(sppUi.button('dialog.goLogin', () => {
+            if (view.dialog.hasAttribute('aria-busy')) return;
+            const name = username.value.trim();
+            view.close();
+            credentials(false, name);
+        }, 'quiet switch-login'));
         view.cancel();
         view.accept(title, () => {
             const user = username.value.trim(), pass = password.value;
@@ -29,16 +36,30 @@ const accountDialogs = (() => {
             if (pass.length < 6 || pass.length > 20) { view.error('dialog.passwordLength', password); return; }
             if (register && pass !== repeat.value) { view.error('dialog.passwordMismatch', repeat); return; }
             if (localStorage.logindata != null || endpoint !== cApi) { view.error('common.accountChanged'); return; }
-            const params = new URLSearchParams({ username: user, password: pass });
+            // 仅把服务名留在地址中，表单字段按 UTF-8 编码一次，不向诊断或 URL 写入凭据。
+            const body = new URLSearchParams({ username: user, password: pass }).toString();
             const errorKey = register ? 'dialog.registerError' : 'dialog.loginError';
-            view.send(errorKey, { url: endpoint + (register ? 'Register&' : 'Login&') + params, global: false }, result => {
+            view.send(errorKey, { url: endpoint + (register ? 'Register' : 'Login'), data: body, global: false }, result => {
                 if (localStorage.logindata != null || endpoint !== cApi) { view.error('common.accountChanged'); return; }
-                if (result?.ret != 200) {
-                    view.error(requestProblem(errorKey, { data: result }));
+                const data = result?.data;
+                if (result?.ret != 200 || (register && data?.code == 400)) {
+                    const problem = requestProblem(errorKey, { data: result });
+                    const target = ['error.nameTaken','error.registerUsername'].includes(problem.reason) ? username :
+                        problem.reason === 'error.registerPassword' ? password : null;
+                    view.error(problem, target);
                     return;
                 }
-                const data = result.data;
-                if (!data?.user_id || !data.token || (!register && data.is_login != true)) {
+                // 部分服务注册只返回用户 ID，令牌由登录接口签发。不要再次注册或存入空会话。
+                const id = data?.user_id;
+                const validId = typeof id === 'number' ? Number.isSafeInteger(id) && id > 0 :
+                    typeof id === 'string' && /^[1-9]\d*$/.test(id);
+                if (register && validId && (data.token == null || data.token === '') &&
+                    (data.code == null || data.code == 200)) {
+                    view.close();
+                    credentials(false, user, true);
+                    return;
+                }
+                if (!validId || typeof data.token !== 'string' || !data.token.trim() || (!register && data.is_login != true)) {
                     if (!register && data?.is_login == false) view.error('dialog.invalidLogin', password);
                     else view.error(requestProblem(errorKey, { data: result, reason: 'error.invalidReply' }));
                     return;

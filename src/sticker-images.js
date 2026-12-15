@@ -14,7 +14,7 @@ const stickerImages = (() => {
         const reason = timedOut ? 'error.timeout' : navigator.onLine === false ? 'error.offline' : undefined;
         const key = panel.dataset.key;
         const group = key === 'Userimg' ? 'personal' : key === 'Random' ? 'random'
-            : key === 'KfSmile' || LocalRaws.includes(menus[key]?.group) ? 'builtin' : 'online';
+            : key === 'KfSmile' || key === 'Bangumi' || LocalRaws.includes(menus[key]?.group) ? 'builtin' : 'online';
         const image = { group, number: Number(tile.dataset.number), elapsedMs: Math.round(performance.now() - started), cacheFallback };
         const report = sppDiagnostics.record({ key: 'diagnostics.imageFailed', reason }, 'stickers', { previous: prior?.report, image });
         const button = prior?.button || sppDiagnostics.copyButton(report, { inline: true });

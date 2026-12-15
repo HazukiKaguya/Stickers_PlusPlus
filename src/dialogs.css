@@ -85,6 +85,8 @@ a:hover { text-decoration: underline; }
 .message { font-size: 15px; line-height: 1.7; white-space: pre-line; }
 .muted { color: var(--secondary); font-size: 13px; }
 .actions { justify-content: flex-end; flex-wrap: wrap; }
+.actions .switch-login { margin-inline-end: auto; }
+.body .signup-success { background: var(--success-bg); color: var(--success); padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; }
 .button {
     display: inline-flex; justify-content: center; align-items: center; flex: none; gap: 6px;
     padding: 9px 16px; min-height: 40px; max-width: 100%;
@@ -112,6 +114,12 @@ a:hover { text-decoration: underline; }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 .field { display: grid; gap: 6px; margin-bottom: 14px; min-width: 0; }
+.field select {
+    display: block; width: 100%; min-width: 0; font: inherit; color: var(--ink);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 10px;
+}
+.site-info { color: var(--primary); font-weight: 600; margin-bottom: 8px; }
+@media (max-width: 540px) { .field select { font-size: 16px; } }
 .field:last-child { margin-bottom: 0; }
 .field-label { font-weight: 600; }
 .field input, .field textarea, .search {
@@ -121,7 +129,7 @@ a:hover { text-decoration: underline; }
 }
 .field textarea { resize: vertical; min-height: 84px; height: 140px; max-height: 42vh; }
 .field .muted { font-size: 12px; }
-.field :is(input, textarea):focus, .search:focus-within {
+.field :is(input, textarea, select):focus, .search:focus-within {
     outline: 0; background: var(--paper); border-color: var(--focus);
     box-shadow: 0 0 0 3px var(--wash);
 }

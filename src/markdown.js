@@ -14,6 +14,7 @@ const stickerLexer = new stickerMarkdown.Marked({ gfm: true, breaks: true }, {
 // 只读取 Marked 的语法树，直接生成论坛标签，不把 Markdown 渲染的 HTML 写入页面。
 function markdownToBBCode(markdown) {
     const source = String(markdown ?? '').replace(/\r\n?/g, '\n');
+    const bangumi = typeof isBangumiSite === 'function' && isBangumiSite();
     // 混排时保护原有的论坛代码、媒体和链接，防止把地址再次识别为自动链接。
     let prefix = '\ue000';
     while (source.includes(prefix)) prefix += '\ue000';
@@ -62,7 +63,7 @@ function markdownToBBCode(markdown) {
             switch (token.type) {
                 case 'strong': return '[b]' + inline(token.tokens) + '[/b]';
                 case 'em': return '[i]' + inline(token.tokens) + '[/i]';
-                case 'del': return '[strike]' + inline(token.tokens) + '[/strike]';
+                case 'del': return bangumi ? '[s]' + inline(token.tokens) + '[/s]' : '[strike]' + inline(token.tokens) + '[/strike]';
                 case 'codespan': return code(token.text);
                 case 'image':
                 case 'link': return link(token);
@@ -74,7 +75,10 @@ function markdownToBBCode(markdown) {
 
     function block(token) {
         switch (token.type) {
-            case 'heading': return '[size=' + (7 - token.depth) + '][b]' + inline(token.tokens) + '[/b][/size]';
+            case 'heading': {
+                const level = 7 - token.depth;
+                return '[size=' + (bangumi ? bangumiFontSize(level) : level) + '][b]' + inline(token.tokens) + '[/b][/size]';
+            }
             case 'hr': return '[hr]';
             case 'space': return token.raw;
             case 'code': return code(token.text);

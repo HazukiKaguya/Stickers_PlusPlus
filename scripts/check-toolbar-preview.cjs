@@ -64,6 +64,14 @@ async function verify(browser, width, height, dark) {
         assert.equal(await second('.demo-source').textContent(), '[b]Hello[/b]');
         assert.equal(await first('[name=message]').inputValue(), original);
         await click('#demo-other');
+        await first('.spp-compact-toggle').click();
+        assert.equal(await first('.spp-compact').count(),1);
+        await el('#demo-site').selectOption('club.example');
+        assert.equal(await first('.spp-compact').count(),0);
+        await el('#demo-site').selectOption('forum.example');
+        assert.equal(await first('.spp-compact').count(),1);
+        await first('.spp-compact-toggle').click();
+        assert.equal(await first('[name=message]').inputValue(), original);
         await el('#demo-language').selectOption('ja');
         await first('.stickerpp-user-cfg').click();
         await el('.stickerpp-language').selectOption('en');

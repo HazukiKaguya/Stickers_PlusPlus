@@ -7,6 +7,7 @@ function html2bb(input) {
         root = template.content;
     }
     if (!root) return '';
+    const bangumi = typeof isBangumiSite === 'function' && isBangumiSite();
     const editing = root.nodeType === 1 && root.getAttribute('contenteditable') === 'true';
     const omitted = new Set(['script', 'style', 'noscript', 'template', 'iframe', 'object', 'head', 'title']);
     const blocks = new Set(['p', 'div', 'main', 'address', 'article', 'aside', 'header', 'footer', 'section',
@@ -15,6 +16,7 @@ function html2bb(input) {
         strike: 'strike', sup: 'sup', sub: 'sub' };
 
     function wrap(tag, value, arg) {
+        if (bangumi && tag === 'strike') tag = 's';
         return '[' + tag + (arg ? '=' + arg : '') + ']' + value + '[/' + tag + ']';
     }
 
@@ -49,7 +51,11 @@ function html2bb(input) {
         const attr = name => el.getAttribute(name) || '';
         const original = attr('data-bb-arg');
         const face = argument(css.fontFamily.split(',')[0].trim().replace(/^["']|["']$/g, '') || attr('face'));
-        const size = fontSize(css.fontSize) || (/^\d+$/.test(attr('size')) ? attr('size') : '');
+        let size = fontSize(css.fontSize) || (/^\d+$/.test(attr('size')) ? attr('size') : '');
+        if (bangumi && size) {
+            const px = /^([\d.]+)px$/i.exec(css.fontSize);
+            size = px ? Math.max(1, Math.min(49, Math.round(+px[1]))) : bangumiFontSize(size);
+        }
         const ink = attr('data-bb-tag') === 'color' && !css.color && attr('color') === original ?
             argument(original) : color(css.color || attr('color'));
         let background = color(css.backgroundColor || attr('bgcolor'));
@@ -84,6 +90,9 @@ function html2bb(input) {
         const attachment = /^(attachment|upload)_(\d+)$/i.exec(el.getAttribute('type'));
         if (attachment) return '[' + attachment[1].toLowerCase() + '=' + attachment[2] + ']';
         const src = el.getAttribute('src');
+        // 仅还原本站预览生成的表情，换图或粘贴的伪造标记按普通图片处理。
+        const code = el.dataset.bgmCode;
+        if (bangumi && code && src && src === bangumiSmileUrl(code)) return code;
         if (!src || !isSafeBBUrl(src)) return el.getAttribute('alt') || '';
         const size = el.getAttribute('data-bb-arg');
         return wrap('img', src, size && /^\d+(?:[x,]\d+)?$/i.test(size) ? size : '');
@@ -132,6 +141,7 @@ function html2bb(input) {
             if (src && isSafeBBUrl(src)) return wrap(tag, src);
         }
         let value = children(el);
+        if (bangumi && tag === 'span' && original === 'mask') return wrap('mask', value);
         if (tag === 'a') return link(el, el.hasAttribute('style') ? formatted(el, value) : value);
         if (tag === 'table') return wrap('table', value, width(el));
         if (tag === 'tr') return wrap('tr', value);
@@ -150,7 +160,8 @@ function html2bb(input) {
         }
         if (tag === 'blockquote') value = wrap(original === 'blockquote' ? 'blockquote' : 'quote', value);
         if (/^h[1-6]$/.test(tag)) {
-            value = original === tag ? wrap(tag, value) : wrap('size', wrap('b', value), 7 - Number(tag[1]));
+            const level = 7 - Number(tag[1]);
+            value = original === tag ? wrap(tag, value) : wrap('size', wrap('b', value), bangumi ? bangumiFontSize(level) : level);
         }
         return el.hasAttribute('style') || el.hasAttribute('align') || tag === 'font' || tag === 'center' ||
             Object.hasOwn(inline, tag) ? formatted(el, value) : value;

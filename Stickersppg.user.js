@@ -2,7 +2,7 @@
 // @name        表情贴纸增强插件
 // @namespace   https://github.com/HazukiKaguya/Stickers_PlusPlus
 // @homepage    https://github.com/HazukiKaguya/Stickers_PlusPlus
-// @version     2.2.0
+// @version     2.2.1
 // @author      HazukiKaguya
 // @description 回复表情，插图扩展插件，在发帖时快速输入自定义表情和论坛BBCODE
 // @name:zh-CN          表情贴纸增强插件
@@ -23,6 +23,9 @@
 // @include     *saraba1st.com*
 // @include     https://stage1st.com/2b/*
 // @include     *dmhy.org*
+// @match       https://bgm.tv/*
+// @match       https://bangumi.tv/*
+// @match       https://chii.in/*
 // @copyright   2020-2022, Hazukikaguya
 // @grant       GM_getValue
 // @grant       GM_setValue
@@ -30,6 +33,8 @@
 // @grant       GM_listValues
 // @grant       GM_addValueChangeListener
 // @grant       GM_removeValueChangeListener
+// @grant       GM_registerMenuCommand
+// @grant       GM_unregisterMenuCommand
 // @run-at      document-end
 // @license     MIT License
 // @require     https://cdn.jsdelivr.net/npm/jquery@2.2.4/dist/jquery.min.js
@@ -49,7 +54,7 @@ this.$ = this.jQuery = jQuery.noConflict(true);
 const localeTags = ["zh-CN","zh-TW","ja","en"];
 const messages = {
     "convert.external": ["论坛已更改正文，已切回原始文本框。查看切换前的草稿","論壇已變更內文，已切回原始文字欄位。查看切換前的草稿","掲示板側で本文が更新されたため、元の入力欄に戻しました。切り替え前の下書きを表示","The forum changed the post. Editing has returned to the original field. View the previous draft."],
-    "toolbar.version": ["表情贴纸增强插件 V2.2.0\n支持分站配色、快捷回复和 Markdown 转 BBCode。","表情貼圖增強外掛 V2.2.0\n支援各網站獨立配色、快速回覆與 Markdown 轉 BBCode。","スタンプ拡張 V2.2.0\nサイトごとの配色、クイック返信、Markdown から BBCode への変換に対応。","Stickers PlusPlus V2.2.0\nPer-site themes, quick replies and Markdown to BBCode conversion."],
+    "toolbar.version": ["表情贴纸增强插件 V2.2.1\n支持分站配色、快捷回复和 Markdown 转 BBCode。","表情貼圖增強外掛 V2.2.1\n支援各網站獨立配色、快速回覆與 Markdown 轉 BBCode。","スタンプ拡張 V2.2.1\nサイトごとの配色、クイック返信、Markdown から BBCode への変換に対応。","Stickers PlusPlus V2.2.1\nPer-site themes, quick replies and Markdown to BBCode conversion."],
     "mascot.handle": ["无法读取图片透明度。拖动此按钮移动看板娘，点击上传图片。","無法讀取圖片透明度。拖曳此按鈕移動看板娘，點選即可上傳圖片。","画像の透明度を取得できません。このボタンをドラッグして看板娘を移動し、クリックして画像をアップロードできます。","Image transparency is unavailable. Drag this button to move the mascot or click to upload an image."],
     "image.loading": ["正在加载第 {number} 张贴纸","正在載入第 {number} 張貼圖","スタンプ {number} を読み込み中","Loading sticker {number}"],
     "image.retry": ["第 {number} 张贴纸加载失败，点击重试","第 {number} 張貼圖載入失敗，點選重試","スタンプ {number} の読み込みに失敗しました。押すと再試行します。","Sticker {number} failed to load. Click to retry."],
@@ -402,7 +407,7 @@ const messages = {
     "error.fileType": ["服务不支持此文件格式，请更换文件。","服務不支援此檔案格式，請改用其他檔案。","このファイル形式には対応していません。別のファイルを選んでください。","This file format is unsupported. Choose a different file."],
     "error.rateLimit": ["请求过于频繁，请稍后再试。","請求過於頻繁，請稍後再試。","リクエストが多すぎます。しばらく待ってから再度お試しください。","Too many requests. Wait a moment and try again."],
     "error.unavailable": ["服务暂时不可用，请稍后重试。","服務暫時無法使用，請稍後再試。","現在サービスを利用できません。時間をおいて再度お試しください。","The service is temporarily unavailable. Try again later."],
-    "error.nameTaken": ["用户名已被使用，请换一个用户名。","使用者名稱已有人使用，請換一個名稱。","このユーザー名はすでに使われています。別の名前をお試しください。","That username is taken. Choose a different one."],
+    "error.nameTaken": ["该账号已注册。如果是你的账号，请直接登录，或换个用户名注册。","此帳號已註冊。若是你的帳號，請直接登入，或換個使用者名稱註冊。","このアカウントは登録済みです。ご本人ならログインしてください。新規登録には別のユーザー名をお使いください。","That username is taken. Sign in if it’s yours, or choose another name."],
     "error.imageLogin": ["无法登录图床账号。","無法登入圖床帳號。","画像サービスにログインできませんでした。","Could not sign in to the image host."],
     "error.imageUpload": ["图片上传失败。","圖片上傳失敗。","画像をアップロードできませんでした。","Image upload failed."],
     "error.verify": ["无法验证云同步账号。","無法驗證雲端同步帳號。","クラウド同期アカウントを確認できませんでした。","Could not verify your cloud sync account."],
@@ -514,7 +519,30 @@ const messages = {
     "theme.green": ["草木绿","草木綠","リーフグリーン","Leaf green"],
     "theme.amber": ["琥珀橙","琥珀橙","アンバー","Amber"],
     "theme.rose": ["玫瑰红","玫瑰紅","ローズ","Rose"],
-    "theme.graphite": ["石墨灰","石墨灰","グラファイト","Graphite"]
+    "theme.graphite": ["石墨灰","石墨灰","グラファイト","Graphite"],
+    "toolbar.collapseToolbar": ["收起工具栏","收合工具列","ツールバーを折りたたむ","Collapse toolbar"],
+    "toolbar.expandToolbar": ["展开工具栏","展開工具列","ツールバーを展開","Expand toolbar"],
+    "sites.title": ["站点与工具栏","網站與工具列","サイトとツールバー","Sites and toolbar"],
+    "sites.manage": ["管理站点","管理網站","サイト設定","Manage sites"],
+    "sites.domain": ["当前网站","目前網站","現在のサイト","Current site"],
+    "sites.current": ["本站设置","本網站設定","このサイトの設定","This site"],
+    "sites.default": ["所有网站的默认设置","所有網站的預設值","全サイトの既定値","Default for all sites"],
+    "sites.inherit": ["跟随默认","使用預設值","既定値を使用","Use default"],
+    "sites.full": ["完整工具栏","完整工具列","通常表示","Full toolbar"],
+    "sites.compact": ["紧凑工具栏","精簡工具列","コンパクト表示","Compact toolbar"],
+    "sites.off": ["停用","停用","無効","Disabled"],
+    "sites.currentMode": ["所选模式 · {mode}","所選模式 · {mode}","選択中の表示 · {mode}","Selected mode · {mode}"],
+    "sites.reload": ["刷新页面后生效 · {mode}","重新整理頁面後生效 · {mode}","再読み込み後に適用 · {mode}","After reload · {mode}"],
+    "sites.help": ["本站设置优先于默认设置。启用或停用后请手动刷新页面。停用后仍可从脚本管理器菜单打开「站点与工具栏」。","本網站設定優先於預設值。啟用或停用後請重新整理頁面。停用後仍可從腳本管理員選單開啟「網站與工具列」。","このサイトの設定が既定値より優先されます。有効・無効を切り替えたらページを再読み込みしてください。無効にしてもスクリプト管理メニューから開けます。","Site settings override the default. Reload after enabling or disabling the script. You can still open this panel from the userscript menu when disabled."],
+    "sites.fallback": ["启用或停用后请刷新页面。按 Alt+Shift+S，或在网址末尾加上 #stickerspp-settings 并刷新，即可重新打开设置。","啟用或停用後請重新整理頁面。按 Alt+Shift+S，或在網址末尾加上 #stickerspp-settings 並重新整理，即可再開啟設定。","有効・無効を切り替えたら再読み込みしてください。Alt+Shift+S、または URL 末尾に #stickerspp-settings を加えて再読み込みすると設定を開けます。","Reload after enabling or disabling. To reopen settings, press Alt+Shift+S or add #stickerspp-settings to the end of the URL and reload."],
+    "sites.save": ["保存","儲存","保存","Save"],
+    "sites.refreshHint": ["已保存。请先保存草稿，再刷新页面使设置生效。","已儲存。請先儲存草稿，再重新整理頁面以套用設定。","設定を保存しました。下書きを保存してから再読み込みしてください。","Settings saved. Save any drafts before reloading the page to apply them."],
+    "dialog.createdLogin": ["账号已创建，请输入密码登录。","帳號已建立，請輸入密碼登入。","アカウントを作成しました。パスワードを入力してログインしてください。","Account created. Enter your password to sign in."],
+    "dialog.goLogin": ["已有账号？登录","已有帳號？登入","ログインへ","Go to sign in"],
+    "error.registrationClosed": ["服务端暂未开放注册。","伺服器暫未開放註冊。","現在、新規登録は受け付けていません。","Registration is currently closed."],
+    "error.registerPassword": ["密码未通过服务端校验，请检查长度和格式。","密碼未通過伺服器驗證，請檢查長度和格式。","パスワードの長さと形式を確認してください。","The server rejected this password. Check its length and format."],
+    "error.registerUsername": ["用户名未通过服务端校验，请检查长度和格式。","使用者名稱未通過伺服器驗證，請檢查長度和格式。","ユーザー名の長さと形式を確認してください。","The server rejected this username. Check its length and format."],
+    "error.registrationRejected": ["服务端未接受注册请求。若已提交过注册，请先尝试登录。否则请检查用户名和密码格式。","伺服器未接受註冊請求。若已送出過註冊，請先嘗試登入。否則請檢查使用者名稱與密碼格式。","登録リクエストが拒否されました。すでに登録を試した場合はログインしてみてください。初回の場合はユーザー名とパスワードの形式を確認してください。","The server declined the request. If you’ve already tried registering, try signing in first. Otherwise, check the username and password format."]
 };
 // END GENERATED LOCALES
 
@@ -603,8 +631,10 @@ function refreshLanguage() {
     stickerImages.settings();
     updateAccountStatus();
     sppUi.refresh();
+    siteControls.menu();
 }
 
+const siteControls = createSiteControls();
 const defaultSConf = {
         // 配置结构版本。新增外观字段需要迁移，常规脚本发版不改变它。
         "version": "2.2.0",
@@ -669,7 +699,7 @@ function createConfig(saved = {}) {
 }
 
 // 未登录时仍使用本站存储。登录后以云同步用户 ID 为键，不在偏好数据中保存登录凭据。
-const accountData = (() => {
+function createAccountData() {
     const supported = typeof GM_getValue === 'function' && typeof GM_setValue === 'function' &&
         typeof GM_listValues === 'function';
     const fields = ['StickerConf', 'userimgst', 'onlineraws', 'imgmovePc', 'imgmoveMb', 'userimgstBeforeRestore'];
@@ -911,7 +941,7 @@ const accountData = (() => {
         removeItem: field => write({ [field]: null }),
         get active() { return !!key; }
     };
-})();
+}
 
 // 初始化时 UI 模块还未创建。先记录设置异常，等语言确定后再显示。
 let configNotice;
@@ -952,34 +982,37 @@ function saveConfig(changes, resetAll = false, related = {}) {
     return true;
 }
 
-const firstUse = accountData.getItem('StickerConf') == null;
-let customize = readConfig(true);
+// Bangumi 的时间线、设置等页面也可能动态出现讨论框，先保留菜单，等真正编辑时再读写账号数据。
+let accountData, firstUse = false, customize = createConfig();
+let UserSmileList = [], onlineRaw, onlineGroups = [], onlineLoad = null, iApi, cApi;
+function initializeProfile() {
+    accountData = createAccountData();
+    firstUse = accountData.getItem('StickerConf') == null;
+    customize = readConfig(true);
+    try {
+        if (!configNotice && firstUse) accountData.setItem('StickerConf', JSON.stringify(customize));
+        // 新支持的站点从未保存过旧脚本缓存，不清理可能属于网站的同名记录。
+        if (!isBangumiSite()) {
+            if (!configNotice && firstUse) localStorage.removeItem('Alertless');
+            if (firstUse) accountData.removeItem('onlineraws');
+            sessionStorage.removeItem('localSmile');
+            sessionStorage.removeItem('OnlineSmile');
+        }
+    } catch { configNotice = 'error.configWrite'; }
+    UserSmileList = readUserStickers() || [];
+    UserSmileList.forEach((url, index) => UsersSmileList.push(url + '#num=' + (index + 1)));
+    iApi = customize.imgapi;
+    cApi = customize.cloudapi;
+    onlineRaw = accountData.getItem('onlineraws');
+    onlineGroups = readOnlineGroups();
+}
+if (siteControls.running && !isBangumiSite()) initializeProfile();
 uiLanguage = resolveLanguage(customize.language);
-try {
-    if (!configNotice && firstUse) {
-        accountData.setItem('StickerConf', JSON.stringify(customize));
-        localStorage.removeItem('Alertless');
-    }
-    if (firstUse) accountData.removeItem('onlineraws');
-    // 旧版的会话缓存不含选择信息，可能仍保存着已经停用的组。
-    sessionStorage.removeItem('localSmile');
-    sessionStorage.removeItem('OnlineSmile');
-} catch { configNotice = 'error.configWrite'; }
 
-
-/**
- * 初始化杂项
- */
-const storedStickers = readUserStickers();
-let UserSmileList = storedStickers || [];
-let iApi = customize.imgapi, cApi = customize.cloudapi;
-let onlineRaw = accountData.getItem('onlineraws');
-let onlineGroups = readOnlineGroups();
-let onlineLoad = null;
 // 网站是否为KF
-for (i = 0; i < check.length; i++) { if (window.location.href.indexOf(check[i]) > -1) { isKF = true; break; } }
+if (!isBangumiSite()) for (i = 0; i < check.length; i++) { if (window.location.href.indexOf(check[i]) > -1) { isKF = true; break; } }
 // 网站是否为KfMobile
-const isKfMobile = typeof Info !== 'undefined' && typeof Info.imgPath !== 'undefined';
+const isKfMobile = !isBangumiSite() && typeof Info !== 'undefined' && typeof Info.imgPath !== 'undefined';
 let kfImgPath = typeof imgpath !== 'undefined' ? imgpath : ''; if (isKfMobile) kfImgPath = Info.imgPath;
 // 是否为移动端页面
 isMobile = new URLSearchParams(window.location.search).get('mobile') === '2' ||
@@ -1005,8 +1038,6 @@ else {
 RandomSmileList.push(`https://sticker.inari.site/yukika/${Math.ceil(Math.random() * 6)}.jpg`);
 for (i = 0; i < 29; i++) { RandomSmileList.push(`https://sticker.inari.site/rwebp/${Math.ceil(Math.random() * 6930)}.webp`); }
 for (i = 1; i < 10; i++) { RandomSmileList.push(`https://sticker.inari.site/rgif/${Math.ceil(Math.random() * 2555)}.gif`); }
-// 自定义
-for (i = 0; i < UserSmileList.length; i++) { UsersSmileList.push(`${UserSmileList[i]}#num=${i + 1}`); }
 
 // 只加载仍被选中的在线组，兼容旧数据中字符串类型的 ID。
 function readOnlineGroups() {
@@ -1111,6 +1142,7 @@ function buildMenus() {
             ['[mediainfo][/mediainfo]', tr('menu.mediaInfo')]
         );
     }
+    if (isBangumiSite()) shortcuts.splice(0, shortcuts.length, ...bangumiShortcuts());
     const menus = {
         KfSmile: {
             datatype: isKF ? 'imageLink' : 'image', title: tr('menu.penguin'), desc: tr('menu.penguinDesc'),
@@ -1132,6 +1164,7 @@ function buildMenus() {
         Userimg: { datatype: 'image', title: tr('menu.custom'), desc: tr('menu.customDesc'), addr: UsersSmileList },
         Kaomoji: MenuList.Kaomoji
     };
+    if (isBangumiSite()) menus.Bangumi = bangumiSmileMenu();
     const localGroups = customize.lcimglists.map(index => LocalRaws[index]);
     for (const group of [...localGroups, ...onlineGroups]) {
         if (!isStickerGroup(group)) continue;
@@ -1142,7 +1175,7 @@ function buildMenus() {
     }
     return menus;
 }
-let menus = buildMenus();
+let menus = accountData ? buildMenus() : {};
 
 // BEGIN GENERATED IMAGES — npm run build:editor
 
@@ -1389,7 +1422,7 @@ const stickerImages = (() => {
         const reason = timedOut ? 'error.timeout' : navigator.onLine === false ? 'error.offline' : undefined;
         const key = panel.dataset.key;
         const group = key === 'Userimg' ? 'personal' : key === 'Random' ? 'random'
-            : key === 'KfSmile' || LocalRaws.includes(menus[key]?.group) ? 'builtin' : 'online';
+            : key === 'KfSmile' || key === 'Bangumi' || LocalRaws.includes(menus[key]?.group) ? 'builtin' : 'online';
         const image = { group, number: Number(tile.dataset.number), elapsedMs: Math.round(performance.now() - started), cacheFallback };
         const report = sppDiagnostics.record({ key: 'diagnostics.imageFailed', reason }, 'stickers', { previous: prior?.report, image });
         const button = prior?.button || sppDiagnostics.copyButton(report, { inline: true });
@@ -1834,7 +1867,7 @@ function setupMascot() {
     function update() {
         const size = Math.floor(Number(customize.kanbansize) / (mobile ? 2 : 1));
         const hidden = customize.showMascot === false || !customize.kanbanimg || customize.kanbanimg === nullimg ||
-            !(size > 0) || Number(customize.kbopacity) <= 0;
+            !(size > 0) || Number(customize.kbopacity) <= 0 || (isBangumiSite() && !editors.length);
         box.hidden = hidden;
         box.style.display = hidden ? 'none' : 'block';
         observeEditors();
@@ -1974,7 +2007,7 @@ function applyConfig(next) {
     }
     if (localChanged) displayLocalGroups();
     displaySettings(changed);
-    if (changed.some(key => ['kbopacity', 'kanbansize', 'kanbanimg', 'showMascot'].includes(key))) mascot.update();
+    if (changed.some(key => ['kbopacity', 'kanbansize', 'kanbanimg', 'showMascot'].includes(key))) mascot?.update();
     sppAppearance.refresh();
     preferencesWindow.sync();
     if (localChanged || onlineChanged) refreshMenus();
@@ -2013,7 +2046,7 @@ function refreshAccount(switched = false) {
     applyConfig(readConfig(switched));
     if (switched) preferencesWindow.resetAppearance();
     refreshUserStickers();
-    mascot.update();
+    mascot?.update();
     updateAccountStatus();
 }
 
@@ -2182,6 +2215,7 @@ function isSafeBBUrl(value, link = false) {
 // 只在遇到配对的结束标签后才生成 HTML，避免浏览器自动修补未闭合的 BBCode。
 function bb2html(str, textArea) {
     const source = String(str ?? '');
+    const bangumi = typeof isBangumiSite === 'function' && isBangumiSite();
     const stack = [{ tag: '', parts: [] }];
     const token = /\[(?:s:(\d+)|(\/?)([a-z][a-z0-9]*|\*)(?:=([^\[\]\r\n]*))?)\]/gi;
     const escape = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -2204,7 +2238,14 @@ function bb2html(str, textArea) {
         if (parent === 'table' || parent === 'tr' || (parent === 'list' && !raw.trim())) {
             append(escape(raw));
         } else {
-            append(escape(raw).replace(/\r\n?|\n/g, '<br data-bb-tag="br">'));
+            let html = escape(raw).replace(/\r\n?|\n/g, '<br data-bb-tag="br">');
+            if (bangumi && raw.includes('(bgm')) {
+                html = html.replace(/\(bgm\d{2,3}\)/g, code => {
+                    const src = bangumiSmileUrl(code);
+                    return src ? '<img src="' + src + '" data-bgm-code="' + code + '" alt="' + code + '">' : code;
+                });
+            }
+            append(html);
         }
     }
 
@@ -2239,6 +2280,8 @@ function bb2html(str, textArea) {
         const raw = () => source.slice(start, end);
 
         if (/^(b|i|u|strike|sub|sup)$/.test(tag)) return '<' + tag + '>' + body + '</' + tag + '>';
+        if (bangumi && tag === 's') return '<s>' + body + '</s>';
+        if (bangumi && tag === 'mask') return '<span' + attrs + '>' + body + '</span>';
         if (/^(blockquote|h[1-6]|tr|li)$/.test(tag)) return '<' + tag + attrs + '>' + body + '</' + tag + '>';
         if (/^(quote|sell|hide|collapse|spoiler)$/.test(tag)) {
             const legend = tag + (hasArg ? '=' + value : ':');
@@ -2281,6 +2324,10 @@ function bb2html(str, textArea) {
             case 'color':
             case 'backcolor': {
                 if (!arg || (tag === 'size' && !/^\d+$/.test(arg))) return '';
+                if (bangumi && tag === 'size') {
+                    if (!(Number(arg) >= 1 && Number(arg) <= 49)) return '';
+                    return '<span style="font-size:' + value + 'px"' + attrs + '>' + body + '</span>';
+                }
                 if ((tag === 'color' || tag === 'backcolor') &&
                     !/^(?:#[\da-f]{3,8}|[a-z]+|(?:rgb|hsl)a?\([\d.,%+\s/-]+\))$/i.test(arg)) return '';
                 const style = tag === 'backcolor' ? 'style="background-color:' + value + '"'
@@ -2352,7 +2399,8 @@ function bb2html(str, textArea) {
         }
 
         const parent = current().tag;
-        const simple = !hasArg && /^(b|i|u|strike|sub|sup|blockquote|h[1-6]|pre|li|\*|tr|audio|video)$/.test(tag);
+        const simple = !hasArg && (/^(b|i|u|strike|sub|sup|blockquote|h[1-6]|pre|li|\*|tr|audio|video)$/.test(tag) ||
+            (bangumi && (tag === 's' || tag === 'mask')));
         const configurable = /^(quote|code|sell|hide|collapse|spoiler|url|email|img|size|font|color|backcolor|align|list|table|td|th)$/.test(tag);
         if ((!simple && !configurable) ||
             ((tag === 'li' || tag === '*') && parent !== 'list') ||
@@ -2397,6 +2445,7 @@ function html2bb(input) {
         root = template.content;
     }
     if (!root) return '';
+    const bangumi = typeof isBangumiSite === 'function' && isBangumiSite();
     const editing = root.nodeType === 1 && root.getAttribute('contenteditable') === 'true';
     const omitted = new Set(['script', 'style', 'noscript', 'template', 'iframe', 'object', 'head', 'title']);
     const blocks = new Set(['p', 'div', 'main', 'address', 'article', 'aside', 'header', 'footer', 'section',
@@ -2405,6 +2454,7 @@ function html2bb(input) {
         strike: 'strike', sup: 'sup', sub: 'sub' };
 
     function wrap(tag, value, arg) {
+        if (bangumi && tag === 'strike') tag = 's';
         return '[' + tag + (arg ? '=' + arg : '') + ']' + value + '[/' + tag + ']';
     }
 
@@ -2439,7 +2489,11 @@ function html2bb(input) {
         const attr = name => el.getAttribute(name) || '';
         const original = attr('data-bb-arg');
         const face = argument(css.fontFamily.split(',')[0].trim().replace(/^["']|["']$/g, '') || attr('face'));
-        const size = fontSize(css.fontSize) || (/^\d+$/.test(attr('size')) ? attr('size') : '');
+        let size = fontSize(css.fontSize) || (/^\d+$/.test(attr('size')) ? attr('size') : '');
+        if (bangumi && size) {
+            const px = /^([\d.]+)px$/i.exec(css.fontSize);
+            size = px ? Math.max(1, Math.min(49, Math.round(+px[1]))) : bangumiFontSize(size);
+        }
         const ink = attr('data-bb-tag') === 'color' && !css.color && attr('color') === original ?
             argument(original) : color(css.color || attr('color'));
         let background = color(css.backgroundColor || attr('bgcolor'));
@@ -2474,6 +2528,9 @@ function html2bb(input) {
         const attachment = /^(attachment|upload)_(\d+)$/i.exec(el.getAttribute('type'));
         if (attachment) return '[' + attachment[1].toLowerCase() + '=' + attachment[2] + ']';
         const src = el.getAttribute('src');
+        // 仅还原本站预览生成的表情，换图或粘贴的伪造标记按普通图片处理。
+        const code = el.dataset.bgmCode;
+        if (bangumi && code && src && src === bangumiSmileUrl(code)) return code;
         if (!src || !isSafeBBUrl(src)) return el.getAttribute('alt') || '';
         const size = el.getAttribute('data-bb-arg');
         return wrap('img', src, size && /^\d+(?:[x,]\d+)?$/i.test(size) ? size : '');
@@ -2522,6 +2579,7 @@ function html2bb(input) {
             if (src && isSafeBBUrl(src)) return wrap(tag, src);
         }
         let value = children(el);
+        if (bangumi && tag === 'span' && original === 'mask') return wrap('mask', value);
         if (tag === 'a') return link(el, el.hasAttribute('style') ? formatted(el, value) : value);
         if (tag === 'table') return wrap('table', value, width(el));
         if (tag === 'tr') return wrap('tr', value);
@@ -2540,7 +2598,8 @@ function html2bb(input) {
         }
         if (tag === 'blockquote') value = wrap(original === 'blockquote' ? 'blockquote' : 'quote', value);
         if (/^h[1-6]$/.test(tag)) {
-            value = original === tag ? wrap(tag, value) : wrap('size', wrap('b', value), 7 - Number(tag[1]));
+            const level = 7 - Number(tag[1]);
+            value = original === tag ? wrap(tag, value) : wrap('size', wrap('b', value), bangumi ? bangumiFontSize(level) : level);
         }
         return el.hasAttribute('style') || el.hasAttribute('align') || tag === 'font' || tag === 'center' ||
             Object.hasOwn(inline, tag) ? formatted(el, value) : value;
@@ -2599,6 +2658,7 @@ const stickerLexer = new stickerMarkdown.Marked({ gfm: true, breaks: true }, {
 // 只读取 Marked 的语法树，直接生成论坛标签，不把 Markdown 渲染的 HTML 写入页面。
 function markdownToBBCode(markdown) {
     const source = String(markdown ?? '').replace(/\r\n?/g, '\n');
+    const bangumi = typeof isBangumiSite === 'function' && isBangumiSite();
     // 混排时保护原有的论坛代码、媒体和链接，防止把地址再次识别为自动链接。
     let prefix = '\ue000';
     while (source.includes(prefix)) prefix += '\ue000';
@@ -2647,7 +2707,7 @@ function markdownToBBCode(markdown) {
             switch (token.type) {
                 case 'strong': return '[b]' + inline(token.tokens) + '[/b]';
                 case 'em': return '[i]' + inline(token.tokens) + '[/i]';
-                case 'del': return '[strike]' + inline(token.tokens) + '[/strike]';
+                case 'del': return bangumi ? '[s]' + inline(token.tokens) + '[/s]' : '[strike]' + inline(token.tokens) + '[/strike]';
                 case 'codespan': return code(token.text);
                 case 'image':
                 case 'link': return link(token);
@@ -2659,7 +2719,10 @@ function markdownToBBCode(markdown) {
 
     function block(token) {
         switch (token.type) {
-            case 'heading': return '[size=' + (7 - token.depth) + '][b]' + inline(token.tokens) + '[/b][/size]';
+            case 'heading': {
+                const level = 7 - token.depth;
+                return '[size=' + (bangumi ? bangumiFontSize(level) : level) + '][b]' + inline(token.tokens) + '[/b][/size]';
+            }
             case 'hr': return '[hr]';
             case 'space': return token.raw;
             case 'code': return code(token.text);
@@ -3000,7 +3063,7 @@ function renderPreview(state) {
     // 文末续写普通文字时保留已有图片、链接和媒体节点。可能改变标签或换行时仍完整解析。
     if (previous && value.startsWith(previous)) {
         const suffix = value.slice(previous.length);
-        if (!/[\[\]\r\n\0]/.test(suffix)) {
+        if (!/[\[\]\r\n\0]/.test(suffix) && !(isBangumiSite() && suffix.includes(')'))) {
             const tail = state.rendered.lastChild;
             if (tail?.nodeType === 3) tail.appendData(suffix);
             else state.rendered.append(suffix);
@@ -3009,6 +3072,9 @@ function renderPreview(state) {
         }
     }
     state.rendered.innerHTML = bb2html(value, state.textArea);
+    if (isBangumiSite()) {
+        for (const mask of state.rendered.querySelectorAll('[data-bb-tag="mask"]')) mask.tabIndex = 0;
+    }
     // 论坛附件和表情的实际地址可能变化，不能单凭原文复用上次的预览。
     state.previewValue = /\[(?:upload=|attachment=|s:)\d+\]/i.test(value) ? null : value;
     for (const link of state.rendered.querySelectorAll('a')) {
@@ -3273,8 +3339,12 @@ function resetEditors(event) {
 
 function insertInEditor(state, root, code, url) {
     const doc = root.ownerDocument;
-    const node = code ? doc.createTextNode(code) : doc.createElement('img');
-    if (!code) {
+    const smile = code && isBangumiSite() && bangumiSmileUrl(code);
+    const node = code && !smile ? doc.createTextNode(code) : doc.createElement('img');
+    if (smile) {
+        node.src = smile;
+        node.dataset.bgmCode = node.alt = code;
+    } else if (!code) {
         node.src = url;
         node.alt = '';
         node.style.maxWidth = '400px';
@@ -3322,6 +3392,63 @@ function insertSticker(state, url, code, bbcode, menuKey) {
     }
 }
 
+// src/bangumi.js
+// Bangumi 使用自己的 BBCode 编辑表单。仅接受三个主站域名，避免匹配 CDN 等子域。
+// 这里的函数在初始化菜单时就会调用，不能依赖后面才初始化的变量。
+function isBangumiSite(hostname = typeof window === 'undefined' ? '' : window.location.hostname) {
+    return /^(?:bangumi\.tv|bgm\.tv|chii\.in)\.?$/i.test(hostname);
+}
+
+function isBangumiEditor(area, pathname = area.ownerDocument.location.pathname) {
+    if (area.localName !== 'textarea' || area.name !== 'content' || !area.form) return false;
+    const form = area.form;
+    let action;
+    try { action = new URL(form.action); } catch { return false; }
+    if (action.origin !== area.ownerDocument.location.origin) return false;
+    // 原站在条目页动态创建单集吐槽框。时间线、条目收藏短评等字段不使用这一表单。
+    if (form.name === 'EpTsukkomiFrom') {
+        return /^\/subject\/ep\/\d+\/new_reply\/?$/.test(action.pathname);
+    }
+    // 主楼、楼中楼、编辑回复和新建/编辑讨论。不要仅凭 name=content 接管站内其它表单。
+    if (/^(?:ReplyForm|ReplysForm|ModifyReplyForm|newTopicForm|editTopicForm)$/.test(form.id)) return true;
+    if (form.id || !/^(?:content|content_\d+)$/.test(area.id)) return false;
+    // 简洁页和部分皮肤省略了表单 id，只在明确的讨论与日志路由上接受正文。
+    return /^\/(?:(?:group|subject)\/(?:topic\/\d+|[^/]+\/(?:new_topic|topic\/new))|(?:rakuen|m)\/topic\/(?:group|subject|ep|person|crt|blog)\/\d+|(?:blog|ep|person|character)\/\d+|index\/\d+\/comments)(?:\/|$)/.test(pathname);
+}
+
+// 只在个人贴纸入口对脚本为排序附加的末尾片段做一次还原。保留地址自身的参数和片段。
+function bangumiStickerUrl(url) {
+    return url.replace(/#num=\d+$/, '');
+}
+
+// https://bgm.tv/help/bbcode 使用 [s] 和 [mask]。不提供其它论坛的售卖、权限等专用标签。
+function bangumiShortcuts() {
+    return [
+        ['[b][/b]', tr('menu.bold')], ['[i][/i]', tr('menu.italic')], ['[u][/u]', tr('menu.underline')],
+        ['[s][/s]', tr('menu.strike')], ['[mask][/mask]', tr('menu.blackout')],
+        ['[color=][/color]', tr('menu.textColor')], ['[url=][/url]', tr('menu.insertLink')],
+        ['[img][/img]', tr('menu.insertImage')], ['[quote][/quote]', tr('menu.quote')],
+        ['[code][/code]', tr('menu.insertCode')]
+    ];
+}
+
+// 粉色电视系列的站内表情码从 24 开始，而图片文件从 01 开始。
+function bangumiSmileUrl(code) {
+    const match = /^\(bgm([1-9]\d{1,2})\)$/.exec(code);
+    if (!match || +match[1] < 24 || +match[1] > 125) return '';
+    return '/img/smiles/tv/' + String(+match[1] - 23).padStart(2, '0') + '.gif';
+}
+
+function bangumiSmileMenu() {
+    const ref = Array.from({length: 102}, (_, i) => '(bgm' + (24 + i) + ')');
+    return { datatype: 'imageLink', title: 'Bangumi', desc: 'Bangumi', addr: ref.map(bangumiSmileUrl), ref };
+}
+
+// 站点 [size] 使用像素值，不能直接发送浏览器 font 标签的 1–7 档字号。
+function bangumiFontSize(level) {
+    return [10, 13, 16, 18, 24, 32, 48][level - 1];
+}
+
 // src/editor-fields.js
 // 只把论坛原始字段作为编辑器标识。弹窗复用同一节点时可以复用草稿和事件绑定。
 const fieldStates = new WeakMap();
@@ -3354,6 +3481,7 @@ function fastPostIsHint(area) {
 
 function writableField(area) {
     if (!area.isConnected || area.matches(':disabled, [readonly]') || area.closest('[inert], ' + pluginFields)) return false;
+    if (isBangumiSite()) return isBangumiEditor(area);
     return area.localName === 'textarea' || (area.localName === 'input' && openFastPost(area));
 }
 
@@ -3555,7 +3683,8 @@ function watchEditorFields(start) {
         updateAccountStatus();
         updateUploadButtons();
         updateForumButtons();
-        mascot.observeEditors();
+        if (isBangumiSite() && hadEditors !== !!editors.length) mascot.update();
+        else mascot.observeEditors();
         if (!editors.length) stickerImages.schedule(true);
         else if (!hadEditors) stickerImages.schedule();
     }
@@ -3770,7 +3899,8 @@ const createSmilePanel = function (key) {
             link.textContent = data.ref?.[i] ?? url;
             panel.appendChild(link);
         } else {
-            panel.appendChild(stickerImages.createTile(url, data.ref?.[i], i + 1));
+            const source = key === 'Userimg' && isBangumiSite() ? bangumiStickerUrl(url) : url;
+            panel.appendChild(stickerImages.createTile(source, data.ref?.[i], i + 1));
         }
     }
     return panel;
@@ -3779,7 +3909,169 @@ const createSmilePanel = function (key) {
 
 // BEGIN GENERATED TOOLBAR — npm run build:editor
 
-const stickerToolbarCss = "/* 原生论坛表单内的工具栏仅重置插件按钮，不覆盖帖子正文和富文本内容。 */\n:is(.stickerpp-container, .stickerpp-output, #spp-preferences, .stickerpp-upload-extra, .stickerpp-zoom-in) {\n    --spp-ink: #27253e;\n    --spp-soft: #5e6077;\n    --spp-paper: #fff;\n    --spp-layer: #f6f6fb;\n    --spp-border: #e3e3ee;\n    --spp-red: #bd304c;\n    --spp-red-bg: #ffedf1;\n    --spp-ok: #158265;\n    --spp-ok-bg: #e0f6ef;\n    --spp-font: system-ui, -apple-system, \"Segoe UI\", \"Microsoft YaHei\", \"PingFang SC\", \"Yu Gothic UI\", sans-serif;\n    color-scheme: light;\n    box-sizing: border-box;\n    max-width: 100%; min-width: 0;\n    font: 400 14px/1.5 var(--spp-font); color: var(--spp-ink);\n    text-align: start; letter-spacing: normal; text-shadow: none; direction: ltr;\n    -webkit-text-size-adjust: 100%;\n}\n:is(.stickerpp-container, .stickerpp-output, #spp-preferences, .stickerpp-upload-extra, .stickerpp-zoom-in)[data-spp-theme=\"dark\"] {\n    color-scheme: dark;\n    --spp-ink: #f5f4ff; --spp-soft: #babcd1; --spp-paper: #222332;\n    --spp-layer: #2c2e41; --spp-border: #3e4155;\n    --spp-red: #ffa2b2; --spp-red-bg: #522735; --spp-ok: #86e6c6; --spp-ok-bg: #193d37;\n}\n:is(.stickerpp-container, .stickerpp-output, .stickerpp-conf-panel) :where(button:not(.stickerpp-tile), .stickerpp-sub-menu, .stickerpp-smile-text) {\n    all: unset;\n    font: 550 var(--spp-type, 13px)/1.4 var(--spp-font) !important;\n    display: inline-flex; position: relative; align-items: center; justify-content: center;\n    cursor: pointer; gap: 6px; padding: 7px 10px; min-height: 34px; min-width: 0; max-width: 100%;\n    border: 1px solid var(--spp-edge,transparent) !important; border-radius: 9px;\n    background: var(--spp-fill,transparent) !important; color: var(--spp-fg,var(--spp-soft)) !important;\n    text-align: center; vertical-align: middle; touch-action: manipulation; user-select: none;\n    text-decoration: none !important; box-sizing: border-box; white-space: normal; overflow-wrap: anywhere;\n    -webkit-tap-highlight-color: transparent;\n}\n:is(.stickerpp-container, .stickerpp-output, .stickerpp-conf-panel) :where(button:not(.stickerpp-tile), .stickerpp-sub-menu, .stickerpp-smile-text):is(:hover,:focus-visible):not(:disabled) {\n    --spp-fill: var(--spp-wash); --spp-fg: var(--spp-accent);\n}\n:is(.stickerpp-container, .stickerpp-output, #spp-preferences) :is(button,a,input,select,textarea):focus-visible:not(.spp-find input) {\n    outline: 2px solid var(--spp-focus); outline-offset: 1px;\n}\n:is(.stickerpp-menu, .StickerPPHtmlediterF, #spp-preferences) :is(button,a):focus:not(:focus-visible) {\n    outline: none;\n}\n:is(.stickerpp-container, .stickerpp-output, #spp-preferences) button:disabled { cursor: default; opacity: .45; }\n.stickerpp-container .icon, .stickerpp-output .spp-copy-source .icon, #spp-preferences .icon {\n    display: inline-flex; width: 17px; height: 17px; flex: none; pointer-events: none;\n}\n:is(.stickerpp-container, .stickerpp-output .spp-copy-source, #spp-preferences) .icon svg { display: block; width: 100%; height: 100%; }\n:is(.stickerpp-container, #spp-preferences) .stickerpp-menu [hidden], #spp-preferences[hidden],\n#spp-preferences [hidden], .stickerpp-output [hidden] { display: none !important; }\n.stickerpp-container {\n    position: relative; container: sticker-toolbar / inline-size;\n    width: 100%; margin: 7px 0; padding: 0;\n}\n/* 论坛提交区不在工具栏内，给插件自带的上传按钮独立的样式，不改变原站提交按钮。 */\nbutton.stickerpp-upload-extra[type=\"button\"] {\n    appearance: none !important; display: inline-flex !important; align-items: center; justify-content: center;\n    position: static !important; float: none !important; vertical-align: middle; box-sizing: border-box;\n    width: auto !important; height: var(--spp-upload-size, 34px) !important; min-height: 0 !important;\n    min-width: 0 !important; max-width: 100%; flex: 0 0 auto; gap: 6px;\n    padding: 0 12px !important; margin: 0 0 0 var(--spp-upload-gap, 6px) !important;\n    border: 1px solid var(--spp-border) !important; border-color: color-mix(in srgb, var(--spp-accent) 30%, var(--spp-paper)) !important;\n    border-radius: var(--spp-upload-radius, 8px) !important; cursor: pointer;\n    background: var(--spp-paper) !important; color: var(--spp-accent) !important;\n    font: 600 13px/1.35 var(--spp-font) !important; letter-spacing: normal; white-space: nowrap;\n    box-shadow: none !important; text-shadow: none !important; text-decoration: none !important;\n    touch-action: manipulation; -webkit-tap-highlight-color: transparent;\n}\nbutton.stickerpp-upload-extra[type=\"button\"]:is(:hover,:focus-visible) {\n    border-color: var(--spp-accent) !important; background: var(--spp-wash) !important;\n}\nbutton.stickerpp-upload-extra[type=\"button\"]:focus-visible { outline: 2px solid var(--spp-focus) !important; outline-offset: 2px; }\nbutton.stickerpp-upload-extra[type=\"button\"]::before, button.stickerpp-upload-extra[type=\"button\"]::after { content: none !important; }\nbutton.stickerpp-upload-extra > span { color: inherit !important; background: transparent !important; font: inherit !important; padding: 0 !important; margin: 0 !important; }\nbutton.stickerpp-upload-extra .icon, button.stickerpp-upload-extra .icon svg {\n    display: block !important; height: 16px !important; width: 16px !important; position: static !important; flex: none;\n}\n.k_fastact > button.stickerpp-upload-extra {\n    --spp-upload-size: 30px; --spp-upload-gap: 0px; --spp-upload-radius: 4px;\n}\n.stickerpp-menu {\n    background: var(--spp-paper); border: 1px solid var(--spp-border); border-radius: 15px;\n    box-shadow: 0 2px 6px #261a5010; box-sizing: border-box; width: 100%; min-width: 0;\n}\n.stickerpp-menu :is(div,span,label,input) { box-sizing: border-box; }\n.stickerpp-menu :is(.spp-head,.spp-actions,.spp-rail,.stickerpp-links,.stickerpp-convert-controls,.spp-modes,.spp-tools,.spp-drawer-head) {\n    display: flex; align-items: center; min-width: 0;\n}\n.stickerpp-menu .spp-head { justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 10px 12px; }\n.stickerpp-menu .spp-actions, .stickerpp-menu .spp-tools { gap: 4px; flex-wrap: wrap; }\n.stickerpp-menu .spp-short { display: none; }\n.stickerpp-menu .spp-button > .icon:last-child { width: 13px; height: 13px; margin-left: -2px; }\n.stickerpp-menu .stickerpp-user-t.spp-button {\n    --spp-fill: var(--spp-main); --spp-fg: var(--spp-on-main); --spp-edge: var(--spp-main-edge);\n    margin-right: 4px; box-shadow: 0 2px 4px var(--spp-wash); padding-inline: 13px;\n}\n.stickerpp-menu .spp-actions .spp-button.stickerpp-user-t:hover { --spp-fill: var(--spp-hover); --spp-fg: var(--spp-on-main); }\n.stickerpp-menu .spp-button[aria-expanded=\"true\"], .stickerpp-menu .stickerpp-sub-menu[aria-expanded=\"true\"] {\n    --spp-fill: var(--spp-wash); --spp-fg: var(--spp-accent);\n}\n.stickerpp-menu .spp-button[aria-expanded=\"true\"] > .icon:last-child { transform: rotate(180deg); }\n.stickerpp-menu .stickerpp-convert-controls { gap: 8px; font-size: 13px; }\n.stickerpp-menu .spp-quick-label { color: var(--spp-soft); font-size: 12px; padding-inline: 5px; }\n.stickerpp-menu .spp-modes { background: var(--spp-layer); padding: 3px; border-radius: 11px; }\n.stickerpp-menu .stickerpp-convert-controls label {\n    display: inline-flex; margin: 0; cursor: pointer; position: relative; text-align: center; min-width: 0;\n}\n.stickerpp-menu .stickerpp-convert-controls label input {\n    position: absolute !important; appearance: none; opacity: 0; inset: 0; width: 100% !important; height: 100% !important;\n    margin: 0; padding: 0; cursor: pointer; z-index: 1;\n}\n.stickerpp-menu .stickerpp-convert-controls label > span, .stickerpp-menu .spp-modes .spp-plain {\n    display: inline-flex; align-items: center; justify-content: center; padding: 6px 10px; min-height: 31px;\n    border-radius: 8px; font: 550 13px/1.4 var(--spp-font); color: var(--spp-soft); white-space: nowrap;\n}\n.stickerpp-menu .spp-target { margin-left: 4px; }\n.stickerpp-menu .spp-modes input:checked + span, .stickerpp-menu .spp-plain[aria-pressed=\"true\"] {\n    --spp-fill: var(--spp-paper); --spp-fg: var(--spp-accent); color: var(--spp-accent);\n    background: var(--spp-paper); box-shadow: 0 1px 4px #24214922;\n}\n.stickerpp-menu .stickerpp-convert-controls label:hover > span { color: var(--spp-accent); }\n.stickerpp-menu .stickerpp-convert-controls input:focus-visible + span { outline: 2px solid var(--spp-focus); }\n.stickerpp-menu .spp-preview > span { gap: 6px; border: 1px solid var(--spp-border); }\n.stickerpp-menu .spp-preview input:checked + span { color: var(--spp-accent); border-color: var(--spp-focus); background: var(--spp-wash); }\n.stickerpp-menu .spp-rail { border-top: 1px solid var(--spp-border); padding: 5px 10px; min-width: 0; }\n.stickerpp-menu .stickerpp-links {\n    flex: 1; gap: 3px; padding: 3px; overflow: auto hidden; scrollbar-width: none;\n    overscroll-behavior-inline: contain; min-height: 38px;\n}\n.stickerpp-menu .stickerpp-links::-webkit-scrollbar { display: none; }\n.stickerpp-menu a.stickerpp-sub-menu { flex: none; min-height: 32px; padding: 6px 10px; border-radius: 8px; max-width: 100%; }\n.stickerpp-menu .spp-name { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }\n.stickerpp-menu .stickerpp-sub-menu[data-key=\"Userimg\"] .icon { color: var(--spp-accent); width: 16px; height: 16px; }\n.stickerpp-menu .stickerpp-sub-menu[data-key=\"Markdown\"] { margin-inline-end: 10px; }\n.stickerpp-menu .stickerpp-sub-menu[data-key=\"Markdown\"]::after {\n    content:\"\"; position: absolute; width: 1px; height: 16px; background: var(--spp-border); right: -7px; top: calc(50% - 8px);\n}\n.stickerpp-menu .spp-arrow { flex: none; width: 30px; min-height: 36px; padding-inline: 4px; border-radius: 6px; }\n.stickerpp-menu .spp-arrow:disabled { opacity: .3; }\n.stickerpp-menu .stickerpp-user-g { flex: none; margin-left: 6px; --spp-fg: var(--spp-accent); --spp-fill: var(--spp-layer); }\n.stickerpp-menu .spp-drawer { padding: 10px 14px 12px; border-top: 1px solid var(--spp-border); }\n.stickerpp-menu .spp-drawer-head { gap: 9px; margin: 0 0 5px; }\n.stickerpp-menu .spp-drawer-title { font-size: 14px; overflow-wrap: anywhere; }\n.stickerpp-menu .spp-drawer-count { font-size: 12px; color: var(--spp-soft); }\n.stickerpp-menu .stickerpp-close-panel { flex: none; margin-inline-start: auto; min-height: 28px; padding: 4px 6px; }\n.stickerpp-menu .spp-tools { gap: 8px; }\n.stickerpp-menu .spp-tools .spp-button { --spp-edge: var(--spp-border); --spp-fg: var(--spp-ink); }\n.stickerpp-menu .spp-tools :is(.stickerpp-user-d,.stickerpp-user-out) { --spp-fg: var(--spp-red); }\n.stickerpp-menu .spp-tools :is(.stickerpp-user-c,.stickerpp-user-log,.stickerpp-user-oln) {\n    --spp-fg: var(--spp-accent); --spp-fill: var(--spp-wash); --spp-edge: transparent;\n}\n.stickerpp-menu .stickerpp-account-status { font-size: 13px; color: var(--spp-soft); margin-bottom: 10px; }\n.stickerpp-menu .spp-find {\n    display: flex; gap: 6px; align-items: center; flex: 1 1 180px; min-width: 0; padding: 7px 10px;\n    color: var(--spp-soft); background: var(--spp-layer); border-radius: 9px; border: 1px solid var(--spp-border);\n}\n.stickerpp-menu .spp-find:focus-within { border-color: var(--spp-focus); outline: 1px solid var(--spp-focus); }\n.stickerpp-container .stickerpp-menu .spp-find input[type=\"search\"]:focus-visible { outline: none; }\n.stickerpp-menu .spp-find input { all: unset; flex: 1; min-width: 0; width: 100%; color: var(--spp-ink); font: 14px/1.4 var(--spp-font); }\n.stickerpp-menu .spp-directory { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; max-height: 180px; overflow: auto; padding: 3px; }\n.stickerpp-menu .spp-jump, .stickerpp-menu .stickerpp-smile-text { --spp-fill: var(--spp-layer); --spp-fg: var(--spp-ink); }\n.stickerpp-menu .spp-no-groups { text-align: center; color: var(--spp-soft); }\n.stickerpp-menu .stickerpp-smile-panel { display: none; overflow: auto; overscroll-behavior: contain; max-height: 194px; padding: 5px; }\n.stickerpp-menu .stickerpp-image-panel { max-height: 120px; margin-block: 5px; padding-block: 0; scrollbar-width: thin; }\n.stickerpp-menu .spp-empty { color: var(--spp-soft); font-size: 13px; }\n.stickerpp-menu .spp-empty .spp-add-empty { margin-left: 12px; --spp-fg: var(--spp-accent); --spp-fill: var(--spp-wash); }\n.stickerpp-menu .stickerpp-links.spp-more-left { --spp-left-fade: 14px; }\n.stickerpp-menu .stickerpp-links.spp-more-right { --spp-right-fade: 14px; }\n.stickerpp-menu .stickerpp-links {\n    mask-image: linear-gradient(to right, transparent, #000 var(--spp-left-fade, 0px), #000 calc(100% - var(--spp-right-fade, 0px)), transparent);\n}\n.stickerpp-menu .stickerpp-image-panel button.stickerpp-tile { font-size: 0 !important; background: transparent !important; border: 0 !important; }\n.stickerpp-menu .stickerpp-smile-text { margin: 0 5px 5px 0; }\n.stickerpp-zoom-in {\n    position: absolute; max-width: 150px; max-height: 150px; background: var(--spp-paper); border: 3px solid var(--spp-paper);\n    pointer-events: none; z-index: 1003; border-radius: 12px; box-shadow: 0 3px 16px #20135638;\n}\n/* 当编辑框比视口窄时按实际可用宽度重排。 */\n@container sticker-toolbar (max-width: 925px) {\n    .stickerpp-menu .spp-target { display: none; }\n    .stickerpp-menu .spp-head { padding: 8px; }\n    .stickerpp-menu .spp-actions .spp-button { padding-inline: 8px; }\n}\n@container sticker-toolbar (max-width: 770px) {\n    .stickerpp-menu .spp-head { gap: 8px; }\n    .stickerpp-menu .spp-actions { width: 100%; gap: 5px; }\n    .stickerpp-menu .stickerpp-user-cfg { margin-left: auto; }\n    .stickerpp-menu .spp-actions .spp-button { min-height: 36px; }\n    .stickerpp-menu .spp-actions .stickerpp-user-t { margin-right: 0; }\n    .stickerpp-menu .stickerpp-convert-controls { width: 100%; justify-content: space-between; }\n    .stickerpp-menu .spp-target { display: inline; }\n    .stickerpp-menu .spp-rail { padding-inline: 6px; }\n    .stickerpp-menu .spp-drawer { padding: 8px 10px 10px; }\n}\n@container sticker-toolbar (max-width: 505px) {\n    .stickerpp-menu .spp-target, .stickerpp-menu .spp-actions .spp-button > .icon:last-child,\n    .stickerpp-menu .stickerpp-user-cfg .spp-caption { display: none; }\n    .stickerpp-menu .spp-modes { flex: 1; }\n    .stickerpp-menu .spp-modes > * { flex: 1 0 auto; }\n    .stickerpp-menu .spp-modes label > span { width: 100%; }\n    .stickerpp-menu .stickerpp-convert-controls label > span, .stickerpp-menu .spp-modes .spp-plain { padding-inline: 5px; }\n    .stickerpp-menu .stickerpp-convert-controls .spp-preview > span { padding-inline: 9px; }\n    .stickerpp-menu .spp-actions .spp-button { padding-inline: 7px; gap: 4px; }\n    .stickerpp-menu .spp-rail .stickerpp-user-g { padding-inline: 7px; }\n    .stickerpp-menu .spp-tools .spp-button { flex: 1 1 auto; min-height: 36px; }\n    .stickerpp-menu .spp-find { flex-basis: 100%; }\n    .stickerpp-menu .spp-find input { font-size: 16px; }\n    .stickerpp-menu a.stickerpp-sub-menu { padding-inline: 8px; }\n}\n@container sticker-toolbar (max-width: 445px) {\n    .stickerpp-menu .spp-actions .spp-button > .icon:last-child, .stickerpp-menu [data-key=\"Shortcut\"] .icon { display: none; }\n    .stickerpp-menu .spp-actions .spp-caption, .stickerpp-menu .stickerpp-user-g .spp-caption { display: none; }\n    .stickerpp-menu .spp-actions .spp-short, .stickerpp-menu .stickerpp-user-g .spp-short { display: inline; }\n    .stickerpp-menu .spp-actions .spp-button:not(.stickerpp-user-cfg) { flex: 1 1 auto; }\n}\n@container sticker-toolbar (max-width: 347px) {\n    .stickerpp-menu .spp-actions .stickerpp-user-y .spp-short, .stickerpp-menu .stickerpp-user-g .spp-short,\n    .stickerpp-menu .spp-preview > span > span:last-child { display: none; }\n    .stickerpp-menu .spp-actions .spp-button { padding-inline: 9px; }\n}\n@container sticker-toolbar (max-width: 278px) {\n    .stickerpp-menu .spp-actions .spp-button .spp-short { display: none; }\n    .stickerpp-menu .stickerpp-convert-controls { flex-wrap: wrap; }\n    .stickerpp-menu .spp-modes { flex-wrap: wrap; }\n}\n.stickerpp-container .StickerPPHtmlEditerP {\n    color: var(--spp-ink); background: var(--spp-paper);\n    margin-top: 8px; overflow: hidden; border: 1px solid var(--spp-border); border-radius: 13px;\n}\n.stickerpp-container .StickerPPHtmlediterF {\n    display: flex; flex-wrap: wrap; align-items: center; padding: 6px 8px; gap: 3px;\n    border-bottom: 1px solid var(--spp-border); background: var(--spp-layer);\n}\n.stickerpp-container .StickerPPHtmlediterF button { width: 31px; min-height: 31px; padding: 4px; }\n.stickerpp-container .StickerPPHtmlediterF button:is([data-edit=\"link\"],[data-edit=\"bold\"],[data-edit=\"justifyLeft\"],[data-edit=\"Subscript\"]) { margin-left: 8px; }\n.stickerpp-container .StickerPPHtmlediterF button[data-edit=\"bold\"] { --spp-type: 15px; }\n.stickerpp-container .StickerPPHtmlediterF :is(sub,sup) { position: static; font-size: 10px; line-height: 1; margin-left: -6px; }\n.stickerpp-container .StickerPPHtmlediterF sub { align-self: flex-end; }\n.stickerpp-container .StickerPPHtmlediterF sup { align-self: flex-start; }\n.stickerpp-container .StickerPPHtmlediterF .spp-color-tool {\n    display: inline-flex; flex-direction: column; align-items: center; justify-content: center; flex: none;\n    width: 31px; height: 31px; margin: 0; gap: 2px; padding: 0; border-radius: 8px; cursor: pointer;\n    font: 15px/17px var(--spp-font); color: var(--spp-soft); user-select: none;\n}\n.stickerpp-container .StickerPPHtmlediterF .spp-color-tool:hover { color: var(--spp-accent); background: var(--spp-wash); }\n.stickerpp-container .spp-color-tool:focus-within { outline: 2px solid var(--spp-focus); }\n.stickerpp-container .spp-color-tool input[type=\"color\"] {\n    appearance: none; width: 19px; height: 4px; padding: 0; border: 0; border-radius: 2px; overflow: hidden;\n    margin: 0; outline: none; cursor: pointer; background: transparent; box-shadow: 0 0 0 1px var(--spp-border);\n}\n.stickerpp-container .spp-color-tool input::-webkit-color-swatch-wrapper { padding: 0; }\n.stickerpp-container .spp-color-tool input::-webkit-color-swatch { border: 0; }\n.stickerpp-container .spp-color-tool input::-moz-color-swatch { border: 0; }\n.stickerpp-container .StickerPPHtmlEditer { height: 300px; overflow: auto; outline: none; padding: 12px; }\n.stickerpp-container .StickerPPHtmlEditerP:focus-within { border-color: var(--spp-focus); }\n.stickerpp-output .stickerpp-md-help { padding: 8px 10px; background: var(--spp-wash); border-radius: 10px; }\n.stickerpp-output .stickerpp-md-help > span { flex: 1 1 240px; }\n.stickerpp-output .stickerpp-md-restore { --spp-fill: var(--spp-paper); --spp-fg: var(--spp-accent); }\n.stickerpp-output .stickerpp-md-source { border-radius: 9px; border: 1px solid var(--spp-border); padding: 10px; background: var(--spp-paper); color: var(--spp-ink); }\n.stickerpp-output .stickerpp-preview { border-radius: 12px; border-color: var(--spp-border); background: var(--spp-paper); }\n.stickerpp-output .stickerpp-warning { color: var(--spp-red); }\n.stickerpp-output .stickerpp-bb-source { background: var(--spp-layer); border-radius: 8px; }\n.stickerpp-output .spp-source-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }\n.stickerpp-output .spp-copy-source { --spp-fg: var(--spp-accent); min-height: 30px; padding: 5px 9px; }\n.stickerpp-output .stickerpp-copy-log, .stickerpp-container .stickerpp-copy-log { --spp-edge: var(--spp-border); }\n@media (prefers-reduced-motion: no-preference) {\n    .stickerpp-menu :is(.spp-button,.stickerpp-sub-menu,.spp-modes > button,.spp-preview > span) { transition: color .15s, background .15s; }\n}\n@media (forced-colors: active) {\n    .stickerpp-menu [aria-expanded=true], .stickerpp-menu .spp-modes [aria-pressed=true], .stickerpp-menu input:checked + span { outline: 2px solid Highlight; }\n}\n/* 设置正文由 dialog 的 slot 承载，单独隔离论坛表格、按钮和表单的排版规则。 */\n#spp-preferences.stickerpp-conf-panel {\n    display: grid; grid-template-columns: 178px minmax(0, 1fr); width: 100%; min-height: 0;\n    padding: 0; margin: 0; background: var(--spp-paper); border: 0; max-height: 100%;\n}\n#spp-preferences :is(div, span, section, small, h3, label, input, select, progress) { box-sizing: border-box; min-width: 0; }\n#spp-preferences :is(div,section,label,small,h3) { font-family: var(--spp-font); text-align: start; color: inherit; background-image: none; border: 0; margin: 0; padding: 0; letter-spacing: normal; }\n#spp-preferences .spp-pref-side {\n    padding: 18px 12px; border-right: 1px solid var(--spp-border); background: var(--spp-layer);\n    display: flex; justify-content: space-between; flex-direction: column; gap: 18px;\n}\n#spp-preferences .spp-pref-nav { display: grid; gap: 6px; }\n#spp-preferences .spp-pref-nav button {\n    gap: 11px; padding: 12px 14px; justify-content: start; --spp-type: 14px;\n}\n#spp-preferences .spp-pref-nav button[aria-selected=\"true\"] {\n    --spp-fill: var(--spp-wash); --spp-fg: var(--spp-accent); font-weight: 650 !important;\n}\n#spp-preferences .spp-pref-nav button[role=\"tab\"]:focus-visible { outline-offset: -3px; }\n#spp-preferences .spp-pref-about { padding-left: 14px; color: var(--spp-soft); font-size: 12px; }\n#spp-preferences .spp-pref-pages { padding: 23px 27px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }\n#spp-preferences h3 {\n    margin: 0 0 10px; font-size: 16px; font-weight: 700; line-height: 1.5;\n}\n#spp-preferences * + h3 { margin-top: 19px; padding-top: 17px; border-top: 1px solid var(--spp-border); }\n#spp-preferences small {\n    display: block; color: var(--spp-soft); margin-top: 3px; font-size: 12px; line-height: 1.55;\n}\n#spp-preferences :is(.spp-pref-row,.spp-pref-toggle,.spp-line,.spp-bulk,.spp-reset-area) {\n    display: flex; align-items: center; justify-content: space-between; gap: 14px;\n}\n#spp-preferences .spp-pref-row { min-height: 38px; flex-wrap: wrap; margin: 4px 0; }\n#spp-preferences .spp-pref-row h3 { margin: 0; }\n#spp-preferences .spp-syntax { margin-top: 18px; gap: 10px; }\n#spp-preferences :is(.spp-syntax > div:first-child,.spp-online-summary) { flex: 1 1 175px; }\n#spp-preferences b { font-weight: 550; }\n#spp-preferences .spp-online-names { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n#spp-preferences .spp-format { display: flex; padding: 3px; background: var(--spp-layer); border-radius: 11px; width: 205px; }\n#spp-preferences .spp-format label { position: relative; flex: 1; }\n#spp-preferences .spp-format input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; opacity: 0; }\n#spp-preferences .spp-format span {\n    display: block; text-align: center; padding: 7px 3px; font-size: 13px;\n    color: var(--spp-soft); border-radius: 8px;\n}\n#spp-preferences .spp-format :checked + span {\n    color: var(--spp-accent); background: var(--spp-paper); font-weight: 650; box-shadow: 0 1px 4px #24214922;\n}\n#spp-preferences .spp-format :focus-visible + span { outline: 2px solid var(--spp-focus); }\n#spp-preferences .spp-pref-toggle { cursor: pointer; padding: 9px 0; }\n#spp-preferences :is(.spp-pref-row,.spp-pref-toggle) > span:first-child,\n#spp-preferences .spp-pref-field > label { font-size: 14px; font-weight: 550; }\n#spp-preferences .spp-pref-toggle small { font-weight: 400; }\n#spp-preferences .spp-pref-toggle input {\n    appearance: none !important; -webkit-appearance: none !important; float: none;\n    position: relative; cursor: pointer; flex: none; margin: 0; padding: 0; width: 39px; height: 23px;\n    background: #8f92a7 !important; border: 0; border-radius: 20px; box-shadow: none;\n}\n#spp-preferences .spp-pref-toggle input::before {\n    content: \"\"; position: absolute; height: 17px; width: 17px; border-radius: 50%; left: 3px; top: 3px; background: white;\n    box-shadow: 0 1px 3px #100b3833;\n}\n#spp-preferences .spp-pref-toggle input:checked { background: var(--spp-control) !important; }\n#spp-preferences .spp-pref-toggle input:checked::before { transform: translateX(16px); background: var(--spp-on-control); }\n#spp-preferences .spp-pref-toggle input:disabled { opacity: .4; cursor: not-allowed; }\n#spp-preferences .spp-pref-toggle:has(input:disabled) { color: var(--spp-soft); cursor: not-allowed; }\n#spp-preferences .spp-storage { margin-top: 8px; border-radius: 12px; padding: 10px 14px 13px; background: var(--spp-layer); }\n#spp-preferences .spp-storage .spp-pref-row { margin: 0; gap: 6px; min-height: 32px; }\n#spp-preferences .spp-storage .stickerpp-cache-info { color: var(--spp-soft); font-size: 13px; }\n#spp-preferences .spp-cache-meter {\n    display: block; appearance: none; width: 100%; height: 6px; margin: 10px 0 0;\n    overflow: hidden; border: 0; border-radius: 6px; background: var(--spp-border); accent-color: var(--spp-control);\n}\n#spp-preferences .spp-cache-meter::-webkit-progress-bar { background: var(--spp-border); }\n#spp-preferences .spp-cache-meter::-webkit-progress-value { background: var(--spp-control); border-radius: 6px; }\n#spp-preferences .spp-cache-meter::-moz-progress-bar { background: var(--spp-control); border-radius: 6px; }\n#spp-preferences .spp-action { --spp-edge: var(--spp-border); --spp-fg: var(--spp-ink); --spp-fill: var(--spp-paper); flex: none; }\n#spp-preferences .spp-action:hover:enabled, #spp-preferences .spp-open-shop { --spp-fg: var(--spp-accent); --spp-fill: var(--spp-wash); }\n#spp-preferences :is(select,input[type=\"text\"],input[type=\"number\"]) {\n    height: 39px; padding: 8px 11px; border: 1px solid var(--spp-border); border-radius: 9px; background: var(--spp-layer);\n    color: var(--spp-ink); font: 14px/1.45 var(--spp-font); margin: 0; max-width: 100%; box-shadow: none;\n}\n#spp-preferences select { width: 205px; cursor: pointer; }\n#spp-preferences input[type=\"text\"] { flex: 1; }\n#spp-preferences input[type=\"text\"]:disabled { color: var(--spp-soft); cursor: default; }\n#spp-preferences .spp-pref-field { margin-top: 15px; }\n#spp-preferences .spp-line { gap: 8px; margin-top: 7px; }\n#spp-preferences .spp-reset { width: 36px; height: 36px; flex: none; padding: 7px; }\n#spp-preferences .stickerpp-res-olimglists { --spp-fg: var(--spp-red); }\n#spp-preferences .stickerpp-res-olimglists:hover { --spp-fill: var(--spp-red-bg); }\n#spp-preferences input[aria-invalid=\"true\"] { border-color: var(--spp-red); }\n#spp-preferences [role=\"alert\"] { color: var(--spp-red); }\n#spp-preferences .stickerpp-copy-log { --spp-fg: var(--spp-accent); margin: 3px 0; padding: 3px 6px; min-height: 28px; }\n#spp-preferences .spp-reset-area { margin: 15px 0 2px; padding-top: 18px; border-top: 1px solid var(--spp-border); }\n#spp-preferences .spp-reset-area span { font-size: 12px; color: var(--spp-soft); }\n#spp-preferences .stickerpp-res-all { --spp-fg: var(--spp-red); --spp-fill: var(--spp-red-bg); --spp-edge: transparent; }\n#spp-preferences .spp-mascot-row { display: grid; grid-template-columns: 138px minmax(0,1fr); gap: 18px; align-items: center; }\n#spp-preferences .spp-mascot-row .spp-action { margin-top: 9px; }\n#spp-preferences .spp-mascot-sample {\n    position: relative; padding-bottom: 17px;\n    display: grid; place-items: center; height: 134px; border-radius: 13px; border: 1px solid var(--spp-border);\n    background: repeating-conic-gradient(var(--spp-layer) 0 25%, var(--spp-paper) 0 50%) 0 0/18px 18px;\n}\n#spp-preferences .spp-mascot-sample img { display: block; margin: 0; border: 0; max-height: 130px; object-fit: contain; }\n#spp-preferences .spp-mascot-sample span { text-align: center; font-size: 12px; color: var(--spp-soft); }\n#spp-preferences .spp-preview-size {\n    position: absolute; bottom: 4px; padding: 0 7px; text-align: center; font-size: 11px;\n    background: var(--spp-paper); border-radius: 7px;\n}\n#spp-preferences .spp-unit { display: inline-flex; align-items: center; gap: 6px; color: var(--spp-soft); }\n#spp-preferences .spp-unit input { width: 75px; text-align: center; }\n#spp-preferences input[type=\"range\"] { flex: 1; height: 33px; min-width: 40px; accent-color: var(--spp-control); cursor: pointer; margin: 0 6px 0 0; }\n#spp-preferences .stickerpp-local-packs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 12px; }\n#spp-preferences .spp-pack {\n    display: flex; padding: 8px 10px; gap: 9px; align-items: center; font-size: 13px; cursor: pointer;\n    border: 1px solid var(--spp-border); border-radius: 9px;\n}\n#spp-preferences .spp-pack input { height: 16px; width: 16px; margin: 0; flex: none; accent-color: var(--spp-control); }\n#spp-preferences .spp-pack:has(:checked) { color: var(--spp-accent); background: var(--spp-wash); border-color: transparent; }\n#spp-preferences .spp-local-count { color: var(--spp-soft); font-size: 13px; }\n#spp-preferences .spp-bulk { margin-top: 12px; justify-content: flex-end; gap: 8px; }\n@media (min-width: 671px) {\n    #spp-preferences #spp-pref-packs > .spp-pref-row:first-child { margin: 0 0 10px; min-height: 24px; }\n    #spp-preferences .spp-pack { padding-block: 7px; }\n    #spp-preferences .spp-bulk { margin-top: 9px; }\n    #spp-preferences .spp-bulk + h3 { margin-top: 13px; padding-top: 12px; }\n}\n@media (prefers-reduced-motion: no-preference) {\n    #spp-preferences .spp-pref-toggle input::before { transition: transform .16s ease; }\n}\n@media (max-width: 670px) {\n    #spp-preferences.stickerpp-conf-panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }\n    #spp-preferences .spp-pref-side { padding: 8px 11px; border-right: none; border-bottom: 1px solid var(--spp-border); }\n    #spp-preferences .spp-pref-about { display: none; }\n    #spp-preferences .spp-pref-nav { display: flex; gap: 4px; overflow: auto hidden; scrollbar-width: none; }\n    #spp-preferences .spp-pref-nav button { flex: 1 0 auto; justify-content: center; padding: 9px; gap: 5px; --spp-type: 13px; }\n    #spp-preferences .spp-pref-pages { padding: 14px 17px; }\n    #spp-preferences .spp-pref-toggle { gap: 10px; }\n    #spp-preferences .spp-mascot-row { grid-template-columns: 30% 1fr; gap: 12px; }\n    #spp-preferences .spp-mascot-sample { height: 110px; }\n    #spp-preferences .spp-mascot-sample img { max-height: 105px; }\n    #spp-preferences :is(select,input[type=\"text\"],input[type=\"number\"]) { font-size: 16px; }\n}\n@media (max-width: 495px) {\n    #spp-preferences .spp-pref-nav button .icon { display: none; }\n    #spp-preferences .spp-pref-nav button { padding-inline: 7px; }\n    #spp-preferences .spp-pref-row { gap: 6px; }\n    #spp-preferences .spp-pref-row select, #spp-preferences .spp-format { width: 100%; }\n    #spp-preferences .spp-reset-area { flex-wrap: wrap; gap: 10px; }\n    #spp-preferences .stickerpp-local-packs { gap: 7px; }\n    #spp-preferences .spp-pack { gap: 6px; padding-inline: 7px; }\n    #spp-preferences .spp-line:has(#olimglists0) { flex-wrap: wrap; }\n    #spp-preferences .stickerpp-refresh-olimglists { width: 100%; }\n}\n@media (forced-colors: active) {\n    #spp-preferences .spp-pref-toggle input { appearance: auto !important; }\n    #spp-preferences .spp-pref-toggle input::before { display: none; }\n}\n/* 选择范围、明暗模式与主题色。预览缩略图只使用 CSS，不请求外部图片。 */\n#spp-preferences .spp-scope { margin: 0; }\n#spp-preferences .spp-scope .spp-format { width: min(260px,100%); }\n#spp-preferences .spp-scope-help {\n    overflow-wrap: anywhere; margin: 7px 0 0; color: var(--spp-soft); font-size: 13px;\n}\n#spp-preferences .spp-looks {\n    display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-top: 12px;\n}\n#spp-preferences :is(.spp-look,.spp-swatch,.spp-picker) { position: relative; display: block; cursor: pointer; }\n#spp-preferences :is(.spp-look,.spp-swatch,.spp-picker) > input {\n    display: block !important; position: absolute !important; inset: 0 !important; opacity: 0 !important;\n    width: 100% !important; height: 100% !important; padding: 0 !important; margin: 0 !important;\n    cursor: pointer; min-height: 0 !important; z-index: 1;\n}\n#spp-preferences .spp-look-body {\n    display: flex; flex-direction: column; gap: 9px; height: 100%; padding: 8px 8px 10px;\n    background: var(--spp-paper); border: 1px solid var(--spp-border); border-radius: 13px;\n    color: var(--spp-soft); font-size: 13px; font-weight: 550;\n}\n#spp-preferences .spp-look:hover .spp-look-body { border-color: var(--spp-focus); }\n#spp-preferences .spp-look :checked + .spp-look-body {\n    color: var(--spp-accent); background: var(--spp-wash); border-color: var(--spp-accent);\n    box-shadow: inset 0 0 0 1px var(--spp-accent);\n}\n#spp-preferences .spp-look :focus-visible + span,\n#spp-preferences .spp-swatch :focus-visible + span,\n#spp-preferences .spp-custom-color:focus-within { outline: 2px solid var(--spp-focus); outline-offset: 3px; }\n#spp-preferences .spp-look-caption {\n    display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center;\n}\n#spp-preferences .spp-look-caption .icon { width: 16px; height: 16px; }\n#spp-preferences .spp-sample-window {\n    display: block; height: 76px; border-radius: 7px; position: relative; overflow: hidden;\n    box-shadow: 0 0 0 1px var(--spp-border);\n}\n#spp-preferences .spp-sample {\n    --canvas: #f1f2f8; --sample-paper: white; --sample-line: #d6d9e6;\n    position: absolute; inset: 0; background: var(--canvas);\n}\n#spp-preferences .spp-sample-dark { --canvas: #202231; --sample-paper: #35384d; --sample-line: #676a80; }\n#spp-preferences .spp-sample + .spp-sample { clip-path: polygon(58% 0,100% 0,100% 100%,42% 100%); }\n#spp-preferences .spp-sample i { all: unset; display: block; position: absolute; border-radius: 4px; }\n#spp-preferences .spp-sample i:nth-child(1) { inset: 13% 8% 0; background: var(--sample-paper); border-radius: 5px 5px 0 0; }\n#spp-preferences .spp-sample i:nth-child(2) { inset: 13% auto 0 8%; width: 20%; background: var(--spp-sample); opacity: .14; }\n#spp-preferences .spp-sample i:nth-child(3) { inset: 28% auto auto 12%; width: 12%; height: 9%; background: var(--spp-sample); }\n#spp-preferences .spp-sample i:nth-child(4) {\n    inset: 30% auto auto 35%; height: 7%; width: 46%; background: var(--sample-line);\n    box-shadow: 0 11px var(--sample-line);\n}\n#spp-preferences .spp-sample i:nth-child(5) {\n    right: 16%; bottom: 14%; width: 22%; height: 15%; background: var(--spp-sample); box-shadow: 0 0 0 1px #7e839433;\n}\n#spp-preferences .spp-pref-field.spp-colors {\n    border-top: 1px solid var(--spp-border); margin-top: 19px; padding-top: 11px;\n}\n#spp-preferences .spp-colors .spp-pref-row { margin: 0 0 7px; min-height: 32px; }\n#spp-preferences .spp-accent-name { font-size: 13px; color: var(--spp-soft); }\n#spp-preferences .spp-ink-controls {\n    display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; margin: 0 0 8px;\n}\n#spp-preferences .spp-swatches { display: grid; grid-template-columns: repeat(8, minmax(0,1fr)); flex: 1 1 300px; }\n#spp-preferences .spp-swatch { display: grid; place-items: center; min-height: 40px; }\n#spp-preferences .spp-swatch > span {\n    width: min(29px, 82%); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%;\n    background: var(--swatch); color: var(--swatch-ink); box-shadow: inset 0 0 0 1px #81869b45;\n}\n#spp-preferences .spp-swatch input:not(:checked) + span .icon { visibility: hidden; }\n#spp-preferences .spp-swatch input:checked + span {\n    box-shadow: 0 0 0 2px var(--spp-paper), 0 0 0 4px var(--spp-accent);\n}\n#spp-preferences .spp-swatch .icon svg { stroke-width: 2.7; }\n#spp-preferences .spp-custom-color {\n    display: flex; align-items: center; gap: 9px; padding-inline: 8px; min-height: 39px;\n    border: 1px solid var(--spp-border); border-radius: 9px; background: var(--spp-layer);\n}\n#spp-preferences .spp-custom-color:has([aria-invalid=\"true\"]) { border-color: var(--spp-red); }\n#spp-preferences .spp-picker { flex: none; width: 26px; height: 26px; }\n#spp-preferences .spp-picker span {\n    display: block; height: 100%; background: var(--spp-sample); border-radius: 6px;\n    border: 1px solid #81869b55;\n}\n#spp-preferences #spp-accent-hex {\n    width: 9ch !important; height: 36px; min-height: 0; padding: 0; margin: 0;\n    border: 0; outline: 0; font: 14px/1.45 ui-monospace, monospace;\n    color: var(--spp-ink); background: transparent; letter-spacing: .03em; box-shadow: none;\n}\n#spp-preferences .spp-theme-footer { display: flex; justify-content: flex-end; margin-top: 15px; }\n@media (max-width:670px) {\n    #spp-preferences .spp-pref-nav { gap: 2px; }\n    #spp-preferences .spp-pref-nav button { gap: 4px; padding-inline: 5px; }\n    #spp-preferences .spp-looks { gap: 7px; }\n    #spp-preferences .spp-sample-window { height: 58px; }\n    #spp-preferences .spp-look-body { padding: 6px 5px 8px; }\n    #spp-preferences #spp-accent-hex { font-size: 16px; }\n}\n@media (max-width:540px) {\n    #spp-preferences .spp-pref-nav button .icon { display:none; }\n    #spp-preferences .spp-scope .spp-format { width: 100%; }\n    #spp-preferences .spp-look-caption { gap: 4px; }\n    #spp-preferences .spp-custom-color { flex: auto; }\n    #spp-preferences #spp-accent-hex { flex: 1; }\n}\n@media (max-width:380px) {\n    #spp-preferences .spp-pref-side { padding-inline: 6px; }\n    #spp-preferences .spp-pref-nav button { --spp-type: 12px; padding-inline: 2px; }\n    #spp-preferences .spp-look-caption .icon { display: none; }\n    #spp-preferences .spp-look-body { font-size: 12px; }\n    #spp-preferences .spp-pref-pages { padding-inline: 13px; }\n}\n@media (max-width:540px) and (max-height:780px) {\n    #spp-preferences .spp-pref-pages:has(#spp-pref-appearance:not([hidden])) { padding-block: 10px; }\n    #spp-preferences .spp-scope { gap: 4px; }\n    #spp-preferences .spp-scope-help { font-size: 12px; margin-top: 5px; }\n    #spp-preferences #spp-theme-mode-label, #spp-preferences .spp-pref-field.spp-colors { margin-top: 10px; padding-top: 9px; }\n    #spp-preferences .spp-looks { margin-top: 6px; }\n    #spp-preferences .spp-sample-window { height: 47px; }\n    #spp-preferences .spp-look-body { gap: 5px; padding: 4px 4px 6px; }\n    #spp-preferences .spp-ink-controls { row-gap: 8px; margin-bottom: 5px; }\n    #spp-preferences .spp-theme-footer { margin-top: 8px; }\n}\n@media (forced-colors: active) {\n    #spp-preferences .spp-swatch > span { forced-color-adjust: none; }\n    #spp-preferences .spp-swatch input:checked + span, #spp-preferences .spp-look :checked + span { outline: 2px solid Highlight; }\n}";
+const stickerToolbarCss = "/* 原生论坛表单内的工具栏仅重置插件按钮，不覆盖帖子正文和富文本内容。 */\n:is(.stickerpp-container, .stickerpp-output, #spp-preferences, .stickerpp-upload-extra, .stickerpp-zoom-in) {\n    --spp-ink: #27253e;\n    --spp-soft: #5e6077;\n    --spp-paper: #fff;\n    --spp-layer: #f6f6fb;\n    --spp-border: #e3e3ee;\n    --spp-red: #bd304c;\n    --spp-red-bg: #ffedf1;\n    --spp-ok: #158265;\n    --spp-ok-bg: #e0f6ef;\n    --spp-font: system-ui, -apple-system, \"Segoe UI\", \"Microsoft YaHei\", \"PingFang SC\", \"Yu Gothic UI\", sans-serif;\n    color-scheme: light;\n    box-sizing: border-box;\n    max-width: 100%; min-width: 0;\n    font: 400 14px/1.5 var(--spp-font); color: var(--spp-ink);\n    text-align: start; letter-spacing: normal; text-shadow: none; direction: ltr;\n    -webkit-text-size-adjust: 100%;\n}\n:is(.stickerpp-container, .stickerpp-output, #spp-preferences, .stickerpp-upload-extra, .stickerpp-zoom-in)[data-spp-theme=\"dark\"] {\n    color-scheme: dark;\n    --spp-ink: #f5f4ff; --spp-soft: #babcd1; --spp-paper: #222332;\n    --spp-layer: #2c2e41; --spp-border: #3e4155;\n    --spp-red: #ffa2b2; --spp-red-bg: #522735; --spp-ok: #86e6c6; --spp-ok-bg: #193d37;\n}\n:is(.stickerpp-container, .stickerpp-output, .stickerpp-conf-panel) :where(button:not(.stickerpp-tile), .stickerpp-sub-menu, .stickerpp-smile-text) {\n    all: unset;\n    font: 550 var(--spp-type, 13px)/1.4 var(--spp-font) !important;\n    display: inline-flex; position: relative; align-items: center; justify-content: center;\n    cursor: pointer; gap: 6px; padding: 7px 10px; min-height: 34px; min-width: 0; max-width: 100%;\n    border: 1px solid var(--spp-edge,transparent) !important; border-radius: 9px;\n    background: var(--spp-fill,transparent) !important; color: var(--spp-fg,var(--spp-soft)) !important;\n    text-align: center; vertical-align: middle; touch-action: manipulation; user-select: none;\n    text-decoration: none !important; box-sizing: border-box; white-space: normal; overflow-wrap: anywhere;\n    -webkit-tap-highlight-color: transparent;\n}\n:is(.stickerpp-container, .stickerpp-output, .stickerpp-conf-panel) :where(button:not(.stickerpp-tile), .stickerpp-sub-menu, .stickerpp-smile-text):is(:hover,:focus-visible):not(:disabled) {\n    --spp-fill: var(--spp-wash); --spp-fg: var(--spp-accent);\n}\n:is(.stickerpp-container, .stickerpp-output, #spp-preferences) :is(button,a,input,select,textarea):focus-visible:not(.spp-find input) {\n    outline: 2px solid var(--spp-focus); outline-offset: 1px;\n}\n:is(.stickerpp-menu, .StickerPPHtmlediterF, #spp-preferences) :is(button,a):focus:not(:focus-visible) {\n    outline: none;\n}\n:is(.stickerpp-container, .stickerpp-output, #spp-preferences) button:disabled { cursor: default; opacity: .45; }\n.stickerpp-container .icon, .stickerpp-output .spp-copy-source .icon, #spp-preferences .icon {\n    display: inline-flex; width: 17px; height: 17px; flex: none; pointer-events: none;\n}\n:is(.stickerpp-container, .stickerpp-output .spp-copy-source, #spp-preferences) .icon svg { display: block; width: 100%; height: 100%; }\n:is(.stickerpp-container, #spp-preferences) .stickerpp-menu [hidden], #spp-preferences[hidden],\n#spp-preferences [hidden], .stickerpp-output [hidden] { display: none !important; }\n.stickerpp-container {\n    position: relative; container: sticker-toolbar / inline-size;\n    width: 100%; margin: 7px 0; padding: 0;\n}\n/* 论坛提交区不在工具栏内，给插件自带的上传按钮独立的样式，不改变原站提交按钮。 */\nbutton.stickerpp-upload-extra[type=\"button\"] {\n    appearance: none !important; display: inline-flex !important; align-items: center; justify-content: center;\n    position: static !important; float: none !important; vertical-align: middle; box-sizing: border-box;\n    width: auto !important; height: var(--spp-upload-size, 34px) !important; min-height: 0 !important;\n    min-width: 0 !important; max-width: 100%; flex: 0 0 auto; gap: 6px;\n    padding: 0 12px !important; margin: 0 0 0 var(--spp-upload-gap, 6px) !important;\n    border: 1px solid var(--spp-border) !important; border-color: color-mix(in srgb, var(--spp-accent) 30%, var(--spp-paper)) !important;\n    border-radius: var(--spp-upload-radius, 8px) !important; cursor: pointer;\n    background: var(--spp-paper) !important; color: var(--spp-accent) !important;\n    font: 600 13px/1.35 var(--spp-font) !important; letter-spacing: normal; white-space: nowrap;\n    box-shadow: none !important; text-shadow: none !important; text-decoration: none !important;\n    touch-action: manipulation; -webkit-tap-highlight-color: transparent;\n}\nbutton.stickerpp-upload-extra[type=\"button\"]:is(:hover,:focus-visible) {\n    border-color: var(--spp-accent) !important; background: var(--spp-wash) !important;\n}\nbutton.stickerpp-upload-extra[type=\"button\"]:focus-visible { outline: 2px solid var(--spp-focus) !important; outline-offset: 2px; }\nbutton.stickerpp-upload-extra[type=\"button\"]::before, button.stickerpp-upload-extra[type=\"button\"]::after { content: none !important; }\nbutton.stickerpp-upload-extra > span { color: inherit !important; background: transparent !important; font: inherit !important; padding: 0 !important; margin: 0 !important; }\nbutton.stickerpp-upload-extra .icon, button.stickerpp-upload-extra .icon svg {\n    display: block !important; height: 16px !important; width: 16px !important; position: static !important; flex: none;\n}\n.k_fastact > button.stickerpp-upload-extra {\n    --spp-upload-size: 30px; --spp-upload-gap: 0px; --spp-upload-radius: 4px;\n}\n.stickerpp-menu {\n    background: var(--spp-paper); border: 1px solid var(--spp-border); border-radius: 15px;\n    box-shadow: 0 2px 6px #261a5010; box-sizing: border-box; width: 100%; min-width: 0;\n}\n.stickerpp-menu :is(div,span,label,input) { box-sizing: border-box; }\n.stickerpp-menu :is(.spp-head,.spp-actions,.spp-rail,.stickerpp-links,.stickerpp-convert-controls,.spp-modes,.spp-tools,.spp-drawer-head) {\n    display: flex; align-items: center; min-width: 0;\n}\n.stickerpp-menu .spp-head { justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 10px 12px; }\n.stickerpp-menu .spp-actions, .stickerpp-menu .spp-tools { gap: 4px; flex-wrap: wrap; }\n.stickerpp-menu .spp-short { display: none; }\n.stickerpp-menu .spp-compact-toggle {\n    flex: none; padding-inline: 7px; --spp-fill: var(--spp-layer); --spp-fg: var(--spp-accent);\n}\n.stickerpp-menu .spp-compact-toggle [data-spp-text] { display: none; }\n.stickerpp-menu .spp-compact-toggle[aria-expanded=\"false\"] .icon { transform: rotate(180deg); }\n.stickerpp-menu .spp-button > .icon:last-child { width: 13px; height: 13px; margin-left: -2px; }\n.stickerpp-menu .stickerpp-user-t.spp-button {\n    --spp-fill: var(--spp-main); --spp-fg: var(--spp-on-main); --spp-edge: var(--spp-main-edge);\n    margin-right: 4px; box-shadow: 0 2px 4px var(--spp-wash); padding-inline: 13px;\n}\n.stickerpp-menu .spp-actions .spp-button.stickerpp-user-t:hover { --spp-fill: var(--spp-hover); --spp-fg: var(--spp-on-main); }\n.stickerpp-menu .spp-button[aria-expanded=\"true\"], .stickerpp-menu .stickerpp-sub-menu[aria-expanded=\"true\"] {\n    --spp-fill: var(--spp-wash); --spp-fg: var(--spp-accent);\n}\n.stickerpp-menu .spp-button[aria-expanded=\"true\"] > .icon:last-child { transform: rotate(180deg); }\n.stickerpp-menu .stickerpp-convert-controls { gap: 8px; font-size: 13px; }\n.stickerpp-menu .spp-quick-label { color: var(--spp-soft); font-size: 12px; padding-inline: 5px; }\n.stickerpp-menu .spp-modes { background: var(--spp-layer); padding: 3px; border-radius: 11px; }\n.stickerpp-menu .stickerpp-convert-controls label {\n    display: inline-flex; margin: 0; cursor: pointer; position: relative; text-align: center; min-width: 0;\n}\n.stickerpp-menu .stickerpp-convert-controls label input {\n    position: absolute !important; appearance: none; opacity: 0; inset: 0; width: 100% !important; height: 100% !important;\n    margin: 0; padding: 0; cursor: pointer; z-index: 1;\n}\n.stickerpp-menu .stickerpp-convert-controls label > span, .stickerpp-menu .spp-modes .spp-plain {\n    display: inline-flex; align-items: center; justify-content: center; padding: 6px 10px; min-height: 31px;\n    border-radius: 8px; font: 550 13px/1.4 var(--spp-font); color: var(--spp-soft); white-space: nowrap;\n}\n.stickerpp-menu .spp-target { margin-left: 4px; }\n.stickerpp-menu .spp-modes input:checked + span, .stickerpp-menu .spp-plain[aria-pressed=\"true\"] {\n    --spp-fill: var(--spp-paper); --spp-fg: var(--spp-accent); color: var(--spp-accent);\n    background: var(--spp-paper); box-shadow: 0 1px 4px #24214922;\n}\n.stickerpp-menu .stickerpp-convert-controls label:hover > span { color: var(--spp-accent); }\n.stickerpp-menu .stickerpp-convert-controls input:focus-visible + span { outline: 2px solid var(--spp-focus); }\n.stickerpp-menu .spp-preview > span { gap: 6px; border: 1px solid var(--spp-border); }\n.stickerpp-menu .spp-preview input:checked + span { color: var(--spp-accent); border-color: var(--spp-focus); background: var(--spp-wash); }\n.stickerpp-menu .spp-rail { border-top: 1px solid var(--spp-border); padding: 5px 10px; min-width: 0; }\n.stickerpp-menu .stickerpp-links {\n    flex: 1; gap: 3px; padding: 3px; overflow: auto hidden; scrollbar-width: none;\n    overscroll-behavior-inline: contain; min-height: 38px;\n}\n.stickerpp-menu .stickerpp-links::-webkit-scrollbar { display: none; }\n.stickerpp-menu a.stickerpp-sub-menu { flex: none; min-height: 32px; padding: 6px 10px; border-radius: 8px; max-width: 100%; }\n.stickerpp-menu .spp-name { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }\n.stickerpp-menu .stickerpp-sub-menu[data-key=\"Userimg\"] .icon { color: var(--spp-accent); width: 16px; height: 16px; }\n.stickerpp-menu .stickerpp-sub-menu[data-key=\"Markdown\"] { margin-inline-end: 10px; }\n.stickerpp-menu .stickerpp-sub-menu[data-key=\"Markdown\"]::after {\n    content:\"\"; position: absolute; width: 1px; height: 16px; background: var(--spp-border); right: -7px; top: calc(50% - 8px);\n}\n.stickerpp-menu .spp-arrow { flex: none; width: 30px; min-height: 36px; padding-inline: 4px; border-radius: 6px; }\n.stickerpp-menu .spp-arrow:disabled { opacity: .3; }\n.stickerpp-menu .stickerpp-user-g { flex: none; margin-left: 6px; --spp-fg: var(--spp-accent); --spp-fill: var(--spp-layer); }\n.stickerpp-menu .spp-drawer { padding: 10px 14px 12px; border-top: 1px solid var(--spp-border); }\n.stickerpp-menu .spp-drawer-head { gap: 9px; margin: 0 0 5px; }\n.stickerpp-menu .spp-drawer-title { font-size: 14px; overflow-wrap: anywhere; }\n.stickerpp-menu .spp-drawer-count { font-size: 12px; color: var(--spp-soft); }\n.stickerpp-menu .stickerpp-close-panel { flex: none; margin-inline-start: auto; min-height: 28px; padding: 4px 6px; }\n.stickerpp-menu .spp-tools { gap: 8px; }\n.stickerpp-menu .spp-tools .spp-button { --spp-edge: var(--spp-border); --spp-fg: var(--spp-ink); }\n.stickerpp-menu .spp-tools :is(.stickerpp-user-d,.stickerpp-user-out) { --spp-fg: var(--spp-red); }\n.stickerpp-menu .spp-tools :is(.stickerpp-user-c,.stickerpp-user-log,.stickerpp-user-oln) {\n    --spp-fg: var(--spp-accent); --spp-fill: var(--spp-wash); --spp-edge: transparent;\n}\n.stickerpp-menu .stickerpp-account-status { font-size: 13px; color: var(--spp-soft); margin-bottom: 10px; }\n.stickerpp-menu .spp-find {\n    display: flex; gap: 6px; align-items: center; flex: 1 1 180px; min-width: 0; padding: 7px 10px;\n    color: var(--spp-soft); background: var(--spp-layer); border-radius: 9px; border: 1px solid var(--spp-border);\n}\n.stickerpp-menu .spp-find:focus-within { border-color: var(--spp-focus); outline: 1px solid var(--spp-focus); }\n.stickerpp-container .stickerpp-menu .spp-find input[type=\"search\"]:focus-visible { outline: none; }\n.stickerpp-menu .spp-find input { all: unset; flex: 1; min-width: 0; width: 100%; color: var(--spp-ink); font: 14px/1.4 var(--spp-font); }\n.stickerpp-menu .spp-directory { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; max-height: 180px; overflow: auto; padding: 3px; }\n.stickerpp-menu .spp-jump, .stickerpp-menu .stickerpp-smile-text { --spp-fill: var(--spp-layer); --spp-fg: var(--spp-ink); }\n.stickerpp-menu .spp-no-groups { text-align: center; color: var(--spp-soft); }\n.stickerpp-menu .stickerpp-smile-panel { display: none; overflow: auto; overscroll-behavior: contain; max-height: 194px; padding: 5px; }\n.stickerpp-menu .stickerpp-image-panel { max-height: 120px; margin-block: 5px; padding-block: 0; scrollbar-width: thin; }\n.stickerpp-menu .spp-empty { color: var(--spp-soft); font-size: 13px; }\n.stickerpp-menu .spp-empty .spp-add-empty { margin-left: 12px; --spp-fg: var(--spp-accent); --spp-fill: var(--spp-wash); }\n.stickerpp-menu .stickerpp-links.spp-more-left { --spp-left-fade: 14px; }\n.stickerpp-menu .stickerpp-links.spp-more-right { --spp-right-fade: 14px; }\n.stickerpp-menu .stickerpp-links {\n    mask-image: linear-gradient(to right, transparent, #000 var(--spp-left-fade, 0px), #000 calc(100% - var(--spp-right-fade, 0px)), transparent);\n}\n.stickerpp-menu .stickerpp-image-panel button.stickerpp-tile { font-size: 0 !important; background: transparent !important; border: 0 !important; }\n.stickerpp-menu .stickerpp-smile-text { margin: 0 5px 5px 0; }\n.stickerpp-zoom-in {\n    position: absolute; max-width: 150px; max-height: 150px; background: var(--spp-paper); border: 3px solid var(--spp-paper);\n    pointer-events: none; z-index: 1003; border-radius: 12px; box-shadow: 0 3px 16px #20135638;\n}\n/* 当编辑框比视口窄时按实际可用宽度重排。 */\n@container sticker-toolbar (max-width: 970px) {\n    .stickerpp-menu .spp-target { display: none; }\n    .stickerpp-menu .spp-head { padding: 8px; }\n    .stickerpp-menu .spp-actions .spp-button { padding-inline: 8px; }\n}\n@container sticker-toolbar (min-width: 771px) and (max-width: 865px) {\n    .stickerpp-menu .spp-actions .stickerpp-user-cfg .spp-caption,\n    .stickerpp-menu .spp-actions .spp-button > .icon:last-child { display: none; }\n}\n@container sticker-toolbar (max-width: 770px) {\n    .stickerpp-menu .spp-head { gap: 8px; }\n    .stickerpp-menu .spp-actions { width: 100%; gap: 5px; }\n    .stickerpp-menu .stickerpp-user-cfg { margin-left: auto; }\n    .stickerpp-menu .spp-actions .spp-button { min-height: 36px; }\n    .stickerpp-menu .spp-actions .stickerpp-user-t { margin-right: 0; }\n    .stickerpp-menu .stickerpp-convert-controls { width: 100%; justify-content: space-between; }\n    .stickerpp-menu .spp-target { display: inline; }\n    .stickerpp-menu .spp-rail { padding-inline: 6px; }\n    .stickerpp-menu .spp-drawer { padding: 8px 10px 10px; }\n}\n@container sticker-toolbar (max-width: 565px) {\n    .stickerpp-menu .spp-target, .stickerpp-menu .spp-actions .spp-button > .icon:last-child,\n    .stickerpp-menu .stickerpp-user-cfg .spp-caption { display: none; }\n    .stickerpp-menu .spp-modes { flex: 1; }\n    .stickerpp-menu .spp-modes > * { flex: 1 0 auto; }\n    .stickerpp-menu .spp-modes label > span { width: 100%; }\n    .stickerpp-menu .stickerpp-convert-controls label > span, .stickerpp-menu .spp-modes .spp-plain { padding-inline: 5px; }\n    .stickerpp-menu .stickerpp-convert-controls .spp-preview > span { padding-inline: 9px; }\n    .stickerpp-menu .spp-actions .spp-button { padding-inline: 7px; gap: 4px; }\n    .stickerpp-menu .spp-rail .stickerpp-user-g { padding-inline: 7px; }\n    .stickerpp-menu .spp-tools .spp-button { flex: 1 1 auto; min-height: 36px; }\n    .stickerpp-menu .spp-find { flex-basis: 100%; }\n    .stickerpp-menu .spp-find input { font-size: 16px; }\n    .stickerpp-menu a.stickerpp-sub-menu { padding-inline: 8px; }\n}\n@container sticker-toolbar (max-width: 475px) {\n    .stickerpp-menu .spp-actions .spp-button > .icon:last-child, .stickerpp-menu [data-key=\"Shortcut\"] .icon { display: none; }\n    .stickerpp-menu .spp-actions .spp-caption, .stickerpp-menu .stickerpp-user-g .spp-caption { display: none; }\n    .stickerpp-menu .spp-actions .spp-short, .stickerpp-menu .stickerpp-user-g .spp-short { display: inline; }\n    .stickerpp-menu .spp-actions .spp-button:not(.stickerpp-user-cfg) { flex: 1 1 auto; }\n}\n@container sticker-toolbar (max-width: 355px) {\n    .stickerpp-menu .spp-actions { gap: 2px; }\n    .stickerpp-menu .spp-actions .stickerpp-user-y .spp-short, .stickerpp-menu .stickerpp-user-g .spp-short,\n    .stickerpp-menu .spp-preview > span > span:last-child { display: none; }\n    .stickerpp-menu .spp-actions .spp-button { padding-inline: 6px; }\n}\n@container sticker-toolbar (max-width: 299px) {\n    .stickerpp-menu .spp-actions .spp-button .spp-short { display: none; }\n}\n@container sticker-toolbar (max-width: 278px) {\n    .stickerpp-menu .stickerpp-convert-controls { flex-wrap: wrap; }\n    .stickerpp-menu .spp-modes { flex-wrap: wrap; }\n    .stickerpp-menu .stickerpp-convert-controls label > span, .stickerpp-menu .spp-modes .spp-plain { padding-inline: 3px; }\n    .stickerpp-menu .stickerpp-convert-controls .spp-preview > span { padding-inline: 5px; }\n}\n/* 紧凑模式在同一行保留可滑动的分组栏与快捷按钮。按实际编辑框宽度缩短标签。 */\n.stickerpp-menu.spp-compact { border-radius: 12px; }\n.stickerpp-menu.spp-compact .spp-head { flex-wrap: nowrap; padding: 2px 7px; gap: 6px; }\n.stickerpp-menu.spp-compact .stickerpp-convert-controls { display: none !important; }\n.stickerpp-menu.spp-compact .spp-rail { flex: 1; border: 0; padding: 0; }\n.stickerpp-menu.spp-compact .spp-actions { width: auto; flex: none; gap: 2px; flex-wrap: nowrap; }\n.stickerpp-menu.spp-compact .spp-actions .spp-button { padding-inline: 7px; white-space: nowrap; margin: 0; }\n.stickerpp-menu.spp-compact .stickerpp-user-g { margin-left: 3px; }\n@container sticker-toolbar (min-width: 1150px) {\n    .stickerpp-menu .spp-compact-toggle [data-spp-text] { display: inline; }\n}\n@container sticker-toolbar (max-width: 820px) {\n    .stickerpp-menu.spp-compact .spp-actions .spp-button > :not(.icon:first-child),\n    .stickerpp-menu.spp-compact .stickerpp-user-g > :not(.icon:first-child) { display: none; }\n    .stickerpp-menu.spp-compact :is(.spp-actions .spp-button, .stickerpp-user-g, .spp-compact-toggle) {\n        width: 36px; min-height: 36px; padding-inline: 2px;\n    }\n}\n@container sticker-toolbar (max-width: 445px) {\n    .stickerpp-menu.spp-compact .spp-arrow { display: none; }\n    .stickerpp-menu.spp-compact .spp-head { gap: 3px; padding-inline: 4px; }\n    .stickerpp-menu.spp-compact .spp-actions { gap: 1px; }\n    .stickerpp-menu.spp-compact .stickerpp-user-g { margin-left: 0; }\n    .stickerpp-menu.spp-compact .stickerpp-links { padding-inline: 2px; }\n}\n@container sticker-toolbar (max-width: 355px) {\n    .stickerpp-menu.spp-compact :is(.spp-actions .spp-button, .stickerpp-user-g, .spp-compact-toggle) {\n        width: min(32px, 13cqi);\n    }\n}\n@container sticker-toolbar (max-width: 380px) {\n    .stickerpp-menu.spp-compact .stickerpp-sub-menu[data-key=\"Userimg\"] { min-width: 100%; }\n}\n@container sticker-toolbar (max-width: 299px) {\n    .stickerpp-menu.spp-compact .stickerpp-sub-menu[data-key=\"Userimg\"] .spp-name {\n        position: absolute; width: 1px; height: 1px; clip-path: inset(50%);\n    }\n}\n.stickerpp-container .StickerPPHtmlEditerP {\n    color: var(--spp-ink); background: var(--spp-paper);\n    margin-top: 8px; overflow: hidden; border: 1px solid var(--spp-border); border-radius: 13px;\n}\n.stickerpp-container .StickerPPHtmlediterF {\n    display: flex; flex-wrap: wrap; align-items: center; padding: 6px 8px; gap: 3px;\n    border-bottom: 1px solid var(--spp-border); background: var(--spp-layer);\n}\n.stickerpp-container .StickerPPHtmlediterF button { width: 31px; min-height: 31px; padding: 4px; }\n.stickerpp-container .StickerPPHtmlediterF button:is([data-edit=\"link\"],[data-edit=\"bold\"],[data-edit=\"justifyLeft\"],[data-edit=\"Subscript\"]) { margin-left: 8px; }\n.stickerpp-container .StickerPPHtmlediterF button[data-edit=\"bold\"] { --spp-type: 15px; }\n.stickerpp-container .StickerPPHtmlediterF :is(sub,sup) { position: static; font-size: 10px; line-height: 1; margin-left: -6px; }\n.stickerpp-container .StickerPPHtmlediterF sub { align-self: flex-end; }\n.stickerpp-container .StickerPPHtmlediterF sup { align-self: flex-start; }\n.stickerpp-container .StickerPPHtmlediterF .spp-color-tool {\n    display: inline-flex; flex-direction: column; align-items: center; justify-content: center; flex: none;\n    width: 31px; height: 31px; margin: 0; gap: 2px; padding: 0; border-radius: 8px; cursor: pointer;\n    font: 15px/17px var(--spp-font); color: var(--spp-soft); user-select: none;\n}\n.stickerpp-container .StickerPPHtmlediterF .spp-color-tool:hover { color: var(--spp-accent); background: var(--spp-wash); }\n.stickerpp-container .spp-color-tool:focus-within { outline: 2px solid var(--spp-focus); }\n.stickerpp-container .spp-color-tool input[type=\"color\"] {\n    appearance: none; width: 19px; height: 4px; padding: 0; border: 0; border-radius: 2px; overflow: hidden;\n    margin: 0; outline: none; cursor: pointer; background: transparent; box-shadow: 0 0 0 1px var(--spp-border);\n}\n.stickerpp-container .spp-color-tool input::-webkit-color-swatch-wrapper { padding: 0; }\n.stickerpp-container .spp-color-tool input::-webkit-color-swatch { border: 0; }\n.stickerpp-container .spp-color-tool input::-moz-color-swatch { border: 0; }\n.stickerpp-container .StickerPPHtmlEditer { height: 300px; overflow: auto; outline: none; padding: 12px; }\n.stickerpp-container .StickerPPHtmlEditerP:focus-within { border-color: var(--spp-focus); }\n.stickerpp-output .stickerpp-md-help { padding: 8px 10px; background: var(--spp-wash); border-radius: 10px; }\n.stickerpp-output .stickerpp-md-help > span { flex: 1 1 240px; }\n.stickerpp-output .stickerpp-md-restore { --spp-fill: var(--spp-paper); --spp-fg: var(--spp-accent); }\n.stickerpp-output .stickerpp-md-source { border-radius: 9px; border: 1px solid var(--spp-border); padding: 10px; background: var(--spp-paper); color: var(--spp-ink); }\n.stickerpp-output .stickerpp-preview { border-radius: 12px; border-color: var(--spp-border); background: var(--spp-paper); }\n.stickerpp-output .stickerpp-warning { color: var(--spp-red); }\n.stickerpp-output .stickerpp-rendered [data-bb-tag=\"mask\"]:not(:hover):not(:focus-within) {\n    filter: blur(4px);\n    cursor: pointer;\n}\n.stickerpp-output .stickerpp-bb-source { background: var(--spp-layer); border-radius: 8px; }\n.stickerpp-output .spp-source-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }\n.stickerpp-output .spp-copy-source { --spp-fg: var(--spp-accent); min-height: 30px; padding: 5px 9px; }\n.stickerpp-output .stickerpp-copy-log, .stickerpp-container .stickerpp-copy-log { --spp-edge: var(--spp-border); }\n@media (prefers-reduced-motion: no-preference) {\n    .stickerpp-menu :is(.spp-button,.stickerpp-sub-menu,.spp-modes > button,.spp-preview > span) { transition: color .15s, background .15s; }\n}\n@media (forced-colors: active) {\n    .stickerpp-menu [aria-expanded=true], .stickerpp-menu .spp-modes [aria-pressed=true], .stickerpp-menu input:checked + span { outline: 2px solid Highlight; }\n}\n/* 设置正文由 dialog 的 slot 承载，单独隔离论坛表格、按钮和表单的排版规则。 */\n#spp-preferences.stickerpp-conf-panel {\n    display: grid; grid-template-columns: 178px minmax(0, 1fr); width: 100%; min-height: 0;\n    padding: 0; margin: 0; background: var(--spp-paper); border: 0; max-height: 100%;\n}\n#spp-preferences :is(div, span, section, small, h3, label, input, select, progress) { box-sizing: border-box; min-width: 0; }\n#spp-preferences :is(div,section,label,small,h3) { font-family: var(--spp-font); text-align: start; color: inherit; background-image: none; border: 0; margin: 0; padding: 0; letter-spacing: normal; }\n#spp-preferences .spp-pref-side {\n    padding: 18px 12px; border-right: 1px solid var(--spp-border); background: var(--spp-layer);\n    display: flex; justify-content: space-between; flex-direction: column; gap: 18px;\n}\n#spp-preferences .spp-pref-nav { display: grid; gap: 6px; }\n#spp-preferences .spp-pref-nav button {\n    gap: 11px; padding: 12px 14px; justify-content: start; --spp-type: 14px;\n}\n#spp-preferences .spp-pref-nav button[aria-selected=\"true\"] {\n    --spp-fill: var(--spp-wash); --spp-fg: var(--spp-accent); font-weight: 650 !important;\n}\n#spp-preferences .spp-pref-nav button[role=\"tab\"]:focus-visible { outline-offset: -3px; }\n#spp-preferences .spp-pref-about { padding-left: 14px; color: var(--spp-soft); font-size: 12px; }\n#spp-preferences .spp-pref-pages { padding: 23px 27px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }\n#spp-preferences h3 {\n    margin: 0 0 10px; font-size: 16px; font-weight: 700; line-height: 1.5;\n}\n#spp-preferences * + h3 { margin-top: 19px; padding-top: 17px; border-top: 1px solid var(--spp-border); }\n#spp-preferences small {\n    display: block; color: var(--spp-soft); margin-top: 3px; font-size: 12px; line-height: 1.55;\n}\n#spp-preferences :is(.spp-pref-row,.spp-pref-toggle,.spp-line,.spp-bulk,.spp-reset-area) {\n    display: flex; align-items: center; justify-content: space-between; gap: 14px;\n}\n#spp-preferences .spp-pref-row { min-height: 38px; flex-wrap: wrap; margin: 4px 0; }\n#spp-preferences .spp-pref-row h3 { margin: 0; }\n#spp-preferences .spp-syntax { margin-top: 18px; gap: 10px; }\n#spp-preferences :is(.spp-syntax > div:first-child,.spp-online-summary) { flex: 1 1 175px; }\n#spp-preferences b { font-weight: 550; }\n#spp-preferences .spp-online-names { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n#spp-preferences .spp-format { display: flex; padding: 3px; background: var(--spp-layer); border-radius: 11px; width: 205px; }\n#spp-preferences .spp-format label { position: relative; flex: 1; }\n#spp-preferences .spp-format input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; opacity: 0; }\n#spp-preferences .spp-format span {\n    display: block; text-align: center; padding: 7px 3px; font-size: 13px;\n    color: var(--spp-soft); border-radius: 8px;\n}\n#spp-preferences .spp-format :checked + span {\n    color: var(--spp-accent); background: var(--spp-paper); font-weight: 650; box-shadow: 0 1px 4px #24214922;\n}\n#spp-preferences .spp-format :focus-visible + span { outline: 2px solid var(--spp-focus); }\n#spp-preferences .spp-pref-toggle { cursor: pointer; padding: 9px 0; }\n#spp-preferences :is(.spp-pref-row,.spp-pref-toggle) > span:first-child,\n#spp-preferences .spp-pref-field > label { font-size: 14px; font-weight: 550; }\n#spp-preferences .spp-pref-toggle small { font-weight: 400; }\n#spp-preferences .spp-pref-toggle input {\n    appearance: none !important; -webkit-appearance: none !important; float: none;\n    position: relative; cursor: pointer; flex: none; margin: 0; padding: 0; width: 39px; height: 23px;\n    background: #8f92a7 !important; border: 0; border-radius: 20px; box-shadow: none;\n}\n#spp-preferences .spp-pref-toggle input::before {\n    content: \"\"; position: absolute; height: 17px; width: 17px; border-radius: 50%; left: 3px; top: 3px; background: white;\n    box-shadow: 0 1px 3px #100b3833;\n}\n#spp-preferences .spp-pref-toggle input:checked { background: var(--spp-control) !important; }\n#spp-preferences .spp-pref-toggle input:checked::before { transform: translateX(16px); background: var(--spp-on-control); }\n#spp-preferences .spp-pref-toggle input:disabled { opacity: .4; cursor: not-allowed; }\n#spp-preferences .spp-pref-toggle:has(input:disabled) { color: var(--spp-soft); cursor: not-allowed; }\n#spp-preferences .spp-storage { margin-top: 8px; border-radius: 12px; padding: 10px 14px 13px; background: var(--spp-layer); }\n#spp-preferences .spp-storage .spp-pref-row { margin: 0; gap: 6px; min-height: 32px; }\n#spp-preferences .spp-storage .stickerpp-cache-info { color: var(--spp-soft); font-size: 13px; }\n#spp-preferences .spp-cache-meter {\n    display: block; appearance: none; width: 100%; height: 6px; margin: 10px 0 0;\n    overflow: hidden; border: 0; border-radius: 6px; background: var(--spp-border); accent-color: var(--spp-control);\n}\n#spp-preferences .spp-cache-meter::-webkit-progress-bar { background: var(--spp-border); }\n#spp-preferences .spp-cache-meter::-webkit-progress-value { background: var(--spp-control); border-radius: 6px; }\n#spp-preferences .spp-cache-meter::-moz-progress-bar { background: var(--spp-control); border-radius: 6px; }\n#spp-preferences .spp-action { --spp-edge: var(--spp-border); --spp-fg: var(--spp-ink); --spp-fill: var(--spp-paper); flex: none; }\n#spp-preferences .spp-action:hover:enabled, #spp-preferences .spp-open-shop { --spp-fg: var(--spp-accent); --spp-fill: var(--spp-wash); }\n#spp-preferences :is(select,input[type=\"text\"],input[type=\"number\"]) {\n    height: 39px; padding: 8px 11px; border: 1px solid var(--spp-border); border-radius: 9px; background: var(--spp-layer);\n    color: var(--spp-ink); font: 14px/1.45 var(--spp-font); margin: 0; max-width: 100%; box-shadow: none;\n}\n#spp-preferences select { width: 205px; cursor: pointer; }\n#spp-preferences input[type=\"text\"] { flex: 1; }\n#spp-preferences input[type=\"text\"]:disabled { color: var(--spp-soft); cursor: default; }\n#spp-preferences .spp-pref-field { margin-top: 15px; }\n#spp-preferences .spp-line { gap: 8px; margin-top: 7px; }\n#spp-preferences .spp-reset { width: 36px; height: 36px; flex: none; padding: 7px; }\n#spp-preferences .stickerpp-res-olimglists { --spp-fg: var(--spp-red); }\n#spp-preferences .stickerpp-res-olimglists:hover { --spp-fill: var(--spp-red-bg); }\n#spp-preferences input[aria-invalid=\"true\"] { border-color: var(--spp-red); }\n#spp-preferences [role=\"alert\"] { color: var(--spp-red); }\n#spp-preferences .stickerpp-copy-log { --spp-fg: var(--spp-accent); margin: 3px 0; padding: 3px 6px; min-height: 28px; }\n#spp-preferences .spp-reset-area { margin: 15px 0 2px; padding-top: 18px; border-top: 1px solid var(--spp-border); }\n#spp-preferences .spp-reset-area span { font-size: 12px; color: var(--spp-soft); }\n#spp-preferences .stickerpp-res-all { --spp-fg: var(--spp-red); --spp-fill: var(--spp-red-bg); --spp-edge: transparent; }\n#spp-preferences .spp-mascot-row { display: grid; grid-template-columns: 138px minmax(0,1fr); gap: 18px; align-items: center; }\n#spp-preferences .spp-mascot-row .spp-action { margin-top: 9px; }\n#spp-preferences .spp-mascot-sample {\n    position: relative; padding-bottom: 17px;\n    display: grid; place-items: center; height: 134px; border-radius: 13px; border: 1px solid var(--spp-border);\n    background: repeating-conic-gradient(var(--spp-layer) 0 25%, var(--spp-paper) 0 50%) 0 0/18px 18px;\n}\n#spp-preferences .spp-mascot-sample img { display: block; margin: 0; border: 0; max-height: 130px; object-fit: contain; }\n#spp-preferences .spp-mascot-sample span { text-align: center; font-size: 12px; color: var(--spp-soft); }\n#spp-preferences .spp-preview-size {\n    position: absolute; bottom: 4px; padding: 0 7px; text-align: center; font-size: 11px;\n    background: var(--spp-paper); border-radius: 7px;\n}\n#spp-preferences .spp-unit { display: inline-flex; align-items: center; gap: 6px; color: var(--spp-soft); }\n#spp-preferences .spp-unit input { width: 75px; text-align: center; }\n#spp-preferences input[type=\"range\"] { flex: 1; height: 33px; min-width: 40px; accent-color: var(--spp-control); cursor: pointer; margin: 0 6px 0 0; }\n#spp-preferences .stickerpp-local-packs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 12px; }\n#spp-preferences .spp-pack {\n    display: flex; padding: 8px 10px; gap: 9px; align-items: center; font-size: 13px; cursor: pointer;\n    border: 1px solid var(--spp-border); border-radius: 9px;\n}\n#spp-preferences .spp-pack input { height: 16px; width: 16px; margin: 0; flex: none; accent-color: var(--spp-control); }\n#spp-preferences .spp-pack:has(:checked) { color: var(--spp-accent); background: var(--spp-wash); border-color: transparent; }\n#spp-preferences .spp-local-count { color: var(--spp-soft); font-size: 13px; }\n#spp-preferences .spp-bulk { margin-top: 12px; justify-content: flex-end; gap: 8px; }\n@media (min-width: 671px) {\n    #spp-preferences #spp-pref-packs > .spp-pref-row:first-child { margin: 0 0 10px; min-height: 24px; }\n    #spp-preferences .spp-pack { padding-block: 7px; }\n    #spp-preferences .spp-bulk { margin-top: 9px; }\n    #spp-preferences .spp-bulk + h3 { margin-top: 13px; padding-top: 12px; }\n}\n@media (prefers-reduced-motion: no-preference) {\n    #spp-preferences .spp-pref-toggle input::before { transition: transform .16s ease; }\n}\n@media (max-width: 670px) {\n    #spp-preferences.stickerpp-conf-panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }\n    #spp-preferences .spp-pref-side { padding: 8px 11px; border-right: none; border-bottom: 1px solid var(--spp-border); }\n    #spp-preferences .spp-pref-about { display: none; }\n    #spp-preferences .spp-pref-nav { display: flex; gap: 4px; overflow: auto hidden; scrollbar-width: none; }\n    #spp-preferences .spp-pref-nav button { flex: 1 0 auto; justify-content: center; padding: 9px; gap: 5px; --spp-type: 13px; }\n    #spp-preferences .spp-pref-pages { padding: 14px 17px; }\n    #spp-preferences .spp-pref-toggle { gap: 10px; }\n    #spp-preferences .spp-mascot-row { grid-template-columns: 30% 1fr; gap: 12px; }\n    #spp-preferences .spp-mascot-sample { height: 110px; }\n    #spp-preferences .spp-mascot-sample img { max-height: 105px; }\n    #spp-preferences :is(select,input[type=\"text\"],input[type=\"number\"]) { font-size: 16px; }\n}\n@media (max-width: 495px) {\n    #spp-preferences .spp-pref-nav button .icon { display: none; }\n    #spp-preferences .spp-pref-nav button { padding-inline: 7px; }\n    #spp-preferences .spp-pref-row { gap: 6px; }\n    #spp-preferences .spp-pref-row select, #spp-preferences .spp-format { width: 100%; }\n    #spp-preferences .spp-reset-area { flex-wrap: wrap; gap: 10px; }\n    #spp-preferences .stickerpp-local-packs { gap: 7px; }\n    #spp-preferences .spp-pack { gap: 6px; padding-inline: 7px; }\n    #spp-preferences .spp-line:has(#olimglists0) { flex-wrap: wrap; }\n    #spp-preferences .stickerpp-refresh-olimglists { width: 100%; }\n}\n@media (forced-colors: active) {\n    #spp-preferences .spp-pref-toggle input { appearance: auto !important; }\n    #spp-preferences .spp-pref-toggle input::before { display: none; }\n}\n/* 选择范围、明暗模式与主题色。预览缩略图只使用 CSS，不请求外部图片。 */\n#spp-preferences .spp-scope { margin: 0; }\n#spp-preferences .spp-scope .spp-format { width: min(260px,100%); }\n#spp-preferences .spp-scope-help {\n    overflow-wrap: anywhere; margin: 7px 0 0; color: var(--spp-soft); font-size: 13px;\n}\n#spp-preferences .spp-looks {\n    display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-top: 12px;\n}\n#spp-preferences :is(.spp-look,.spp-swatch,.spp-picker) { position: relative; display: block; cursor: pointer; }\n#spp-preferences :is(.spp-look,.spp-swatch,.spp-picker) > input {\n    display: block !important; position: absolute !important; inset: 0 !important; opacity: 0 !important;\n    width: 100% !important; height: 100% !important; padding: 0 !important; margin: 0 !important;\n    cursor: pointer; min-height: 0 !important; z-index: 1;\n}\n#spp-preferences .spp-look-body {\n    display: flex; flex-direction: column; gap: 9px; height: 100%; padding: 8px 8px 10px;\n    background: var(--spp-paper); border: 1px solid var(--spp-border); border-radius: 13px;\n    color: var(--spp-soft); font-size: 13px; font-weight: 550;\n}\n#spp-preferences .spp-look:hover .spp-look-body { border-color: var(--spp-focus); }\n#spp-preferences .spp-look :checked + .spp-look-body {\n    color: var(--spp-accent); background: var(--spp-wash); border-color: var(--spp-accent);\n    box-shadow: inset 0 0 0 1px var(--spp-accent);\n}\n#spp-preferences .spp-look :focus-visible + span,\n#spp-preferences .spp-swatch :focus-visible + span,\n#spp-preferences .spp-custom-color:focus-within { outline: 2px solid var(--spp-focus); outline-offset: 3px; }\n#spp-preferences .spp-look-caption {\n    display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center;\n}\n#spp-preferences .spp-look-caption .icon { width: 16px; height: 16px; }\n#spp-preferences .spp-sample-window {\n    display: block; height: 76px; border-radius: 7px; position: relative; overflow: hidden;\n    box-shadow: 0 0 0 1px var(--spp-border);\n}\n#spp-preferences .spp-sample {\n    --canvas: #f1f2f8; --sample-paper: white; --sample-line: #d6d9e6;\n    position: absolute; inset: 0; background: var(--canvas);\n}\n#spp-preferences .spp-sample-dark { --canvas: #202231; --sample-paper: #35384d; --sample-line: #676a80; }\n#spp-preferences .spp-sample + .spp-sample { clip-path: polygon(58% 0,100% 0,100% 100%,42% 100%); }\n#spp-preferences .spp-sample i { all: unset; display: block; position: absolute; border-radius: 4px; }\n#spp-preferences .spp-sample i:nth-child(1) { inset: 13% 8% 0; background: var(--sample-paper); border-radius: 5px 5px 0 0; }\n#spp-preferences .spp-sample i:nth-child(2) { inset: 13% auto 0 8%; width: 20%; background: var(--spp-sample); opacity: .14; }\n#spp-preferences .spp-sample i:nth-child(3) { inset: 28% auto auto 12%; width: 12%; height: 9%; background: var(--spp-sample); }\n#spp-preferences .spp-sample i:nth-child(4) {\n    inset: 30% auto auto 35%; height: 7%; width: 46%; background: var(--sample-line);\n    box-shadow: 0 11px var(--sample-line);\n}\n#spp-preferences .spp-sample i:nth-child(5) {\n    right: 16%; bottom: 14%; width: 22%; height: 15%; background: var(--spp-sample); box-shadow: 0 0 0 1px #7e839433;\n}\n#spp-preferences .spp-pref-field.spp-colors {\n    border-top: 1px solid var(--spp-border); margin-top: 19px; padding-top: 11px;\n}\n#spp-preferences .spp-colors .spp-pref-row { margin: 0 0 7px; min-height: 32px; }\n#spp-preferences .spp-accent-name { font-size: 13px; color: var(--spp-soft); }\n#spp-preferences .spp-ink-controls {\n    display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; margin: 0 0 8px;\n}\n#spp-preferences .spp-swatches { display: grid; grid-template-columns: repeat(8, minmax(0,1fr)); flex: 1 1 300px; }\n#spp-preferences .spp-swatch { display: grid; place-items: center; min-height: 40px; }\n#spp-preferences .spp-swatch > span {\n    width: min(29px, 82%); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%;\n    background: var(--swatch); color: var(--swatch-ink); box-shadow: inset 0 0 0 1px #81869b45;\n}\n#spp-preferences .spp-swatch input:not(:checked) + span .icon { visibility: hidden; }\n#spp-preferences .spp-swatch input:checked + span {\n    box-shadow: 0 0 0 2px var(--spp-paper), 0 0 0 4px var(--spp-accent);\n}\n#spp-preferences .spp-swatch .icon svg { stroke-width: 2.7; }\n#spp-preferences .spp-custom-color {\n    display: flex; align-items: center; gap: 9px; padding-inline: 8px; min-height: 39px;\n    border: 1px solid var(--spp-border); border-radius: 9px; background: var(--spp-layer);\n}\n#spp-preferences .spp-custom-color:has([aria-invalid=\"true\"]) { border-color: var(--spp-red); }\n#spp-preferences .spp-picker { flex: none; width: 26px; height: 26px; }\n#spp-preferences .spp-picker span {\n    display: block; height: 100%; background: var(--spp-sample); border-radius: 6px;\n    border: 1px solid #81869b55;\n}\n#spp-preferences #spp-accent-hex {\n    width: 9ch !important; height: 36px; min-height: 0; padding: 0; margin: 0;\n    border: 0; outline: 0; font: 14px/1.45 ui-monospace, monospace;\n    color: var(--spp-ink); background: transparent; letter-spacing: .03em; box-shadow: none;\n}\n#spp-preferences .spp-theme-footer { display: flex; justify-content: flex-end; margin-top: 15px; }\n@media (max-width:670px) {\n    #spp-preferences .spp-pref-nav { gap: 2px; }\n    #spp-preferences .spp-pref-nav button { gap: 4px; padding-inline: 5px; }\n    #spp-preferences .spp-looks { gap: 7px; }\n    #spp-preferences .spp-sample-window { height: 58px; }\n    #spp-preferences .spp-look-body { padding: 6px 5px 8px; }\n    #spp-preferences #spp-accent-hex { font-size: 16px; }\n}\n@media (max-width:540px) {\n    #spp-preferences .spp-pref-nav button .icon { display:none; }\n    #spp-preferences .spp-scope .spp-format { width: 100%; }\n    #spp-preferences .spp-look-caption { gap: 4px; }\n    #spp-preferences .spp-custom-color { flex: auto; }\n    #spp-preferences #spp-accent-hex { flex: 1; }\n}\n@media (max-width:380px) {\n    #spp-preferences .spp-pref-side { padding-inline: 6px; }\n    #spp-preferences .spp-pref-nav button { --spp-type: 12px; padding-inline: 2px; }\n    #spp-preferences .spp-look-caption .icon { display: none; }\n    #spp-preferences .spp-look-body { font-size: 12px; }\n    #spp-preferences .spp-pref-pages { padding-inline: 13px; }\n}\n@media (max-width:540px) and (max-height:780px) {\n    #spp-preferences .spp-pref-pages:has(#spp-pref-appearance:not([hidden])) { padding-block: 10px; }\n    #spp-preferences .spp-scope { gap: 4px; }\n    #spp-preferences .spp-scope-help { font-size: 12px; margin-top: 5px; }\n    #spp-preferences #spp-theme-mode-label, #spp-preferences .spp-pref-field.spp-colors { margin-top: 10px; padding-top: 9px; }\n    #spp-preferences .spp-looks { margin-top: 6px; }\n    #spp-preferences .spp-sample-window { height: 47px; }\n    #spp-preferences .spp-look-body { gap: 5px; padding: 4px 4px 6px; }\n    #spp-preferences .spp-ink-controls { row-gap: 8px; margin-bottom: 5px; }\n    #spp-preferences .spp-theme-footer { margin-top: 8px; }\n}\n@media (forced-colors: active) {\n    #spp-preferences .spp-swatch > span { forced-color-adjust: none; }\n    #spp-preferences .spp-swatch input:checked + span, #spp-preferences .spp-look :checked + span { outline: 2px solid Highlight; }\n}";
+
+// src/site-controls.js
+// 启用规则属于当前安装的脚本。先读规则，再决定是否初始化账号、看板和编辑器。
+function createSiteControls() {
+    const key = 'StickersPP:site-policy:v1';
+    const managed = typeof GM_getValue === 'function' && typeof GM_setValue === 'function';
+    const modes = ['full', 'compact', 'off'];
+    const labels = { full: 'sites.full', compact: 'sites.compact', off: 'sites.off', inherit: 'sites.inherit' };
+    const host = () => appearanceHost();
+    function read() {
+        let raw;
+        if (managed) raw = GM_getValue(key, null);
+        else {
+            const saved = localStorage.getItem(key);
+            try { raw = JSON.parse(saved); }
+            catch { /* 忽略损坏的本站记录，用户重新保存时再覆盖。 */ }
+        }
+        const sites = Object.create(null);
+        if (raw?.sites && typeof raw.sites === 'object') {
+            for (const [name, mode] of Object.entries(raw.sites)) {
+                if (modes.includes(mode) && (managed || name === host())) sites[name] = mode;
+            }
+        }
+        return { base: managed && modes.includes(raw?.base) ? raw.base : 'full', sites };
+    }
+    function load() {
+        try { return read(); }
+        catch { return { base: 'full', sites: Object.create(null) }; }
+    }
+    let policy = load(), registered = false, menuId, menuTitle, current;
+    const mode = () => policy.sites[host()] || policy.base;
+    const running = mode() !== 'off';
+    let compact = mode() === 'compact';
+
+    function sync() {
+        policy = load();
+        if (running && mode() !== 'off' && compact !== (mode() === 'compact')) {
+            compact = mode() === 'compact';
+            for (const state of editors) state.toolbar.syncCompact();
+        }
+        current?.syncPolicy();
+    }
+    function store(changes, view) {
+        try {
+            const latest = read();
+            // 在刷新前保留草稿和当前工具栏，不能让收起按钮意外撤销本站的停用选择。
+            if (!view && (latest.sites[host()] || latest.base) === 'off') {
+                sppUi.notice('sites.refreshHint');
+                return false;
+            }
+            if (managed && changes.base) latest.base = changes.base;
+            if (changes.site === 'inherit') delete latest.sites[host()];
+            else if (modes.includes(changes.site)) latest.sites[host()] = changes.site;
+            if (managed) GM_setValue(key, latest);
+            else localStorage.setItem(key, JSON.stringify(latest));
+            sync();
+            return true;
+        } catch (exception) {
+            if (view) view.error('error.configWrite', null, exception);
+            else sppUi.failure('error.configWrite', { source: 'settings', exception });
+            return false;
+        }
+    }
+    function setCompact(value) { return store({ site: value ? 'compact' : 'full' }); }
+
+    function open() {
+        if (current?.active) return;
+        sync();
+        const { panel, node, label } = sppUi;
+        const view = current = panel({ title: 'sites.title', kind: 'sites', symbol: 'sliders' });
+        function select(name, heading, options) {
+            const field = node('label', 'field');
+            const control = node('select', 'site-' + name);
+            for (const item of options) {
+                const opt = label('option', '', labels[item]);
+                opt.value = item;
+                control.append(opt);
+            }
+            field.append(label('span', 'field-label', heading), control);
+            view.body.append(field);
+            return control;
+        }
+        const name = node('p', 'destination muted');
+        name.append(label('span', '', 'sites.domain'), node('bdi', '', host()));
+        view.body.append(name);
+        const site = select('mode', 'sites.current', managed ? ['inherit', ...modes] : modes);
+        const base = managed ? select('base', 'sites.default', modes) : null;
+        const hint = node('p', 'muted site-info');
+        const help = label('p', 'muted site-help', registered ? 'sites.help' : 'sites.fallback');
+        view.body.append(hint, help);
+        const previous = {site: policy.sites[host()] || (managed ? 'inherit' : 'full'), base: policy.base};
+        site.value = previous.site;
+        if (base) base.value = previous.base;
+        function describe() {
+            const effective = site.value === 'inherit' ? base.value : site.value;
+            const status = (effective !== 'off') === running ? 'sites.currentMode' : 'sites.reload';
+            hint.textContent = tr(status, { mode: tr(labels[effective]) });
+        }
+        view.refresh = describe;
+        view.syncPolicy = () => {
+            // 另一页保存时，仅更新用户尚未修改的选项。
+            const next = policy.sites[host()] || (managed ? 'inherit' : 'full');
+            if (site.value === previous.site) site.value = next;
+            if (base && base.value === previous.base) base.value = policy.base;
+            previous.site = next;
+            previous.base = policy.base;
+            describe();
+        };
+        site.addEventListener('change', describe);
+        base?.addEventListener('change', describe);
+        describe();
+        view.onClose = () => { current = null; };
+        view.cancel();
+        view.accept('sites.save', () => {
+            const changes = {};
+            if (site.value !== previous.site) changes.site = site.value;
+            if (base && base.value !== previous.base) changes.base = base.value;
+            if (Object.keys(changes).length && !store(changes, view)) return;
+            view.close();
+            if ((mode() !== 'off') !== running) sppUi.notice('sites.refreshHint');
+        });
+        view.open(site);
+    }
+    function menu() {
+        if (typeof GM_registerMenuCommand !== 'function' || window.top !== window) return;
+        const title = 'Stickers PlusPlus · ' + tr('sites.title');
+        if (registered && title === menuTitle) return;
+        try {
+            if (registered && menuId != null && typeof GM_unregisterMenuCommand === 'function') {
+                GM_unregisterMenuCommand(menuId);
+                registered = false;
+            }
+            if (registered) return;
+            menuId = GM_registerMenuCommand(title, open);
+            registered = true;
+            menuTitle = title;
+        } catch { /* 不支持菜单的管理器也可用下方快捷方式。 */ }
+    }
+    function register() {
+        menu();
+        if (managed && typeof GM_addValueChangeListener === 'function') {
+            GM_addValueChangeListener(key, (_key, _before, _after, remote) => { if (remote) sync(); });
+        } else if (!managed) {
+            window.addEventListener('storage', e => { if (e.key === key || e.key === null) sync(); });
+        }
+        if (!registered && window.top === window) {
+            window.addEventListener('keydown', e => {
+                if (!e.defaultPrevented && e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyS') {
+                    e.preventDefault();
+                    open();
+                }
+            });
+            // 手机管理器没有菜单或物理键盘时仍能恢复本站。
+            if (window.location.hash === '#stickerspp-settings') open();
+        }
+    }
+    return { running, get compact() { return compact; }, register, menu, sync, setCompact, open };
+}
+
+function saveCompactToolbar(value) {
+    return siteControls.setCompact(value);
+}
 
 // src/appearance.js
 // 这里的校验函数也用于脚本启动时的旧配置迁移，只依赖已初始化的默认配置。
@@ -4107,6 +4399,10 @@ const preferencesWindow = (() => {
         <div class="spp-pref-pages">
             <section id="spp-pref-general" role="tabpanel" aria-labelledby="spp-tab-general">
                 ${heading('prefs.interface')}
+                <div class="spp-pref-row spp-site-row">
+                    <span data-spp-text="sites.title"></span>
+                    <button type="button" class="spp-action spp-site-settings">${toolbarIcon('sliders')}<span data-spp-text="sites.manage"></span></button>
+                </div>
                 <label class="spp-pref-row"><span data-spp-text="settings.language"></span>
                     <select class="stickerpp-language" id="stickerpp-language0">
                         <option value="auto" data-spp-text="settings.auto"></option>
@@ -4447,7 +4743,8 @@ const preferencesWindow = (() => {
             saved(saveConfig({ lcimglists: Array.from(selected) }));
         }).on('click', '[data-all]', function () {
             saved(saveConfig({ lcimglists: this.dataset.all === 'yes' ? LocalRaws.map((_, i) => i) : [] }));
-        }).on('click', '.spp-open-shop', () => stickerShop.open())
+        }).on('click', '.spp-site-settings', () => siteControls.open())
+        .on('click', '.spp-open-shop', () => stickerShop.open())
         .on('change', '#writeable0', function () {
             input('olimglists').disabled = !this.checked;
             if (this.checked && activePage === 'advanced' && view?.active) input('olimglists').focus();
@@ -4539,7 +4836,7 @@ function toolButton(name, key, icon, more = false) {
 
 function getSubMenuHtml() {
     const links = document.createElement('div');
-    const order = ['Userimg', 'Shortcut', 'Markdown', 'KfSmile', 'Kaomoji', 'Random'];
+    const order = ['Userimg', 'Bangumi', 'Shortcut', 'Markdown', 'KfSmile', 'Kaomoji', 'Random'];
     const glyphs = { Shortcut: 'code', Userimg: 'star', Random: 'shuffle' };
     for (const key of new Set([...order, ...Object.keys(menus)])) {
         const data = menus[key];
@@ -4567,8 +4864,11 @@ function toolbarMarkup(qufen) {
                 ${toolButton('i', 'toolbar.custom', 'sticker', true)}
                 ${toolButton('y', 'toolbar.cloud', 'cloud', true)}
                 ${toolButton('cfg', 'toolbar.settings', 'settings')}
+                <button type="button" class="spp-compact-toggle" aria-expanded="true" aria-controls="spp-convert-${qufen}" data-spp-title="toolbar.collapseToolbar">
+                    ${toolbarIcon('up')}<span data-spp-text="toolbar.collapseToolbar"></span>
+                </button>
             </div>
-            <div class="stickerpp-convert-controls">
+            <div class="stickerpp-convert-controls" id="spp-convert-${qufen}">
                 <div class="spp-modes" role="group" data-spp-title="toolbar.mode">
                     <button type="button" class="spp-plain" data-spp-text="toolbar.textMode" aria-pressed="true"></button>
                     <label data-spp-title="menu.markdownDesc"><input type="checkbox" class="stickerpp-md-mode" aria-label="Markdown → BBCode" id="spp-md-mode${qufen}"><span>Markdown<span class="spp-target"> → BBCode</span></span></label>
@@ -4628,6 +4928,8 @@ function bindToolbar(state) {
     const $container = $(container);
     const find = selector => container.querySelector(selector);
     const drawer = find('.spp-drawer');
+    const menu = find('.stickerpp-menu'), head = find('.spp-head');
+    const compactToggle = find('.spp-compact-toggle');
     const strip = find('.stickerpp-links');
     const rail = find('.spp-rail');
     const back = find('.spp-back'), forward = find('.spp-forward');
@@ -4831,7 +5133,34 @@ function bindToolbar(state) {
         edges();
         if (active?.key) reveal(active.button);
     }
+    // 复用分组栏，避免重复控件或中断编辑器。折叠只改变排版，不切换发帖模式。
+    function syncCompact() {
+        const compact = siteControls.compact;
+        if (menu.classList.contains('spp-compact') === compact) return;
+        const focus = document.activeElement;
+        if (compact) {
+            collapse();
+            head.prepend(rail);
+            strip.scrollLeft = 0;
+        } else head.after(rail);
+        menu.classList.toggle('spp-compact', compact);
+        compactToggle.setAttribute('aria-expanded', String(!compact));
+        const key = compact ? 'toolbar.expandToolbar' : 'toolbar.collapseToolbar';
+        compactToggle.dataset.sppTitle = compactToggle.querySelector('[data-spp-text]').dataset.sppText = key;
+        translateControls(compactToggle);
+        compactToggle.removeAttribute('lang'); // 继承工具栏语言，便于打开设置后即时切换。
+        edges();
+        if (rail.contains(focus)) {
+            focus.focus({ preventScroll: true });
+            if (strip.contains(focus)) reveal(focus);
+        } else if (compact && (drawer.contains(focus) || find('.stickerpp-convert-controls').contains(focus))) {
+            compactToggle.focus({ preventScroll: true });
+        }
+        if (active?.key) reveal(active.button);
+    }
+    compactToggle.addEventListener('click', () => saveCompactToolbar(!menu.classList.contains('spp-compact')));
     function mount() {
+        syncCompact();
         if (typeof ResizeObserver === 'function') {
             observer = new ResizeObserver(edges);
             observer.observe(rail);
@@ -4843,7 +5172,7 @@ function bindToolbar(state) {
         window.removeEventListener('resize', edges);
         collapse();
     }
-    state.toolbar = { mount, unmount, refresh };
+    state.toolbar = { mount, unmount, refresh, syncCompact };
 
     // 开始写正文时收起管理面板，贴纸面板可留着连续插入。
     function closeTools() { if (active?.title) collapse(); }
@@ -5021,9 +5350,9 @@ function createContainer(textArea, qufen) {
 
 // BEGIN GENERATED DIALOGS — npm run build:editor
 
-const stickerBuild = {"version":"2.2.0"};
+const stickerBuild = {"version":"2.2.1"};
 
-const stickerDialogCss = "/* 只在插件的 Shadow DOM 内生效。固定标题与操作区，中间内容单独滚动。 */\n.modal, .notices {\n    color-scheme: light;\n    --paper: #fff;\n    --surface: #f6f6fb;\n    --wash: var(--spp-wash);\n    --ink: #25233b;\n    --secondary: #66667c;\n    --line: #e3e2ed;\n    --primary: var(--spp-accent);\n    --action: var(--spp-main);\n    --hover: var(--spp-hover);\n    --focus: var(--spp-focus);\n    --success: #12684c;\n    --success-bg: #ddf7ed;\n    --red: #b03048;\n    --red-bg: #ffedf1;\n    --shade: #2019421c;\n    font: 400 14px/1.55 system-ui, -apple-system, \"Segoe UI\", \"Microsoft YaHei\", \"PingFang SC\", \"Yu Gothic UI\", sans-serif;\n    font-variant-numeric: tabular-nums;\n    letter-spacing: normal;\n    color: var(--ink);\n    text-align: start;\n    direction: ltr;\n    overflow-wrap: anywhere;\n    -webkit-text-size-adjust: 100%;\n}\n:host([data-spp-theme=\"dark\"]) :is(.modal,.notices) {\n    color-scheme: dark;\n    --paper: #222332;\n    --surface: #2c2e41;\n    --ink: #f5f4ff;\n    --secondary: #babcd1;\n    --line: #3e4155;\n    --success: #82f2ca;\n    --success-bg: #163e38;\n    --red: #ff9aae;\n    --red-bg: #502938;\n    --shade: #07061366;\n}\n*, *::before, *::after { box-sizing: border-box; }\n[hidden], .modal:not([open]), .actions:empty, .notices:empty { display: none !important; }\nh2, h3, h4, p, dl, dd, pre { margin: 0; }\nbutton, input, textarea { font: inherit; letter-spacing: inherit; color: inherit; margin: 0; }\nbutton { appearance: none; border: 0; background: transparent; padding: 0; }\nbutton, summary, a { -webkit-tap-highlight-color: transparent; cursor: pointer; touch-action: manipulation; }\nbutton:disabled { opacity: .5; cursor: default; }\na { color: var(--primary); text-decoration: none; }\na:hover { text-decoration: underline; }\n:focus-visible:not(.modal) { outline: 2px solid var(--focus); outline-offset: 2px; }\n.modal:focus { outline: none; }\n.modal {\n    position: fixed; inset: 0; padding: 0; margin: auto;\n    width: min(448px, calc(100vw - 28px)); max-width: none; min-width: 0;\n    height: fit-content; max-height: none; background: transparent;\n    overflow: visible; border: 0; border-radius: 22px;\n    box-shadow: 0 24px 90px #130c343d, 0 2px 10px #130c3412;\n    z-index: 2147483647;\n}\n.modal::backdrop, .shade {\n    background: rgb(20 18 45 / 42%);\n    backdrop-filter: blur(4px);\n}\n.modal[data-kind=\"detail\"]::backdrop, .modal[data-kind=\"confirm\"]::backdrop { backdrop-filter: blur(2px); }\n.shade { position: fixed; inset: 0; z-index: 2147483647; }\n.sheet {\n    display: flex; flex-direction: column; overflow: hidden; min-width: 0;\n    max-height: calc(100vh - 36px); max-height: calc(100dvh - 36px);\n    background: var(--paper); border: 1px solid var(--line); border-radius: inherit;\n}\n.heading, .actions {\n    display: flex; align-items: center; gap: 10px; padding: 20px 24px; flex: none;\n}\n.heading { padding-bottom: 15px; }\n.heading h2 { flex: 1; font-size: 19px; line-height: 1.35; font-weight: 700; letter-spacing: -.02em; text-wrap: balance; }\n.icon { display: inline-flex; width: 18px; height: 18px; flex: none; align-items: center; justify-content:center; }\n.icon svg { display: block; width: 100%; height: 100%; }\n.mark {\n    display: grid; place-items: center; width: 38px; height: 38px;\n    background: var(--wash); border-radius: 13px; color: var(--primary); flex: none;\n}\n.mark .icon { width: 22px; height: 22px; }\n.danger .mark { background: var(--red-bg); color: var(--red); }\n.body { padding: 5px 24px 6px; overflow: auto; min-height: 0; overscroll-behavior: contain; scrollbar-width: thin; }\n.message { font-size: 15px; line-height: 1.7; white-space: pre-line; }\n.muted { color: var(--secondary); font-size: 13px; }\n.actions { justify-content: flex-end; flex-wrap: wrap; }\n.button {\n    display: inline-flex; justify-content: center; align-items: center; flex: none; gap: 6px;\n    padding: 9px 16px; min-height: 40px; max-width: 100%;\n    line-height: 1.35; background: var(--paper); color: var(--ink);\n    border: 1px solid var(--line); border-radius: 11px; font-size: 14px; font-weight: 600;\n    transition: background .15s ease, color .15s ease, border-color .15s ease;\n}\n.button:hover:enabled { background: var(--surface); }\n.quiet { border-color: transparent; background: transparent; color: var(--secondary); }\n.square { padding: 6px; width: 36px; min-height: 36px; }\n.square .icon { width: 20px; height: 20px; }\n.primary { color: var(--spp-on-main); background: var(--action); border-color: var(--spp-main-edge); }\n.primary:hover:enabled { background: var(--hover); }\n.destructive { color: white; background: #c2334c; border-color: transparent; }\n.destructive:hover:enabled { background: #ac243c; }\n.soft { border-color: transparent; color: var(--primary); background: var(--wash); }\n.soft:hover:enabled { background: color-mix(in srgb, var(--primary) 16%, var(--paper)); }\n.danger-link { color: var(--red); margin-inline-end: auto; padding-inline: 4px; }\n.danger-link:hover:enabled { background: var(--red-bg); }\n.modal[aria-busy=\"true\"] .actions [data-action=\"accept\"] { opacity: .8; }\n.modal[aria-busy=\"true\"] .actions [data-action=\"accept\"]::before,\n.archive-form[aria-busy=\"true\"] button[type=\"submit\"]::before {\n    content: \"\"; width: 15px; height: 15px; border: 2px solid; border-right-color: transparent;\n    border-radius: 50%; animation: spin .8s linear infinite;\n}\n@keyframes spin { to { transform: rotate(360deg); } }\n.field { display: grid; gap: 6px; margin-bottom: 14px; min-width: 0; }\n.field:last-child { margin-bottom: 0; }\n.field-label { font-weight: 600; }\n.field input, .field textarea, .search {\n    width: 100%; min-width: 0; padding: 10px 12px; border-radius: 10px;\n    background: var(--surface); border: 1px solid var(--line); color: var(--ink);\n    caret-color: var(--primary);\n}\n.field textarea { resize: vertical; min-height: 84px; height: 140px; max-height: 42vh; }\n.field .muted { font-size: 12px; }\n.field :is(input, textarea):focus, .search:focus-within {\n    outline: 0; background: var(--paper); border-color: var(--focus);\n    box-shadow: 0 0 0 3px var(--wash);\n}\n.field [aria-invalid=\"true\"] { border-color: var(--red); }\n::placeholder { color: var(--secondary); opacity: .85; }\n.option { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; }\n.message + .option { margin-top: 12px; color: var(--secondary); }\n.destination { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 8px; margin: 0 0 16px; }\n.destination bdi { font-size: 13px; font-weight: 600; color: var(--ink); }\n.pending { display: none; }\n[aria-busy=\"true\"] .pending { display: block; }\n.option input { width: 16px; height: 16px; margin-top: 3px; flex: none; accent-color: var(--primary); }\n.error-feedback {\n    margin: 10px 24px 0; border-radius: 12px; padding: 9px 12px; background: var(--red-bg);\n    color: var(--red); font-size: 13px; max-height: 30vh; overflow: auto; flex: none;\n    display: flex; align-items: center; flex-wrap: wrap; gap: 2px 10px;\n}\n.error-box { flex: 1 1 190px; }\n.error-feedback .copy-log, .notice .copy-log {\n    min-height: 32px; padding: 5px 7px; font-size: 13px; margin-inline-start: auto;\n    background: transparent; color: var(--primary); border-color: transparent;\n}\n.error-feedback .copy-log { color: inherit; }\n.error-feedback .copy-log:hover:enabled { background: var(--paper); }\n.error-feedback .copy-log .icon, .notice .copy-log .icon { width: 15px; height: 15px; }\n.copy-log.copied, .copy-log.copied:hover:enabled { color: var(--success); background: var(--success-bg); }\n.error-actions { display: flex; gap: 9px; justify-content: center; flex-wrap: wrap; }\n.modal[data-kind=\"diagnostics\"] { width: min(564px, calc(100vw - 24px)); }\n.log-picker {\n    width: 100%; min-width: 0; text-overflow: ellipsis;\n    padding: 10px 8px; color: var(--ink); background: var(--surface);\n    border: 1px solid var(--line); border-radius: 10px; font: inherit;\n}\n.field .log-preview {\n    font: 13px/1.5 ui-monospace, \"Cascadia Mono\", Consolas, monospace;\n    height: clamp(132px, 38vh, 350px); white-space: pre-wrap; overflow-wrap: anywhere;\n    resize: vertical; user-select: text;\n}\n.log-help { margin: 4px 0 14px; }\n.log-manual { font-size: 13px; padding: 8px 12px; border-radius: 10px; background: var(--wash); color: var(--primary); }\n.log-preview[readonly] { margin: 0; }\n.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }\n.notices {\n    position: fixed; inset: auto 0 max(24px, env(safe-area-inset-bottom)) 0; z-index: 2147483647;\n    display: grid; gap: 8px; justify-items: center; pointer-events: none;\n    margin: auto; width: min(450px, calc(100% - 28px));\n}\n.modal > .notices { position: absolute; bottom: 70px; }\n.notice {\n    pointer-events: auto; display: flex; align-items: center; gap: 10px;\n    max-width: 100%; padding: 9px 10px 9px 16px; border-radius: 16px;\n    background: var(--paper); color: var(--ink); border: 1px solid var(--line);\n    box-shadow: 0 6px 32px var(--shade), 0 1px 3px var(--shade);\n}\n.notice-text { display: block; line-height: 1.6; white-space: pre-line; max-height: 25vh; overflow: auto; }\n.notice > .icon { color: var(--primary); }\n.notice.error > .icon { color: var(--red); }\n.notice.success > .icon { color: var(--success); border: 2px solid; border-radius: 50%; }\n.notice .square { width: 30px; min-height: 30px; }\n.notice .square .icon { width: 16px; height: 16px; }\n.notice.with-log { display:grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 10px; }\n.notice .copy-log { grid-column: 2 / 4; }\n\n/* 个性设置始终保持导航、滚动区和保存状态可用。 */\n.modal[data-kind=\"settings\"] { width: min(804px,calc(100vw - 28px)); }\n.modal[data-kind=\"settings\"] .sheet { height: min(624px,calc(100vh - 38px)); height: min(624px,calc(100dvh - 38px)); }\n[data-kind=\"settings\"] .heading { border-bottom: 1px solid var(--line); padding-block: 15px; }\n[data-kind=\"settings\"] .body { display: flex; flex: 1; padding: 0; overflow: hidden; }\n[data-kind=\"settings\"] slot { display: contents; }\n[data-kind=\"settings\"] .actions { padding-block: 12px; border-top: 1px solid var(--line); }\n[data-kind=\"settings\"] .actions .primary { min-width: 92px; }\n.spp-save-indicator { display: flex; align-items: center; gap: 7px; margin-right: auto; color: var(--secondary); font-size: 13px; }\n.spp-save-indicator .icon { color: var(--success); width: 16px; height: 16px; }\n.spp-save-indicator[data-state=\"prefs.failed\"] { color: var(--red); }\n.spp-save-indicator:not([data-state=\"prefs.saved\"]):not([data-state=\"prefs.auto\"]) .icon { display: none; }\n@media (max-width: 540px) {\n    .modal[data-kind=\"settings\"] { width: calc(100vw - 16px); }\n    .modal[data-kind=\"settings\"] .sheet { height: min(760px,calc(100vh - 18px)); height: min(760px,calc(100dvh - 18px)); }\n}\n@media (max-height: 500px) {\n    .modal[data-kind=\"settings\"] .sheet { height: calc(100dvh - 14px); }\n    .modal[data-kind=\"settings\"] :is(.heading,.actions) { padding-block: 6px; }\n}\n\n/* 商店 */\n.modal[data-kind=\"shop\"] { width: min(930px, calc(100vw - 40px)); }\n[data-kind=\"shop\"] .sheet { height: min(838px, calc(100vh - 52px)); height: min(838px, calc(100dvh - 52px)); }\n[data-kind=\"shop\"] .heading { padding: 21px 24px 10px; gap: 13px; }\n[data-kind=\"shop\"] h2 { font-size: 22px; }\n[data-kind=\"shop\"] .mark {\n    width: 41px; height: 41px; background: var(--action); color: var(--spp-on-main); transform: rotate(-7deg);\n    border-radius: 15px; box-shadow: inset 0 -3px #0002;\n}\n[data-kind=\"shop\"] .mark .icon { width: 26px; height: 26px; }\n.contribute { min-height: 36px; padding: 8px 13px; font-size: 13px; }\n.contribute .icon { width: 16px; height: 16px; }\n.shop-tools {\n    display: flex; align-items: flex-end; justify-content: space-between;\n    gap: 16px; padding: 0 24px; border-bottom: 1px solid var(--line);\n}\n.filters { display: inline-flex; gap: 24px; }\n.filter {\n    padding: 12px 1px 13px; min-height: 52px; color: var(--secondary);\n    border: none; border-radius: 0; background: transparent; position: relative;\n}\n.filter[aria-pressed=\"true\"], .filter:hover:enabled { color: var(--primary); background: transparent; }\n.filter[aria-pressed=\"true\"]::after {\n    content: \"\"; position: absolute; inset: auto 0 -1px; height: 3px;\n    background: var(--primary); border-radius: 3px 3px 0 0;\n}\n.counter { font-size: 12px; padding: 2px 7px; background: var(--surface); border-radius: 10px; }\n.filter[aria-pressed=\"true\"] .counter { background: var(--wash); }\n.search { width: min(48%, 258px); display: flex; align-items: center; gap: 8px; margin: 4px 0 11px; padding: 8px 11px; }\n.search .icon { width: 16px; height: 16px; color: var(--secondary); }\n.search input { flex: 1; min-width: 0; font-size: 13px; line-height: 19px; border: none; background: transparent; outline: 0; padding: 0; }\n.shop-scroll { flex: 1; padding: 20px 24px; }\n.grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px 16px; }\n.sticker-item { position: relative; min-width: 0; border-radius: 14px; text-align: start; }\n.thumbnail { position: relative; display: grid; place-items: center; background-color: var(--surface); overflow: hidden; }\n.thumbnail.loading::after {\n    content: \"\"; position: absolute; width: 21px; height: 21px; border: 2px solid var(--primary);\n    border-right-color: transparent; border-radius: 50%; animation: spin .85s linear infinite;\n}\n.thumbnail.loading img { visibility: hidden; }\n.thumbnail img { width: 100%; height: 100%; object-fit: contain; min-width: 0; min-height: 0; display: block; }\n.thumbnail .icon { width: 28px; height: 28px; opacity: .5; }\n.sticker-item-img {\n    width: 100%; height: clamp(92px, 13.6vh, 115px); border-radius: 14px;\n    background: var(--swatch, #f2effc); border: 2px solid transparent; padding: 11px;\n    transition: border-color .16s;\n}\n@media (min-width: 831px) {\n    /* 保留四排卡片与底部留白，窗口过矮时才进入滚动。 */\n    .sticker-item-img { height: clamp(82px, calc(25vh - 116px), 107px); }\n}\n@media (min-width: 831px) and (max-height: 804px) {\n    [data-kind=\"shop\"] .heading { padding-block: 13px 5px; }\n    [data-kind=\"shop\"] .actions { padding-block: 8px; }\n    [data-kind=\"shop\"] .grid { row-gap: 11px; }\n    [data-kind=\"shop\"] .shop-scroll { padding-block: 12px; }\n    [data-kind=\"shop\"] .pack-line { margin-top: 4px; }\n    .sticker-item-img { height: clamp(84px, calc(25vh - 97px), 107px); padding-block: 8px; }\n}\n.sticker-item:nth-child(6n + 2) { --swatch: #ffeff1; }\n.sticker-item:nth-child(6n + 3) { --swatch: #e8f6ff; }\n.sticker-item:nth-child(6n + 4) { --swatch: #fff4df; }\n.sticker-item:nth-child(6n + 5) { --swatch: #e7f7ef; }\n.sticker-item:nth-child(6n) { --swatch: #f8edfa; }\n.sticker-item-img img { transition: transform .18s ease-out; filter: drop-shadow(0 3px 3px #2e254014); }\n:host([data-spp-theme=\"dark\"]) .sticker-item-img {\n    background: color-mix(in srgb, var(--swatch, var(--primary)) 14%, var(--paper));\n}\n.sticker-item:focus-visible .sticker-item-img, .sticker-item:hover .sticker-item-img { border-color: var(--focus); }\n.sticker-item:hover .sticker-item-img img { transform: translateY(-1px) scale(1.06); }\n.sticker-item:hover .sticker-item-name { color: var(--primary); }\n.selected {\n    display: inline-flex; gap: 3px; align-items: center; position: absolute; top: 7px; right: 7px;\n    color: var(--success); background: var(--success-bg); padding: 3px 7px;\n    line-height: 1.3; border-radius: 7px; font-weight: 650; font-size: 11px;\n}\n.selected .icon { width: 13px; height: 13px; }\n.selected .icon svg { stroke-width: 2.7px; }\n.pack-line { display: flex; align-items: baseline; gap: 6px; margin: 8px 3px 0; }\n.sticker-item-name { flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.pack-count { color: var(--secondary); flex: none; font-size: 12px; }\n.skeleton { height: 132px; border-radius: 14px; background: var(--surface); animation: breathe 1s ease-in-out infinite alternate; }\n@keyframes breathe { to { opacity: .48; } }\n.empty { display: grid; justify-items: center; text-align: center; gap: 12px; grid-column: 1 / -1; padding: 12vh 16px 30px; color: var(--secondary); }\n.empty > .icon { width: 44px; height: 44px; color: var(--primary); }\n.empty p { max-width: 450px; }\n[data-kind=\"shop\"] .actions, [data-kind=\"submit\"] .actions {\n    border-top: 1px solid var(--line); padding: 12px 24px; justify-content: space-between; gap: 10px;\n}\n.pagination, .legal { display: flex; align-items: center; }\n.pagination { gap: 4px; }\n.pagination .square, .number {\n    display: grid; place-items: center; min-width: 32px; width: auto; min-height: 32px;\n    font-size: 13px; font-weight: 550; color: var(--secondary); border-radius: 9px; padding: 5px 7px;\n}\n.pagination .icon { width: 16px; height: 16px; }\n.number:hover { background: var(--surface); }\n.number[aria-current] { background: var(--action); color: var(--spp-on-main); cursor: default; font-weight: 700; }\n.legal { gap: 13px; flex-wrap: wrap; font-size: 12px; color: var(--secondary); margin-inline-start: auto; }\n.legal a { color: inherit; }\n.legal a:hover { color: var(--primary); }\n.credit { opacity: .88; }\n[data-kind=\"detail\"] { width: min(480px, calc(100vw - 28px)); }\n.pack-hero { display: flex; gap: 15px; align-items: center; }\n.detail-cover { width: 76px; height: 76px; border-radius: 17px; padding: 8px; flex: none; background: var(--wash); }\n.pack-meta h3 { font-size: 19px; margin-bottom: 4px; line-height: 1.35; }\n.pack-description { margin-top: 12px; white-space: pre-line; }\n.subheading { font-size: 14px; margin: 18px 0 8px; }\n.examples { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }\n.example { aspect-ratio: 1.25; padding: 7px; border-radius: 11px; }\n.question { margin-top: 15px; }\n[data-kind=\"submit\"] { width: min(600px, calc(100vw - 28px)); }\n.guide-list { display: grid; grid-template-columns: minmax(20%, auto) 1fr; gap: 8px 16px; margin: 18px 0; }\n.guide-list dt { font-weight: 600; }\n.guide-list dd { color: var(--secondary); }\n.sample { border-block: 1px solid var(--line); padding-block: 12px; color: var(--primary); }\n.sample h3 { font-size: 14px; display: inline; }\n.sample pre { font: 13px/1.55 ui-monospace, monospace; color: var(--ink); background: var(--surface); border-radius: 10px; white-space: pre-wrap; padding: 12px; margin-top: 10px; }\n.archives { margin-block: 16px 12px; }\n.archive-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }\n.stickerpp-archive-name { flex: 1; min-width: 75px; color: var(--secondary); }\n.result { margin-top: 10px; width: 100%; border: 0; background: #fff; border-radius: 8px; }\n.result-label { margin-top: 14px; }\n\n/* 选择贴纸时保留原来的序号输入，缩略图按页加载。 */\n[data-kind=\"library\"] { width: min(532px, calc(100vw - 24px)); }\n.library-tools { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }\n.library-tools .field { display: flex; align-items: center; gap: 9px; margin: 0 auto 0 0; }\n.library-tools .field input { width: 70px; padding: 7px; text-align: center; }\n.library-tools .square { flex-shrink: 1; }\n.gallery { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 9px; margin: 6px 0 13px; }\n.choice { display: grid; justify-items: stretch; border-radius: 12px; border: 2px solid transparent; background: var(--surface); color: var(--secondary); }\n.choice .thumbnail { aspect-ratio: 1.05; background: none; }\n.index { font-size: 12px; padding-bottom: 3px; }\n.choice:hover { border-color: var(--line); }\n.choice[aria-pressed=\"true\"] { background: var(--wash); border-color: var(--primary); color: var(--primary); font-weight: 650; }\n.danger .choice[aria-pressed=\"true\"] { background: var(--red-bg); border-color: var(--red); color: var(--red); }\n[data-kind=\"library\"] .actions { border-top: 1px solid var(--line); }\n[data-kind=\"library\"] .danger-link { font-size: 13px; }\n@media (max-width: 465px) {\n    .gallery { grid-template-columns: repeat(4,minmax(0,1fr)); }\n    .library-tools .field input { width: 54px; }\n    .library-tools .muted { font-size: 12px; }\n    .library-tools .square { min-width: 25px; padding-inline: 1px; }\n    [data-kind=\"library\"] .actions .button:not(.square) { padding-inline: 9px; }\n    [data-kind=\"library\"] .danger-link .icon { display: none; }\n}\n\n@media (max-width: 830px) {\n    .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }\n    [data-kind=\"shop\"] .actions { justify-content: center; padding-block: 9px; gap: 6px; }\n    .legal { margin-inline: auto; justify-content: center; }\n}\n@media (max-width: 700px) {\n    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }\n    .modal[data-kind=\"shop\"] { width: calc(100vw - 22px); }\n    .shop-tools { gap: 8px; padding-inline: 16px; }\n    .filters { gap: 18px; }\n    .contribute { font-size: 12px; }\n    .shop-scroll { padding-inline: 16px; }\n    .pagination { width: 100%; justify-content: center; }\n    .search input, .field input, .field textarea { font-size: 16px; }\n}\n@media (max-width: 540px) {\n    .modal { border-radius: 18px; }\n    .modal .sheet { max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); }\n    [data-kind=\"shop\"] .sheet { height: calc(100vh - 24px); height: calc(100dvh - 24px); }\n    .heading, [data-kind=\"shop\"] .heading { padding: 15px 15px 12px; gap: 8px; }\n    .heading h2, [data-kind=\"shop\"] h2 { font-size: 18px; }\n    .heading .mark, [data-kind=\"shop\"] .mark { width: 34px; height: 34px; border-radius: 12px; }\n    .heading .mark .icon, [data-kind=\"shop\"] .mark .icon { width: 21px; height: 21px; }\n    .body { padding-inline: 16px; }\n    .actions { padding: 15px 16px; gap: 8px; }\n    .actions .button:not(.square) { padding-inline: 12px; min-height: 42px; }\n    .error-feedback { margin-inline: 16px; }\n    .log-picker { font-size: 16px; }\n    [data-kind=\"diagnostics\"] .actions .button { padding-inline: 9px; }\n    [data-kind=\"diagnostics\"] .danger-link .icon { display: none; }\n    .contribute { padding: 8px; gap: 4px; min-height: 34px; max-width: 42%; }\n    .shop-tools { flex-direction: column-reverse; align-items: stretch; gap: 0; }\n    .search { width: 100%; margin: 0; padding-block: 9px; }\n    .search input::placeholder { font-size: 14px; }\n    .filters { gap: 20px; }\n    .filter { min-height: 46px; padding-block: 10px; }\n    .grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px 12px; }\n    .sticker-item-img { height: 102px; }\n    .sticker-item[data-enabled=\"true\"] .sticker-item-img { padding-top: 21px; }\n    .shop-scroll { padding: 15px; }\n    .pack-line { margin: 5px 1px 0; gap: 4px; }\n    .sticker-item-name { font-size: 13px; }\n    .pack-count, .selected { font-size: 11px; }\n    [data-kind=\"shop\"] .actions, [data-kind=\"submit\"] .actions { padding: 10px 8px; }\n    .pagination { gap: 2px; }\n    .pagination .square, .number { min-width: 0; width: 34px; min-height: 34px; padding-inline: 2px; }\n    .legal { font-size: 11px; gap: 5px 12px; }\n    .guide-list { grid-template-columns: minmax(24%, auto) 1fr; gap: 8px; font-size: 13px; }\n}\n@media (max-width: 369px) {\n    .pagination .edge, .contribute .icon { display: none; }\n    .heading { gap: 6px; }\n    .modal .heading h2 { font-size: 16px; }\n    .pack-line, .sticker-item-name, .pack-count { display: block; }\n    .modal[data-kind=\"diagnostics\"] .actions { gap: 5px; padding-inline: 12px; }\n    .modal[data-kind=\"diagnostics\"] .actions .button { padding-inline: 7px; font-size: 13px; }\n    [data-kind=\"diagnostics\"] .actions .icon { display: none; }\n}\n@media (max-height: 530px) {\n    .modal .sheet { max-height: calc(100vh - 14px); max-height: calc(100dvh - 14px); }\n    .modal .heading, .modal .actions { padding-block: 7px; }\n    .modal .shop-tools { flex-direction: row; align-items: center; }\n    .modal .filter { min-height: 36px; padding: 4px 0; }\n    .modal .search { margin: 0 0 4px; padding-block: 5px; width: min(45%, 240px); }\n    .modal .field textarea { max-height: 36vh; }\n    .modal .sheet .shop-scroll { padding-block: 10px; }\n}\n@media (max-height: 450px) and (min-width: 480px) {\n    .log-body {\n        display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);\n        grid-template-rows: min-content auto; column-gap: 14px; align-items: start;\n    }\n    .log-body .field { margin-bottom: 6px; }\n    .log-content { grid-area: 1 / 2 / 3 / 3; }\n    .log-body .log-manual, .log-body .log-help { font-size: 12px; line-height: 1.45; margin: 0; }\n    .log-body.manual-copy .log-help { display: none; }\n    .modal .log-content .log-preview { min-height: 100px; height: 42vh; resize: none; }\n    [data-kind=\"shop\"] .sheet { height: calc(100dvh - 14px); }\n    .grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }\n    .sticker-item { display: grid; grid-template-columns: 64px minmax(0,1fr); gap: 10px; align-items: center; }\n    .sticker-item-img, .sticker-item[data-enabled=\"true\"] .sticker-item-img { height: 64px; padding: 5px; }\n    .sticker-item .pack-line { display: grid; margin: 0; gap: 3px; }\n    .selected { top: 0; left: 0; right: auto; padding: 2px; }\n    .selected span:not(.icon) { position: absolute; clip-path: inset(50%); }\n    .search input::placeholder { font-size: 13px; }\n}\n@media (prefers-reduced-motion: no-preference) {\n    .modal[open], .notice { animation: arrive .16s cubic-bezier(.2,.7,.2,1); }\n    @keyframes arrive { from { opacity: 0; transform: translateY(6px); } }\n}\n@media (prefers-reduced-motion: reduce) {\n    *, *::before, *::after { animation: none !important; transition: none !important; }\n    .sticker-item:hover .sticker-item-img img { transform: none; }\n}\n@media (forced-colors: active) {\n    .button, .sticker-item, .number { border: 1px solid ButtonText; }\n    .filter[aria-pressed=\"true\"], .number[aria-current] { outline: 2px solid Highlight; }\n}";
+const stickerDialogCss = "/* 只在插件的 Shadow DOM 内生效。固定标题与操作区，中间内容单独滚动。 */\n.modal, .notices {\n    color-scheme: light;\n    --paper: #fff;\n    --surface: #f6f6fb;\n    --wash: var(--spp-wash);\n    --ink: #25233b;\n    --secondary: #66667c;\n    --line: #e3e2ed;\n    --primary: var(--spp-accent);\n    --action: var(--spp-main);\n    --hover: var(--spp-hover);\n    --focus: var(--spp-focus);\n    --success: #12684c;\n    --success-bg: #ddf7ed;\n    --red: #b03048;\n    --red-bg: #ffedf1;\n    --shade: #2019421c;\n    font: 400 14px/1.55 system-ui, -apple-system, \"Segoe UI\", \"Microsoft YaHei\", \"PingFang SC\", \"Yu Gothic UI\", sans-serif;\n    font-variant-numeric: tabular-nums;\n    letter-spacing: normal;\n    color: var(--ink);\n    text-align: start;\n    direction: ltr;\n    overflow-wrap: anywhere;\n    -webkit-text-size-adjust: 100%;\n}\n:host([data-spp-theme=\"dark\"]) :is(.modal,.notices) {\n    color-scheme: dark;\n    --paper: #222332;\n    --surface: #2c2e41;\n    --ink: #f5f4ff;\n    --secondary: #babcd1;\n    --line: #3e4155;\n    --success: #82f2ca;\n    --success-bg: #163e38;\n    --red: #ff9aae;\n    --red-bg: #502938;\n    --shade: #07061366;\n}\n*, *::before, *::after { box-sizing: border-box; }\n[hidden], .modal:not([open]), .actions:empty, .notices:empty { display: none !important; }\nh2, h3, h4, p, dl, dd, pre { margin: 0; }\nbutton, input, textarea { font: inherit; letter-spacing: inherit; color: inherit; margin: 0; }\nbutton { appearance: none; border: 0; background: transparent; padding: 0; }\nbutton, summary, a { -webkit-tap-highlight-color: transparent; cursor: pointer; touch-action: manipulation; }\nbutton:disabled { opacity: .5; cursor: default; }\na { color: var(--primary); text-decoration: none; }\na:hover { text-decoration: underline; }\n:focus-visible:not(.modal) { outline: 2px solid var(--focus); outline-offset: 2px; }\n.modal:focus { outline: none; }\n.modal {\n    position: fixed; inset: 0; padding: 0; margin: auto;\n    width: min(448px, calc(100vw - 28px)); max-width: none; min-width: 0;\n    height: fit-content; max-height: none; background: transparent;\n    overflow: visible; border: 0; border-radius: 22px;\n    box-shadow: 0 24px 90px #130c343d, 0 2px 10px #130c3412;\n    z-index: 2147483647;\n}\n.modal::backdrop, .shade {\n    background: rgb(20 18 45 / 42%);\n    backdrop-filter: blur(4px);\n}\n.modal[data-kind=\"detail\"]::backdrop, .modal[data-kind=\"confirm\"]::backdrop { backdrop-filter: blur(2px); }\n.shade { position: fixed; inset: 0; z-index: 2147483647; }\n.sheet {\n    display: flex; flex-direction: column; overflow: hidden; min-width: 0;\n    max-height: calc(100vh - 36px); max-height: calc(100dvh - 36px);\n    background: var(--paper); border: 1px solid var(--line); border-radius: inherit;\n}\n.heading, .actions {\n    display: flex; align-items: center; gap: 10px; padding: 20px 24px; flex: none;\n}\n.heading { padding-bottom: 15px; }\n.heading h2 { flex: 1; font-size: 19px; line-height: 1.35; font-weight: 700; letter-spacing: -.02em; text-wrap: balance; }\n.icon { display: inline-flex; width: 18px; height: 18px; flex: none; align-items: center; justify-content:center; }\n.icon svg { display: block; width: 100%; height: 100%; }\n.mark {\n    display: grid; place-items: center; width: 38px; height: 38px;\n    background: var(--wash); border-radius: 13px; color: var(--primary); flex: none;\n}\n.mark .icon { width: 22px; height: 22px; }\n.danger .mark { background: var(--red-bg); color: var(--red); }\n.body { padding: 5px 24px 6px; overflow: auto; min-height: 0; overscroll-behavior: contain; scrollbar-width: thin; }\n.message { font-size: 15px; line-height: 1.7; white-space: pre-line; }\n.muted { color: var(--secondary); font-size: 13px; }\n.actions { justify-content: flex-end; flex-wrap: wrap; }\n.actions .switch-login { margin-inline-end: auto; }\n.body .signup-success { background: var(--success-bg); color: var(--success); padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; }\n.button {\n    display: inline-flex; justify-content: center; align-items: center; flex: none; gap: 6px;\n    padding: 9px 16px; min-height: 40px; max-width: 100%;\n    line-height: 1.35; background: var(--paper); color: var(--ink);\n    border: 1px solid var(--line); border-radius: 11px; font-size: 14px; font-weight: 600;\n    transition: background .15s ease, color .15s ease, border-color .15s ease;\n}\n.button:hover:enabled { background: var(--surface); }\n.quiet { border-color: transparent; background: transparent; color: var(--secondary); }\n.square { padding: 6px; width: 36px; min-height: 36px; }\n.square .icon { width: 20px; height: 20px; }\n.primary { color: var(--spp-on-main); background: var(--action); border-color: var(--spp-main-edge); }\n.primary:hover:enabled { background: var(--hover); }\n.destructive { color: white; background: #c2334c; border-color: transparent; }\n.destructive:hover:enabled { background: #ac243c; }\n.soft { border-color: transparent; color: var(--primary); background: var(--wash); }\n.soft:hover:enabled { background: color-mix(in srgb, var(--primary) 16%, var(--paper)); }\n.danger-link { color: var(--red); margin-inline-end: auto; padding-inline: 4px; }\n.danger-link:hover:enabled { background: var(--red-bg); }\n.modal[aria-busy=\"true\"] .actions [data-action=\"accept\"] { opacity: .8; }\n.modal[aria-busy=\"true\"] .actions [data-action=\"accept\"]::before,\n.archive-form[aria-busy=\"true\"] button[type=\"submit\"]::before {\n    content: \"\"; width: 15px; height: 15px; border: 2px solid; border-right-color: transparent;\n    border-radius: 50%; animation: spin .8s linear infinite;\n}\n@keyframes spin { to { transform: rotate(360deg); } }\n.field { display: grid; gap: 6px; margin-bottom: 14px; min-width: 0; }\n.field select {\n    display: block; width: 100%; min-width: 0; font: inherit; color: var(--ink);\n    background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 10px;\n}\n.site-info { color: var(--primary); font-weight: 600; margin-bottom: 8px; }\n@media (max-width: 540px) { .field select { font-size: 16px; } }\n.field:last-child { margin-bottom: 0; }\n.field-label { font-weight: 600; }\n.field input, .field textarea, .search {\n    width: 100%; min-width: 0; padding: 10px 12px; border-radius: 10px;\n    background: var(--surface); border: 1px solid var(--line); color: var(--ink);\n    caret-color: var(--primary);\n}\n.field textarea { resize: vertical; min-height: 84px; height: 140px; max-height: 42vh; }\n.field .muted { font-size: 12px; }\n.field :is(input, textarea, select):focus, .search:focus-within {\n    outline: 0; background: var(--paper); border-color: var(--focus);\n    box-shadow: 0 0 0 3px var(--wash);\n}\n.field [aria-invalid=\"true\"] { border-color: var(--red); }\n::placeholder { color: var(--secondary); opacity: .85; }\n.option { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; }\n.message + .option { margin-top: 12px; color: var(--secondary); }\n.destination { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 8px; margin: 0 0 16px; }\n.destination bdi { font-size: 13px; font-weight: 600; color: var(--ink); }\n.pending { display: none; }\n[aria-busy=\"true\"] .pending { display: block; }\n.option input { width: 16px; height: 16px; margin-top: 3px; flex: none; accent-color: var(--primary); }\n.error-feedback {\n    margin: 10px 24px 0; border-radius: 12px; padding: 9px 12px; background: var(--red-bg);\n    color: var(--red); font-size: 13px; max-height: 30vh; overflow: auto; flex: none;\n    display: flex; align-items: center; flex-wrap: wrap; gap: 2px 10px;\n}\n.error-box { flex: 1 1 190px; }\n.error-feedback .copy-log, .notice .copy-log {\n    min-height: 32px; padding: 5px 7px; font-size: 13px; margin-inline-start: auto;\n    background: transparent; color: var(--primary); border-color: transparent;\n}\n.error-feedback .copy-log { color: inherit; }\n.error-feedback .copy-log:hover:enabled { background: var(--paper); }\n.error-feedback .copy-log .icon, .notice .copy-log .icon { width: 15px; height: 15px; }\n.copy-log.copied, .copy-log.copied:hover:enabled { color: var(--success); background: var(--success-bg); }\n.error-actions { display: flex; gap: 9px; justify-content: center; flex-wrap: wrap; }\n.modal[data-kind=\"diagnostics\"] { width: min(564px, calc(100vw - 24px)); }\n.log-picker {\n    width: 100%; min-width: 0; text-overflow: ellipsis;\n    padding: 10px 8px; color: var(--ink); background: var(--surface);\n    border: 1px solid var(--line); border-radius: 10px; font: inherit;\n}\n.field .log-preview {\n    font: 13px/1.5 ui-monospace, \"Cascadia Mono\", Consolas, monospace;\n    height: clamp(132px, 38vh, 350px); white-space: pre-wrap; overflow-wrap: anywhere;\n    resize: vertical; user-select: text;\n}\n.log-help { margin: 4px 0 14px; }\n.log-manual { font-size: 13px; padding: 8px 12px; border-radius: 10px; background: var(--wash); color: var(--primary); }\n.log-preview[readonly] { margin: 0; }\n.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }\n.notices {\n    position: fixed; inset: auto 0 max(24px, env(safe-area-inset-bottom)) 0; z-index: 2147483647;\n    display: grid; gap: 8px; justify-items: center; pointer-events: none;\n    margin: auto; width: min(450px, calc(100% - 28px));\n}\n.modal > .notices { position: absolute; bottom: 70px; }\n.notice {\n    pointer-events: auto; display: flex; align-items: center; gap: 10px;\n    max-width: 100%; padding: 9px 10px 9px 16px; border-radius: 16px;\n    background: var(--paper); color: var(--ink); border: 1px solid var(--line);\n    box-shadow: 0 6px 32px var(--shade), 0 1px 3px var(--shade);\n}\n.notice-text { display: block; line-height: 1.6; white-space: pre-line; max-height: 25vh; overflow: auto; }\n.notice > .icon { color: var(--primary); }\n.notice.error > .icon { color: var(--red); }\n.notice.success > .icon { color: var(--success); border: 2px solid; border-radius: 50%; }\n.notice .square { width: 30px; min-height: 30px; }\n.notice .square .icon { width: 16px; height: 16px; }\n.notice.with-log { display:grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 10px; }\n.notice .copy-log { grid-column: 2 / 4; }\n\n/* 个性设置始终保持导航、滚动区和保存状态可用。 */\n.modal[data-kind=\"settings\"] { width: min(804px,calc(100vw - 28px)); }\n.modal[data-kind=\"settings\"] .sheet { height: min(624px,calc(100vh - 38px)); height: min(624px,calc(100dvh - 38px)); }\n[data-kind=\"settings\"] .heading { border-bottom: 1px solid var(--line); padding-block: 15px; }\n[data-kind=\"settings\"] .body { display: flex; flex: 1; padding: 0; overflow: hidden; }\n[data-kind=\"settings\"] slot { display: contents; }\n[data-kind=\"settings\"] .actions { padding-block: 12px; border-top: 1px solid var(--line); }\n[data-kind=\"settings\"] .actions .primary { min-width: 92px; }\n.spp-save-indicator { display: flex; align-items: center; gap: 7px; margin-right: auto; color: var(--secondary); font-size: 13px; }\n.spp-save-indicator .icon { color: var(--success); width: 16px; height: 16px; }\n.spp-save-indicator[data-state=\"prefs.failed\"] { color: var(--red); }\n.spp-save-indicator:not([data-state=\"prefs.saved\"]):not([data-state=\"prefs.auto\"]) .icon { display: none; }\n@media (max-width: 540px) {\n    .modal[data-kind=\"settings\"] { width: calc(100vw - 16px); }\n    .modal[data-kind=\"settings\"] .sheet { height: min(760px,calc(100vh - 18px)); height: min(760px,calc(100dvh - 18px)); }\n}\n@media (max-height: 500px) {\n    .modal[data-kind=\"settings\"] .sheet { height: calc(100dvh - 14px); }\n    .modal[data-kind=\"settings\"] :is(.heading,.actions) { padding-block: 6px; }\n}\n\n/* 商店 */\n.modal[data-kind=\"shop\"] { width: min(930px, calc(100vw - 40px)); }\n[data-kind=\"shop\"] .sheet { height: min(838px, calc(100vh - 52px)); height: min(838px, calc(100dvh - 52px)); }\n[data-kind=\"shop\"] .heading { padding: 21px 24px 10px; gap: 13px; }\n[data-kind=\"shop\"] h2 { font-size: 22px; }\n[data-kind=\"shop\"] .mark {\n    width: 41px; height: 41px; background: var(--action); color: var(--spp-on-main); transform: rotate(-7deg);\n    border-radius: 15px; box-shadow: inset 0 -3px #0002;\n}\n[data-kind=\"shop\"] .mark .icon { width: 26px; height: 26px; }\n.contribute { min-height: 36px; padding: 8px 13px; font-size: 13px; }\n.contribute .icon { width: 16px; height: 16px; }\n.shop-tools {\n    display: flex; align-items: flex-end; justify-content: space-between;\n    gap: 16px; padding: 0 24px; border-bottom: 1px solid var(--line);\n}\n.filters { display: inline-flex; gap: 24px; }\n.filter {\n    padding: 12px 1px 13px; min-height: 52px; color: var(--secondary);\n    border: none; border-radius: 0; background: transparent; position: relative;\n}\n.filter[aria-pressed=\"true\"], .filter:hover:enabled { color: var(--primary); background: transparent; }\n.filter[aria-pressed=\"true\"]::after {\n    content: \"\"; position: absolute; inset: auto 0 -1px; height: 3px;\n    background: var(--primary); border-radius: 3px 3px 0 0;\n}\n.counter { font-size: 12px; padding: 2px 7px; background: var(--surface); border-radius: 10px; }\n.filter[aria-pressed=\"true\"] .counter { background: var(--wash); }\n.search { width: min(48%, 258px); display: flex; align-items: center; gap: 8px; margin: 4px 0 11px; padding: 8px 11px; }\n.search .icon { width: 16px; height: 16px; color: var(--secondary); }\n.search input { flex: 1; min-width: 0; font-size: 13px; line-height: 19px; border: none; background: transparent; outline: 0; padding: 0; }\n.shop-scroll { flex: 1; padding: 20px 24px; }\n.grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px 16px; }\n.sticker-item { position: relative; min-width: 0; border-radius: 14px; text-align: start; }\n.thumbnail { position: relative; display: grid; place-items: center; background-color: var(--surface); overflow: hidden; }\n.thumbnail.loading::after {\n    content: \"\"; position: absolute; width: 21px; height: 21px; border: 2px solid var(--primary);\n    border-right-color: transparent; border-radius: 50%; animation: spin .85s linear infinite;\n}\n.thumbnail.loading img { visibility: hidden; }\n.thumbnail img { width: 100%; height: 100%; object-fit: contain; min-width: 0; min-height: 0; display: block; }\n.thumbnail .icon { width: 28px; height: 28px; opacity: .5; }\n.sticker-item-img {\n    width: 100%; height: clamp(92px, 13.6vh, 115px); border-radius: 14px;\n    background: var(--swatch, #f2effc); border: 2px solid transparent; padding: 11px;\n    transition: border-color .16s;\n}\n@media (min-width: 831px) {\n    /* 保留四排卡片与底部留白，窗口过矮时才进入滚动。 */\n    .sticker-item-img { height: clamp(82px, calc(25vh - 116px), 107px); }\n}\n@media (min-width: 831px) and (max-height: 804px) {\n    [data-kind=\"shop\"] .heading { padding-block: 13px 5px; }\n    [data-kind=\"shop\"] .actions { padding-block: 8px; }\n    [data-kind=\"shop\"] .grid { row-gap: 11px; }\n    [data-kind=\"shop\"] .shop-scroll { padding-block: 12px; }\n    [data-kind=\"shop\"] .pack-line { margin-top: 4px; }\n    .sticker-item-img { height: clamp(84px, calc(25vh - 97px), 107px); padding-block: 8px; }\n}\n.sticker-item:nth-child(6n + 2) { --swatch: #ffeff1; }\n.sticker-item:nth-child(6n + 3) { --swatch: #e8f6ff; }\n.sticker-item:nth-child(6n + 4) { --swatch: #fff4df; }\n.sticker-item:nth-child(6n + 5) { --swatch: #e7f7ef; }\n.sticker-item:nth-child(6n) { --swatch: #f8edfa; }\n.sticker-item-img img { transition: transform .18s ease-out; filter: drop-shadow(0 3px 3px #2e254014); }\n:host([data-spp-theme=\"dark\"]) .sticker-item-img {\n    background: color-mix(in srgb, var(--swatch, var(--primary)) 14%, var(--paper));\n}\n.sticker-item:focus-visible .sticker-item-img, .sticker-item:hover .sticker-item-img { border-color: var(--focus); }\n.sticker-item:hover .sticker-item-img img { transform: translateY(-1px) scale(1.06); }\n.sticker-item:hover .sticker-item-name { color: var(--primary); }\n.selected {\n    display: inline-flex; gap: 3px; align-items: center; position: absolute; top: 7px; right: 7px;\n    color: var(--success); background: var(--success-bg); padding: 3px 7px;\n    line-height: 1.3; border-radius: 7px; font-weight: 650; font-size: 11px;\n}\n.selected .icon { width: 13px; height: 13px; }\n.selected .icon svg { stroke-width: 2.7px; }\n.pack-line { display: flex; align-items: baseline; gap: 6px; margin: 8px 3px 0; }\n.sticker-item-name { flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.pack-count { color: var(--secondary); flex: none; font-size: 12px; }\n.skeleton { height: 132px; border-radius: 14px; background: var(--surface); animation: breathe 1s ease-in-out infinite alternate; }\n@keyframes breathe { to { opacity: .48; } }\n.empty { display: grid; justify-items: center; text-align: center; gap: 12px; grid-column: 1 / -1; padding: 12vh 16px 30px; color: var(--secondary); }\n.empty > .icon { width: 44px; height: 44px; color: var(--primary); }\n.empty p { max-width: 450px; }\n[data-kind=\"shop\"] .actions, [data-kind=\"submit\"] .actions {\n    border-top: 1px solid var(--line); padding: 12px 24px; justify-content: space-between; gap: 10px;\n}\n.pagination, .legal { display: flex; align-items: center; }\n.pagination { gap: 4px; }\n.pagination .square, .number {\n    display: grid; place-items: center; min-width: 32px; width: auto; min-height: 32px;\n    font-size: 13px; font-weight: 550; color: var(--secondary); border-radius: 9px; padding: 5px 7px;\n}\n.pagination .icon { width: 16px; height: 16px; }\n.number:hover { background: var(--surface); }\n.number[aria-current] { background: var(--action); color: var(--spp-on-main); cursor: default; font-weight: 700; }\n.legal { gap: 13px; flex-wrap: wrap; font-size: 12px; color: var(--secondary); margin-inline-start: auto; }\n.legal a { color: inherit; }\n.legal a:hover { color: var(--primary); }\n.credit { opacity: .88; }\n[data-kind=\"detail\"] { width: min(480px, calc(100vw - 28px)); }\n.pack-hero { display: flex; gap: 15px; align-items: center; }\n.detail-cover { width: 76px; height: 76px; border-radius: 17px; padding: 8px; flex: none; background: var(--wash); }\n.pack-meta h3 { font-size: 19px; margin-bottom: 4px; line-height: 1.35; }\n.pack-description { margin-top: 12px; white-space: pre-line; }\n.subheading { font-size: 14px; margin: 18px 0 8px; }\n.examples { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }\n.example { aspect-ratio: 1.25; padding: 7px; border-radius: 11px; }\n.question { margin-top: 15px; }\n[data-kind=\"submit\"] { width: min(600px, calc(100vw - 28px)); }\n.guide-list { display: grid; grid-template-columns: minmax(20%, auto) 1fr; gap: 8px 16px; margin: 18px 0; }\n.guide-list dt { font-weight: 600; }\n.guide-list dd { color: var(--secondary); }\n.sample { border-block: 1px solid var(--line); padding-block: 12px; color: var(--primary); }\n.sample h3 { font-size: 14px; display: inline; }\n.sample pre { font: 13px/1.55 ui-monospace, monospace; color: var(--ink); background: var(--surface); border-radius: 10px; white-space: pre-wrap; padding: 12px; margin-top: 10px; }\n.archives { margin-block: 16px 12px; }\n.archive-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }\n.stickerpp-archive-name { flex: 1; min-width: 75px; color: var(--secondary); }\n.result { margin-top: 10px; width: 100%; border: 0; background: #fff; border-radius: 8px; }\n.result-label { margin-top: 14px; }\n\n/* 选择贴纸时保留原来的序号输入，缩略图按页加载。 */\n[data-kind=\"library\"] { width: min(532px, calc(100vw - 24px)); }\n.library-tools { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }\n.library-tools .field { display: flex; align-items: center; gap: 9px; margin: 0 auto 0 0; }\n.library-tools .field input { width: 70px; padding: 7px; text-align: center; }\n.library-tools .square { flex-shrink: 1; }\n.gallery { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 9px; margin: 6px 0 13px; }\n.choice { display: grid; justify-items: stretch; border-radius: 12px; border: 2px solid transparent; background: var(--surface); color: var(--secondary); }\n.choice .thumbnail { aspect-ratio: 1.05; background: none; }\n.index { font-size: 12px; padding-bottom: 3px; }\n.choice:hover { border-color: var(--line); }\n.choice[aria-pressed=\"true\"] { background: var(--wash); border-color: var(--primary); color: var(--primary); font-weight: 650; }\n.danger .choice[aria-pressed=\"true\"] { background: var(--red-bg); border-color: var(--red); color: var(--red); }\n[data-kind=\"library\"] .actions { border-top: 1px solid var(--line); }\n[data-kind=\"library\"] .danger-link { font-size: 13px; }\n@media (max-width: 465px) {\n    .gallery { grid-template-columns: repeat(4,minmax(0,1fr)); }\n    .library-tools .field input { width: 54px; }\n    .library-tools .muted { font-size: 12px; }\n    .library-tools .square { min-width: 25px; padding-inline: 1px; }\n    [data-kind=\"library\"] .actions .button:not(.square) { padding-inline: 9px; }\n    [data-kind=\"library\"] .danger-link .icon { display: none; }\n}\n\n@media (max-width: 830px) {\n    .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }\n    [data-kind=\"shop\"] .actions { justify-content: center; padding-block: 9px; gap: 6px; }\n    .legal { margin-inline: auto; justify-content: center; }\n}\n@media (max-width: 700px) {\n    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }\n    .modal[data-kind=\"shop\"] { width: calc(100vw - 22px); }\n    .shop-tools { gap: 8px; padding-inline: 16px; }\n    .filters { gap: 18px; }\n    .contribute { font-size: 12px; }\n    .shop-scroll { padding-inline: 16px; }\n    .pagination { width: 100%; justify-content: center; }\n    .search input, .field input, .field textarea { font-size: 16px; }\n}\n@media (max-width: 540px) {\n    .modal { border-radius: 18px; }\n    .modal .sheet { max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); }\n    [data-kind=\"shop\"] .sheet { height: calc(100vh - 24px); height: calc(100dvh - 24px); }\n    .heading, [data-kind=\"shop\"] .heading { padding: 15px 15px 12px; gap: 8px; }\n    .heading h2, [data-kind=\"shop\"] h2 { font-size: 18px; }\n    .heading .mark, [data-kind=\"shop\"] .mark { width: 34px; height: 34px; border-radius: 12px; }\n    .heading .mark .icon, [data-kind=\"shop\"] .mark .icon { width: 21px; height: 21px; }\n    .body { padding-inline: 16px; }\n    .actions { padding: 15px 16px; gap: 8px; }\n    .actions .button:not(.square) { padding-inline: 12px; min-height: 42px; }\n    .error-feedback { margin-inline: 16px; }\n    .log-picker { font-size: 16px; }\n    [data-kind=\"diagnostics\"] .actions .button { padding-inline: 9px; }\n    [data-kind=\"diagnostics\"] .danger-link .icon { display: none; }\n    .contribute { padding: 8px; gap: 4px; min-height: 34px; max-width: 42%; }\n    .shop-tools { flex-direction: column-reverse; align-items: stretch; gap: 0; }\n    .search { width: 100%; margin: 0; padding-block: 9px; }\n    .search input::placeholder { font-size: 14px; }\n    .filters { gap: 20px; }\n    .filter { min-height: 46px; padding-block: 10px; }\n    .grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px 12px; }\n    .sticker-item-img { height: 102px; }\n    .sticker-item[data-enabled=\"true\"] .sticker-item-img { padding-top: 21px; }\n    .shop-scroll { padding: 15px; }\n    .pack-line { margin: 5px 1px 0; gap: 4px; }\n    .sticker-item-name { font-size: 13px; }\n    .pack-count, .selected { font-size: 11px; }\n    [data-kind=\"shop\"] .actions, [data-kind=\"submit\"] .actions { padding: 10px 8px; }\n    .pagination { gap: 2px; }\n    .pagination .square, .number { min-width: 0; width: 34px; min-height: 34px; padding-inline: 2px; }\n    .legal { font-size: 11px; gap: 5px 12px; }\n    .guide-list { grid-template-columns: minmax(24%, auto) 1fr; gap: 8px; font-size: 13px; }\n}\n@media (max-width: 369px) {\n    .pagination .edge, .contribute .icon { display: none; }\n    .heading { gap: 6px; }\n    .modal .heading h2 { font-size: 16px; }\n    .pack-line, .sticker-item-name, .pack-count { display: block; }\n    .modal[data-kind=\"diagnostics\"] .actions { gap: 5px; padding-inline: 12px; }\n    .modal[data-kind=\"diagnostics\"] .actions .button { padding-inline: 7px; font-size: 13px; }\n    [data-kind=\"diagnostics\"] .actions .icon { display: none; }\n}\n@media (max-height: 530px) {\n    .modal .sheet { max-height: calc(100vh - 14px); max-height: calc(100dvh - 14px); }\n    .modal .heading, .modal .actions { padding-block: 7px; }\n    .modal .shop-tools { flex-direction: row; align-items: center; }\n    .modal .filter { min-height: 36px; padding: 4px 0; }\n    .modal .search { margin: 0 0 4px; padding-block: 5px; width: min(45%, 240px); }\n    .modal .field textarea { max-height: 36vh; }\n    .modal .sheet .shop-scroll { padding-block: 10px; }\n}\n@media (max-height: 450px) and (min-width: 480px) {\n    .log-body {\n        display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);\n        grid-template-rows: min-content auto; column-gap: 14px; align-items: start;\n    }\n    .log-body .field { margin-bottom: 6px; }\n    .log-content { grid-area: 1 / 2 / 3 / 3; }\n    .log-body .log-manual, .log-body .log-help { font-size: 12px; line-height: 1.45; margin: 0; }\n    .log-body.manual-copy .log-help { display: none; }\n    .modal .log-content .log-preview { min-height: 100px; height: 42vh; resize: none; }\n    [data-kind=\"shop\"] .sheet { height: calc(100dvh - 14px); }\n    .grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }\n    .sticker-item { display: grid; grid-template-columns: 64px minmax(0,1fr); gap: 10px; align-items: center; }\n    .sticker-item-img, .sticker-item[data-enabled=\"true\"] .sticker-item-img { height: 64px; padding: 5px; }\n    .sticker-item .pack-line { display: grid; margin: 0; gap: 3px; }\n    .selected { top: 0; left: 0; right: auto; padding: 2px; }\n    .selected span:not(.icon) { position: absolute; clip-path: inset(50%); }\n    .search input::placeholder { font-size: 13px; }\n}\n@media (prefers-reduced-motion: no-preference) {\n    .modal[open], .notice { animation: arrive .16s cubic-bezier(.2,.7,.2,1); }\n    @keyframes arrive { from { opacity: 0; transform: translateY(6px); } }\n}\n@media (prefers-reduced-motion: reduce) {\n    *, *::before, *::after { animation: none !important; transition: none !important; }\n    .sticker-item:hover .sticker-item-img img { transform: none; }\n}\n@media (forced-colors: active) {\n    .button, .sticker-item, .number { border: 1px solid ButtonText; }\n    .filter[aria-pressed=\"true\"], .number[aria-current] { outline: 2px solid Highlight; }\n}";
 
 // src/messages.js
 // 仅对序号和分组 ID 接受全角数字，链接和用户输入的正文保持原样。
@@ -5043,11 +5372,28 @@ function uiText(message) {
     return parts.join(uiLanguage === 'en' ? ' ' : '');
 }
 
+// 仅将已知的注册失败原因映射到固定文案。原文可能回显账号甚至错误参数的值。
+function registerReason(response) {
+    const values = [response?.msg, response?.message, response?.data?.msg, response?.data?.message];
+    for (const raw of values) {
+        if (typeof raw !== 'string') continue;
+        const text = raw.trim().slice(0, 400);
+        if (/请求过于频繁|请求频繁|請求過於頻繁|リクエストが多すぎ|too many requests|rate limit/i.test(text)) return 'error.rateLimit';
+        if (/(?:暂停|暫停|禁止|关闭|關閉|未开放|未開放|停止).{0,6}(?:注册|註冊)|(?:注册|註冊|registration).{0,10}(?:关闭|關閉|暂停|暫停|未开放|未開放|closed|disabled|suspended)/i.test(text)) return 'error.registrationClosed';
+        if (/(?:用户名|使用者名稱|用户|账号|帐号|賬號|帳號|账户|帳戶|username|account|ユーザー名).{0,20}(?:已(?:经|經|被)?(?:存在|注册|註冊|占用|佔用|使用)|重複|重复|already (?:exists|taken|registered|in use)|使用されています)/i.test(text)) return 'error.nameTaken';
+        if (!/参数|參數|param|invalid|required|missing|wrong|length|\.len|must|format|格式|长度|長度|字符|字元|不合法|非法|必填|不能为空|不能為空|不符合|不允许|错误|pattern|regex|too (?:long|short)/i.test(text)) continue;
+        const field = text.match(/password|passwd|密码|密碼|パスワード|username|user_name|用户名|使用者名稱|账号|帐号|帳號|ユーザー名/i);
+        if (field) return /password|passwd|密码|密碼|パスワード/i.test(field[0]) ? 'error.registerPassword' : 'error.registerUsername';
+    }
+    return '';
+}
+
 // HTTP 状态与接口自己的 ret/code 分开处理。未知的服务器文本可能含有调试信息、账号或链接。
 function requestProblem(key, { data, xhr, status, params, reason, trace } = {}) {
     const http = Number(xhr?.status);
     const response = data ?? xhr?.responseJSON;
-    const raw = response?.ret ?? response?.code;
+    const signup = key === 'dialog.registerError';
+    const raw = signup && response?.ret == 200 && response?.data?.code == 400 ? 400 : response?.ret ?? response?.code;
     const code = typeof raw === 'number' || typeof raw === 'string' ? String(raw) : '';
     const problem = { key, params };
     if (trace) problem.trace = trace;
@@ -5061,6 +5407,7 @@ function requestProblem(key, { data, xhr, status, params, reason, trace } = {}) 
     // 只识别已知原因。没有明确依据时不从业务编号推断 HTTP 错误。
     const value = response?.msg || response?.message;
     const hint = typeof value === 'string' ? value.trim().slice(0, 300) : '';
+    const registration = signup && registerReason(response);
     if (reason) problem.reason = reason;
     else if (status === 'timeout' || http === 408 || http === 504) problem.reason = 'error.timeout';
     else if (http === 401) problem.reason = auth;
@@ -5074,12 +5421,12 @@ function requestProblem(key, { data, xhr, status, params, reason, trace } = {}) 
     else if (status === 'parsererror') problem.reason = 'error.invalidReply';
     else if (http === 0 || (xhr && !http && !response) || (status === 'error' && !http)) {
         problem.reason = navigator.onLine === false ? 'error.offline' : 'error.network';
+    } else if (signup && (Number(code) === 400 || http === 400 || registration)) {
+        problem.reason = registration || 'error.registrationRejected';
     } else if (/(?:token|令牌|登录|登入|session|ログイン).{0,18}(?:过期|過期|失效|无效|無效|expired|invalid|切れ)|(?:invalid|expired|无效|無效).{0,8}(?:token|session)|请重新登录|請重新登入|未找到有效token/i.test(hint)) {
         problem.reason = auth;
     } else if (credentials && /密码错误|密碼錯誤|密碼有誤|invalid credentials|incorrect (?:username or )?password|パスワードが正しくありません/i.test(hint)) {
         problem.reason = 'error.credentials';
-    } else if (key === 'dialog.registerError' && /(?:用户名|使用者名稱|用户|帳號|username|ユーザー名).{0,15}(?:已存在|已注册|已註冊|already (?:exists|taken)|使用されています)/i.test(hint)) {
-        problem.reason = 'error.nameTaken';
     } else if (imageHost && /(?:文件|图片|檔案|圖片|画像|ファイル).{0,10}(?:过大|過大|超过|超過|大きすぎ)|(?:file|image|payload) (?:is )?too large/i.test(hint)) {
         problem.reason = 'error.tooLarge';
     } else if (imageHost && /不支持.{0,8}(?:类型|格式)|不支援.{0,8}(?:類型|格式)|(?:格式|类型|類型).{0,5}(?:错误|錯誤|不支持|不支援)|unsupported (?:file|media|image) (?:type|format)|未対応のファイル形式/i.test(hint)) {
@@ -5108,7 +5455,7 @@ const sppDiagnostics = (() => {
         'error.restore': 'picsdata', 'error.imageUpload': 'upload'
     };
     const operationNames = new Set([...Object.values(operations), 'GetListR']);
-    const sources = new Set(['shop', 'detail', 'submit', 'add', 'library', 'export', 'settings', 'confirm',
+    const sources = new Set(['shop', 'detail', 'submit', 'add', 'library', 'export', 'settings', 'sites', 'confirm',
         'login', 'register', 'quick-login', 'logout', 'link-account', 'upload', 'restore', 'account',
         'resource', 'editor', 'stickers', 'cache', 'mascot', 'notice']);
     const causes = new Set(['Error', 'TypeError', 'ReferenceError', 'SyntaxError', 'RangeError', 'DOMException',
@@ -5129,7 +5476,7 @@ const sppDiagnostics = (() => {
                 : /Windows/.test(ua) ? 'Windows' : /Macintosh/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'other',
             layout: window.innerWidth <= 540 ? 'narrow' : window.innerWidth <= 830 ? 'medium' : 'wide',
             online: navigator.onLine !== false,
-            adapter: stickerBuild.preview ? 'preview' : isKfMobile ? 'kf-mobile' : isKF ? 'kf' : isMobile ? 'mobile' : 'default'
+            adapter: stickerBuild.preview ? 'preview' : isBangumiSite() ? 'bangumi' : isKfMobile ? 'kf-mobile' : isKF ? 'kf' : isMobile ? 'mobile' : 'default'
         };
         for (const [browser, pattern] of browsers) {
             const result = pattern.exec(ua);
@@ -5674,7 +6021,7 @@ const sppUi = (() => {
                 primary.click();
             }
             if (event.key !== 'Tab') return;
-            const list = Array.from(dialog.querySelectorAll('button:enabled, input:enabled, textarea:enabled, a[href], summary, iframe, [tabindex="0"]'))
+            const list = Array.from(dialog.querySelectorAll('button:enabled, input:enabled, textarea:enabled, select:enabled, a[href], summary, iframe, [tabindex="0"]'))
                 .filter(el => !el.closest('[hidden]') && !el.parentElement.closest('details:not([open]) > :not(summary)'));
             const edge = event.shiftKey ? list[0] : list[list.length - 1];
             if (event.target === edge) {
@@ -6355,15 +6702,22 @@ const accountDialogs = (() => {
         line.append(label('span', '', 'account.service'), origin ? node('bdi', '', origin) : label('bdi', '', 'error.invalidEndpoint'));
         view.body.append(line);
     }
-    function credentials(register) {
+    function credentials(register, suggestedUser, created = false) {
         const title = register ? 'account.register' : 'account.login';
         const view = panel({ title: register ? 'account.registerTitle' : 'account.loginTitle',
             kind: register ? 'register' : 'login', symbol: 'user', privateForm: true });
         const endpoint = cApi;
         destination(view, endpoint);
-        const username = view.field('dialog.username', { value: register ? '' : read('user'), hint: register ? 'dialog.registerName' : '' });
+        if (created) view.body.append(label('p', 'message signup-success', 'dialog.createdLogin'));
+        const username = view.field('dialog.username', { value: register ? '' : suggestedUser ?? read('user'), hint: register ? 'dialog.registerName' : '' });
         const password = view.field('dialog.password', { type: 'password', hint: register ? 'dialog.registerPassword' : '' });
         const repeat = register && view.field('dialog.confirmPassword', { type: 'password' });
+        if (register) view.actions.append(sppUi.button('dialog.goLogin', () => {
+            if (view.dialog.hasAttribute('aria-busy')) return;
+            const name = username.value.trim();
+            view.close();
+            credentials(false, name);
+        }, 'quiet switch-login'));
         view.cancel();
         view.accept(title, () => {
             const user = username.value.trim(), pass = password.value;
@@ -6374,16 +6728,30 @@ const accountDialogs = (() => {
             if (pass.length < 6 || pass.length > 20) { view.error('dialog.passwordLength', password); return; }
             if (register && pass !== repeat.value) { view.error('dialog.passwordMismatch', repeat); return; }
             if (localStorage.logindata != null || endpoint !== cApi) { view.error('common.accountChanged'); return; }
-            const params = new URLSearchParams({ username: user, password: pass });
+            // 仅把服务名留在地址中，表单字段按 UTF-8 编码一次，不向诊断或 URL 写入凭据。
+            const body = new URLSearchParams({ username: user, password: pass }).toString();
             const errorKey = register ? 'dialog.registerError' : 'dialog.loginError';
-            view.send(errorKey, { url: endpoint + (register ? 'Register&' : 'Login&') + params, global: false }, result => {
+            view.send(errorKey, { url: endpoint + (register ? 'Register' : 'Login'), data: body, global: false }, result => {
                 if (localStorage.logindata != null || endpoint !== cApi) { view.error('common.accountChanged'); return; }
-                if (result?.ret != 200) {
-                    view.error(requestProblem(errorKey, { data: result }));
+                const data = result?.data;
+                if (result?.ret != 200 || (register && data?.code == 400)) {
+                    const problem = requestProblem(errorKey, { data: result });
+                    const target = ['error.nameTaken','error.registerUsername'].includes(problem.reason) ? username :
+                        problem.reason === 'error.registerPassword' ? password : null;
+                    view.error(problem, target);
                     return;
                 }
-                const data = result.data;
-                if (!data?.user_id || !data.token || (!register && data.is_login != true)) {
+                // 部分服务注册只返回用户 ID，令牌由登录接口签发。不要再次注册或存入空会话。
+                const id = data?.user_id;
+                const validId = typeof id === 'number' ? Number.isSafeInteger(id) && id > 0 :
+                    typeof id === 'string' && /^[1-9]\d*$/.test(id);
+                if (register && validId && (data.token == null || data.token === '') &&
+                    (data.code == null || data.code == 200)) {
+                    view.close();
+                    credentials(false, user, true);
+                    return;
+                }
+                if (!validId || typeof data.token !== 'string' || !data.token.trim() || (!register && data.is_login != true)) {
                     if (!register && data?.is_login == false) view.error('dialog.invalidLogin', password);
                     else view.error(requestProblem(errorKey, { data: result, reason: 'error.invalidReply' }));
                     return;
@@ -6644,11 +7012,12 @@ function ctlfunc() {
 
 // END GENERATED DIALOGS
 
-const mascot = setupMascot();
+// Bangumi 的非发帖页面无需启动看板或下载图片。
+let mascot = siteControls.running && !isBangumiSite() ? setupMascot() : null;
 
 
 // 在KF论坛：直接显示表情贴纸增强插件所属域名的图片而不是显示【请手动点击打开本图片】，修复旧的失效的表情贴纸的显示。
-if (isKF) {
+if (siteControls.running && isKF) {
     const legacyImages = [
         ['http://mistake.tech/emote/', 'http://sticker.inari.site/'],
         ['https://mistake.tech/emote/', 'https://sticker.inari.site/'],
@@ -6687,7 +7056,7 @@ function forumEditor(control) {
     return chooseEditor(candidates);
 }
 
-$(document).on('click', "a[title='回复此楼']", function (event) {
+if (siteControls.running) $(document).on('click', "a[title='回复此楼']", function (event) {
     if (handledReplies.has(event.originalEvent || event)) return;
     const state = forumEditor(this);
     const onclick = this.getAttribute('onclick');
@@ -6941,7 +7310,25 @@ const appendCss = function () {
 /**
  * 初始化
  */
+function showProfileNotice() {
+    if (configNotice) {
+        sppUi.failure(configNotice, { source: 'settings' });
+        configNotice = null;
+    } else if (firstUse && !localStorage.logindata) {
+        sppUi.notice(['dialog.firstUse', 'dialog.firstPacks'], 'info', 9600);
+    }
+}
 const startEditorServices = function () {
+    if (!accountData) {
+        initializeProfile();
+        uiLanguage = resolveLanguage(customize.language);
+        menus = buildMenus();
+        siteControls.menu();
+        sppAppearance.refresh();
+        sppUi.refresh();
+        mascot = setupMascot();
+        showProfileNotice();
+    }
     appendCss();
     preferencesWindow.setup();
     window.addEventListener('languagechange', () => {
@@ -6962,11 +7349,7 @@ const startEditorServices = function () {
         else syncSettings(event);
     });
 };
-sppAppearance.watch();
-if (configNotice) {
-    sppUi.failure(configNotice, { source: 'settings' });
-    configNotice = null;
-} else if (firstUse && !localStorage.logindata) {
-    sppUi.notice(['dialog.firstUse', 'dialog.firstPacks'], 'info', 9600);
-}
-watchEditorFields(startEditorServices);
+siteControls.register();
+if (siteControls.running) sppAppearance.watch();
+if (accountData) showProfileNotice();
+if (siteControls.running) watchEditorFields(startEditorServices);

@@ -91,6 +91,11 @@ button.stickerpp-upload-extra .icon, button.stickerpp-upload-extra .icon svg {
 .stickerpp-menu .spp-head { justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
 .stickerpp-menu .spp-actions, .stickerpp-menu .spp-tools { gap: 4px; flex-wrap: wrap; }
 .stickerpp-menu .spp-short { display: none; }
+.stickerpp-menu .spp-compact-toggle {
+    flex: none; padding-inline: 7px; --spp-fill: var(--spp-layer); --spp-fg: var(--spp-accent);
+}
+.stickerpp-menu .spp-compact-toggle [data-spp-text] { display: none; }
+.stickerpp-menu .spp-compact-toggle[aria-expanded="false"] .icon { transform: rotate(180deg); }
 .stickerpp-menu .spp-button > .icon:last-child { width: 13px; height: 13px; margin-left: -2px; }
 .stickerpp-menu .stickerpp-user-t.spp-button {
     --spp-fill: var(--spp-main); --spp-fg: var(--spp-on-main); --spp-edge: var(--spp-main-edge);
@@ -178,10 +183,14 @@ button.stickerpp-upload-extra .icon, button.stickerpp-upload-extra .icon svg {
     pointer-events: none; z-index: 1003; border-radius: 12px; box-shadow: 0 3px 16px #20135638;
 }
 /* 当编辑框比视口窄时按实际可用宽度重排。 */
-@container sticker-toolbar (max-width: 925px) {
+@container sticker-toolbar (max-width: 970px) {
     .stickerpp-menu .spp-target { display: none; }
     .stickerpp-menu .spp-head { padding: 8px; }
     .stickerpp-menu .spp-actions .spp-button { padding-inline: 8px; }
+}
+@container sticker-toolbar (min-width: 771px) and (max-width: 865px) {
+    .stickerpp-menu .spp-actions .stickerpp-user-cfg .spp-caption,
+    .stickerpp-menu .spp-actions .spp-button > .icon:last-child { display: none; }
 }
 @container sticker-toolbar (max-width: 770px) {
     .stickerpp-menu .spp-head { gap: 8px; }
@@ -194,7 +203,7 @@ button.stickerpp-upload-extra .icon, button.stickerpp-upload-extra .icon svg {
     .stickerpp-menu .spp-rail { padding-inline: 6px; }
     .stickerpp-menu .spp-drawer { padding: 8px 10px 10px; }
 }
-@container sticker-toolbar (max-width: 505px) {
+@container sticker-toolbar (max-width: 565px) {
     .stickerpp-menu .spp-target, .stickerpp-menu .spp-actions .spp-button > .icon:last-child,
     .stickerpp-menu .stickerpp-user-cfg .spp-caption { display: none; }
     .stickerpp-menu .spp-modes { flex: 1; }
@@ -209,21 +218,64 @@ button.stickerpp-upload-extra .icon, button.stickerpp-upload-extra .icon svg {
     .stickerpp-menu .spp-find input { font-size: 16px; }
     .stickerpp-menu a.stickerpp-sub-menu { padding-inline: 8px; }
 }
-@container sticker-toolbar (max-width: 445px) {
+@container sticker-toolbar (max-width: 475px) {
     .stickerpp-menu .spp-actions .spp-button > .icon:last-child, .stickerpp-menu [data-key="Shortcut"] .icon { display: none; }
     .stickerpp-menu .spp-actions .spp-caption, .stickerpp-menu .stickerpp-user-g .spp-caption { display: none; }
     .stickerpp-menu .spp-actions .spp-short, .stickerpp-menu .stickerpp-user-g .spp-short { display: inline; }
     .stickerpp-menu .spp-actions .spp-button:not(.stickerpp-user-cfg) { flex: 1 1 auto; }
 }
-@container sticker-toolbar (max-width: 347px) {
+@container sticker-toolbar (max-width: 355px) {
+    .stickerpp-menu .spp-actions { gap: 2px; }
     .stickerpp-menu .spp-actions .stickerpp-user-y .spp-short, .stickerpp-menu .stickerpp-user-g .spp-short,
     .stickerpp-menu .spp-preview > span > span:last-child { display: none; }
-    .stickerpp-menu .spp-actions .spp-button { padding-inline: 9px; }
+    .stickerpp-menu .spp-actions .spp-button { padding-inline: 6px; }
+}
+@container sticker-toolbar (max-width: 299px) {
+    .stickerpp-menu .spp-actions .spp-button .spp-short { display: none; }
 }
 @container sticker-toolbar (max-width: 278px) {
-    .stickerpp-menu .spp-actions .spp-button .spp-short { display: none; }
     .stickerpp-menu .stickerpp-convert-controls { flex-wrap: wrap; }
     .stickerpp-menu .spp-modes { flex-wrap: wrap; }
+    .stickerpp-menu .stickerpp-convert-controls label > span, .stickerpp-menu .spp-modes .spp-plain { padding-inline: 3px; }
+    .stickerpp-menu .stickerpp-convert-controls .spp-preview > span { padding-inline: 5px; }
+}
+/* 紧凑模式在同一行保留可滑动的分组栏与快捷按钮。按实际编辑框宽度缩短标签。 */
+.stickerpp-menu.spp-compact { border-radius: 12px; }
+.stickerpp-menu.spp-compact .spp-head { flex-wrap: nowrap; padding: 2px 7px; gap: 6px; }
+.stickerpp-menu.spp-compact .stickerpp-convert-controls { display: none !important; }
+.stickerpp-menu.spp-compact .spp-rail { flex: 1; border: 0; padding: 0; }
+.stickerpp-menu.spp-compact .spp-actions { width: auto; flex: none; gap: 2px; flex-wrap: nowrap; }
+.stickerpp-menu.spp-compact .spp-actions .spp-button { padding-inline: 7px; white-space: nowrap; margin: 0; }
+.stickerpp-menu.spp-compact .stickerpp-user-g { margin-left: 3px; }
+@container sticker-toolbar (min-width: 1150px) {
+    .stickerpp-menu .spp-compact-toggle [data-spp-text] { display: inline; }
+}
+@container sticker-toolbar (max-width: 820px) {
+    .stickerpp-menu.spp-compact .spp-actions .spp-button > :not(.icon:first-child),
+    .stickerpp-menu.spp-compact .stickerpp-user-g > :not(.icon:first-child) { display: none; }
+    .stickerpp-menu.spp-compact :is(.spp-actions .spp-button, .stickerpp-user-g, .spp-compact-toggle) {
+        width: 36px; min-height: 36px; padding-inline: 2px;
+    }
+}
+@container sticker-toolbar (max-width: 445px) {
+    .stickerpp-menu.spp-compact .spp-arrow { display: none; }
+    .stickerpp-menu.spp-compact .spp-head { gap: 3px; padding-inline: 4px; }
+    .stickerpp-menu.spp-compact .spp-actions { gap: 1px; }
+    .stickerpp-menu.spp-compact .stickerpp-user-g { margin-left: 0; }
+    .stickerpp-menu.spp-compact .stickerpp-links { padding-inline: 2px; }
+}
+@container sticker-toolbar (max-width: 355px) {
+    .stickerpp-menu.spp-compact :is(.spp-actions .spp-button, .stickerpp-user-g, .spp-compact-toggle) {
+        width: min(32px, 13cqi);
+    }
+}
+@container sticker-toolbar (max-width: 380px) {
+    .stickerpp-menu.spp-compact .stickerpp-sub-menu[data-key="Userimg"] { min-width: 100%; }
+}
+@container sticker-toolbar (max-width: 299px) {
+    .stickerpp-menu.spp-compact .stickerpp-sub-menu[data-key="Userimg"] .spp-name {
+        position: absolute; width: 1px; height: 1px; clip-path: inset(50%);
+    }
 }
 .stickerpp-container .StickerPPHtmlEditerP {
     color: var(--spp-ink); background: var(--spp-paper);
@@ -261,6 +313,10 @@ button.stickerpp-upload-extra .icon, button.stickerpp-upload-extra .icon svg {
 .stickerpp-output .stickerpp-md-source { border-radius: 9px; border: 1px solid var(--spp-border); padding: 10px; background: var(--spp-paper); color: var(--spp-ink); }
 .stickerpp-output .stickerpp-preview { border-radius: 12px; border-color: var(--spp-border); background: var(--spp-paper); }
 .stickerpp-output .stickerpp-warning { color: var(--spp-red); }
+.stickerpp-output .stickerpp-rendered [data-bb-tag="mask"]:not(:hover):not(:focus-within) {
+    filter: blur(4px);
+    cursor: pointer;
+}
 .stickerpp-output .stickerpp-bb-source { background: var(--spp-layer); border-radius: 8px; }
 .stickerpp-output .spp-source-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
 .stickerpp-output .spp-copy-source { --spp-fg: var(--spp-accent); min-height: 30px; padding: 5px 9px; }

@@ -11,7 +11,7 @@ const sppDiagnostics = (() => {
         'error.restore': 'picsdata', 'error.imageUpload': 'upload'
     };
     const operationNames = new Set([...Object.values(operations), 'GetListR']);
-    const sources = new Set(['shop', 'detail', 'submit', 'add', 'library', 'export', 'settings', 'confirm',
+    const sources = new Set(['shop', 'detail', 'submit', 'add', 'library', 'export', 'settings', 'sites', 'confirm',
         'login', 'register', 'quick-login', 'logout', 'link-account', 'upload', 'restore', 'account',
         'resource', 'editor', 'stickers', 'cache', 'mascot', 'notice']);
     const causes = new Set(['Error', 'TypeError', 'ReferenceError', 'SyntaxError', 'RangeError', 'DOMException',
@@ -32,7 +32,7 @@ const sppDiagnostics = (() => {
                 : /Windows/.test(ua) ? 'Windows' : /Macintosh/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'other',
             layout: window.innerWidth <= 540 ? 'narrow' : window.innerWidth <= 830 ? 'medium' : 'wide',
             online: navigator.onLine !== false,
-            adapter: stickerBuild.preview ? 'preview' : isKfMobile ? 'kf-mobile' : isKF ? 'kf' : isMobile ? 'mobile' : 'default'
+            adapter: stickerBuild.preview ? 'preview' : isBangumiSite() ? 'bangumi' : isKfMobile ? 'kf-mobile' : isKF ? 'kf' : isMobile ? 'mobile' : 'default'
         };
         for (const [browser, pattern] of browsers) {
             const result = pattern.exec(ua);
