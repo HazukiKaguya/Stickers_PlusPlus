@@ -503,20 +503,7 @@ function createContainer(textArea, qufen) {
         modes.hidden = true;
         modes.before(sppUi.label('span', 'spp-quick-label', 'toolbar.singleReply'));
     }
-    bindComposer($container, state, pasteImage);
+    bindComposer($container, state);
     bindToolbar(state);
-    function pasteImage(event) {
-        if (!canEdit(state)) return;
-        const clipboard = event.clipboardData;
-        if (!clipboard) return;
-        const file = Array.from(clipboard.files || []).find(item => /^image\/(jpeg|png|gif|jpg|webp)$/i.test(item.type));
-        if (!file) return;
-        event.preventDefault();
-        const name = Date.now() + '.' + file.type.split('/')[1];
-        if (event.currentTarget === textArea) mascot.preview(file);
-        upimgfunc(file, state, name);
-    }
-    textArea.addEventListener('paste', pasteImage);
-    state.editor.addEventListener('paste', pasteImage);
     return state;
 }

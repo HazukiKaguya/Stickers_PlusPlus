@@ -6,6 +6,7 @@ const { join } = require('node:path');
 const { Script } = require('node:vm');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const jquery = require('jquery');
+const {photoFixture} = require('./photo-helpers.cjs');
 const tick = () => new Promise(setImmediate);
 
 function forum(t, script, html) {
@@ -34,10 +35,14 @@ function forum(t, script, html) {
         area.setSelectionRange(0, area.value.length);
         toolbar.querySelector('a[data-code="[b][/b]"]').click();
     }
-    function paste(area) {
+    const photo = photoFixture(window);
+    async function paste(area) {
+        const before = uploads.length;
         const event = new window.Event('paste', { bubbles: true, cancelable: true });
         event.clipboardData = { files: [new window.File(['image'], 'paste.png', { type: 'image/png' })] };
         area.dispatchEvent(event);
+        assert.equal(uploads.length,before);
+        if (event.defaultPrevented) await photo.finish();
         return event.defaultPrevented;
     }
     return { doc, count, window, uploads, bold, paste };
@@ -64,7 +69,7 @@ for (const file of ['Stickerspp.user.js', 'Stickersppg.user.js']) {
         bold(area);
         assert.equal(area.value, '[b]乙[/b]');
         assert.equal(old.value, '[b]甲[/b]');
-        assert.equal(paste(old), false);
+        assert.equal(await paste(old), false);
         for (let n = 0; n < 3; n++) {
             area.remove();
             await tick();
@@ -75,7 +80,7 @@ for (const file of ['Stickerspp.user.js', 'Stickersppg.user.js']) {
             assert.equal(count(), 1);
         }
         assert.equal(doc.querySelectorAll('style').length, css);
-        assert.equal(paste(area), true);
+        assert.equal(await paste(area), true);
         assert.equal(uploads.length, 1);
     });
 
@@ -114,7 +119,7 @@ for (const file of ['Stickerspp.user.js', 'Stickersppg.user.js']) {
         fields[1].disabled = true;
         fields[2].hidden = true;
         fields[3].style.display = 'none';
-        assert.equal(paste(fields[1]), false);
+        assert.equal(await paste(fields[1]), false);
         await tick();
         assert.equal(count(), 1);
         assert.equal(fields[4].previousElementSibling.className, 'stickerpp-container');
@@ -156,14 +161,14 @@ for (const file of ['Stickerspp.user.js', 'Stickersppg.user.js']) {
         const { doc, uploads, paste } = forum(t, script, '<textarea></textarea><textarea></textarea>');
         const [a,b] = doc.querySelectorAll('textarea');
         const one = 'https://images.example/one.png', two = 'https://images.example/two.png';
-        paste(a);
-        paste(b);
+        await paste(a);
+        await paste(b);
         b.focus();
         uploads[1](two);
         uploads[0](one);
         assert.equal(a.value, '[img]' + one + '[/img]');
         assert.equal(b.value, '[img]' + two + '[/img]');
-        paste(b);
+        await paste(b);
         const replacement = doc.createElement('textarea');
         b.replaceWith(replacement);
         await tick();
@@ -186,14 +191,14 @@ for (const file of ['Stickerspp.user.js', 'Stickersppg.user.js']) {
         assert.equal(first.querySelector('textarea').value, '原文');
     });
 
-    test(file + ' 富文本上传完成时在原选区插图，不夺走另一个框的光标', t => {
+    test(file + ' 富文本上传完成时在原选区插图，不夺走另一个框的光标', async t => {
         const { doc, paste, uploads } = forum(t, script, '<textarea>甲乙</textarea><textarea>丙丁</textarea>');
         for (const toggle of doc.querySelectorAll('.realeditclick')) toggle.click();
         const [first, second] = doc.querySelectorAll('.StickerPPHtmlEditer');
         const selection = doc.getSelection();
         first.focus();
         selection.collapse(first.firstChild, 1);
-        paste(first);
+        await paste(first);
         second.focus();
         selection.collapse(second.firstChild, 1);
         uploads[0]('https://images.example/one.png');
@@ -217,17 +222,17 @@ for (const file of ['Stickerspp.user.js', 'Stickersppg.user.js']) {
         await tick();
         assert.equal(count(), 2);
         note.setSelectionRange(2, 2);
-        paste(note);
+        await paste(note);
         uploads[0]('https://images.example/note.png');
         assert.equal(note.value, '备注[img]https://images.example/note.png[/img]');
         assert.equal(frame.contentDocument.images.length, 0);
-        paste(field);
+        await paste(field);
         uploads[1]('https://images.example/post.png');
         assert.equal(frame.contentDocument.images[0].src, 'https://images.example/post.png');
         frame.remove();
         await tick();
         assert.equal(count(), 1);
-        assert.equal(paste(field), false);
+        assert.equal(await paste(field), false);
     });
 
     test(file + ' 移除编辑器只释放本栏的图片加载名额', async t => {

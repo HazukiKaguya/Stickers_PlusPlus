@@ -137,23 +137,20 @@ async function check(browser, file) {
     await page.mouse.click(...center);
     assert.equal((await counts()).uploads, 3);
 
-    // 粘贴预览由真实 FileReader 产生，拦截上传并手动推进预览的 4 秒计时。
+    // 原图仅在封闭的编辑窗口里可见，取消时不替换看板或发送请求。
     await page.evaluate(bytes => {
-        window.jQuery.ajax = () => window.jQuery.Deferred();
-        const timer = window.setTimeout;
-        window.setTimeout = (fn, ms, ...args) => {
-            if (ms !== 4000) return timer(fn, ms, ...args);
-            window.restoreMascot = fn;
-        };
+        window.pasteUploads = 0;
+        window.jQuery.ajax = () => { window.pasteUploads++; return window.jQuery.Deferred(); };
         const data = new DataTransfer();
         data.items.add(new File([new Uint8Array(bytes)], 'paste.png', { type: 'image/png' }));
         document.querySelector('textarea').dispatchEvent(new ClipboardEvent('paste', {
             bubbles: true, cancelable: true, clipboardData: data
         }));
     }, [...Buffer.from(images[host + 'ring.png'], 'base64')]);
-    await points(64);
-    await page.evaluate(() => window.restoreMascot());
+    await page.keyboard.press('Escape');
     await points(64, true);
+    assert.equal(await img.getAttribute('src'),host+'center.png');
+    assert.equal(await page.evaluate(()=>window.pasteUploads),0);
 
     // 图源不允许跨域读取时，保留显示和一个操作按钮，图片本身不挡点击。
     await change('kanbanimg', host + 'blocked.png');

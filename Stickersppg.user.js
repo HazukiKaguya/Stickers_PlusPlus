@@ -2,7 +2,7 @@
 // @name        表情贴纸增强插件
 // @namespace   https://github.com/HazukiKaguya/Stickers_PlusPlus
 // @homepage    https://github.com/HazukiKaguya/Stickers_PlusPlus
-// @version     2.2.1
+// @version     2.3.0
 // @author      HazukiKaguya
 // @description 回复表情，插图扩展插件，在发帖时快速输入自定义表情和论坛BBCODE
 // @name:zh-CN          表情贴纸增强插件
@@ -54,7 +54,7 @@ this.$ = this.jQuery = jQuery.noConflict(true);
 const localeTags = ["zh-CN","zh-TW","ja","en"];
 const messages = {
     "convert.external": ["论坛已更改正文，已切回原始文本框。查看切换前的草稿","論壇已變更內文，已切回原始文字欄位。查看切換前的草稿","掲示板側で本文が更新されたため、元の入力欄に戻しました。切り替え前の下書きを表示","The forum changed the post. Editing has returned to the original field. View the previous draft."],
-    "toolbar.version": ["表情贴纸增强插件 V2.2.1\n支持分站配色、快捷回复和 Markdown 转 BBCode。","表情貼圖增強外掛 V2.2.1\n支援各網站獨立配色、快速回覆與 Markdown 轉 BBCode。","スタンプ拡張 V2.2.1\nサイトごとの配色、クイック返信、Markdown から BBCode への変換に対応。","Stickers PlusPlus V2.2.1\nPer-site themes, quick replies and Markdown to BBCode conversion."],
+    "toolbar.version": ["表情贴纸增强插件 V2.3.0\n支持分站配色、快捷回复和 Markdown 转 BBCode。","表情貼圖增強外掛 V2.3.0\n支援各網站獨立配色、快速回覆與 Markdown 轉 BBCode。","スタンプ拡張 V2.3.0\nサイトごとの配色、クイック返信、Markdown から BBCode への変換に対応。","Stickers PlusPlus V2.3.0\nPer-site themes, quick replies and Markdown to BBCode conversion."],
     "mascot.handle": ["无法读取图片透明度。拖动此按钮移动看板娘，点击上传图片。","無法讀取圖片透明度。拖曳此按鈕移動看板娘，點選即可上傳圖片。","画像の透明度を取得できません。このボタンをドラッグして看板娘を移動し、クリックして画像をアップロードできます。","Image transparency is unavailable. Drag this button to move the mascot or click to upload an image."],
     "image.loading": ["正在加载第 {number} 张贴纸","正在載入第 {number} 張貼圖","スタンプ {number} を読み込み中","Loading sticker {number}"],
     "image.retry": ["第 {number} 张贴纸加载失败，点击重试","第 {number} 張貼圖載入失敗，點選重試","スタンプ {number} の読み込みに失敗しました。押すと再試行します。","Sticker {number} failed to load. Click to retry."],
@@ -542,7 +542,45 @@ const messages = {
     "error.registrationClosed": ["服务端暂未开放注册。","伺服器暫未開放註冊。","現在、新規登録は受け付けていません。","Registration is currently closed."],
     "error.registerPassword": ["密码未通过服务端校验，请检查长度和格式。","密碼未通過伺服器驗證，請檢查長度和格式。","パスワードの長さと形式を確認してください。","The server rejected this password. Check its length and format."],
     "error.registerUsername": ["用户名未通过服务端校验，请检查长度和格式。","使用者名稱未通過伺服器驗證，請檢查長度和格式。","ユーザー名の長さと形式を確認してください。","The server rejected this username. Check its length and format."],
-    "error.registrationRejected": ["服务端未接受注册请求。若已提交过注册，请先尝试登录。否则请检查用户名和密码格式。","伺服器未接受註冊請求。若已送出過註冊，請先嘗試登入。否則請檢查使用者名稱與密碼格式。","登録リクエストが拒否されました。すでに登録を試した場合はログインしてみてください。初回の場合はユーザー名とパスワードの形式を確認してください。","The server declined the request. If you’ve already tried registering, try signing in first. Otherwise, check the username and password format."]
+    "error.registrationRejected": ["服务端未接受注册请求。若已提交过注册，请先尝试登录。否则请检查用户名和密码格式。","伺服器未接受註冊請求。若已送出過註冊，請先嘗試登入。否則請檢查使用者名稱與密碼格式。","登録リクエストが拒否されました。すでに登録を試した場合はログインしてみてください。初回の場合はユーザー名とパスワードの形式を確認してください。","The server declined the request. If you’ve already tried registering, try signing in first. Otherwise, check the username and password format."],
+    "photo.title": ["编辑图片","編輯圖片","画像を編集","Edit image"],
+    "photo.mosaic": ["马赛克","馬賽克","モザイク","Mosaic"],
+    "photo.cover": ["遮挡","遮蓋","塗り潰し","Cover"],
+    "photo.arrow": ["箭头","箭頭","矢印","Arrow"],
+    "photo.rect": ["方框","方框","四角形","Box"],
+    "photo.pen": ["画笔","畫筆","ペン","Pen"],
+    "photo.text": ["文字","文字","文字","Text"],
+    "photo.rotate": ["顺时针旋转 90°","順時針旋轉 90°","右に 90° 回転","Rotate 90° clockwise"],
+    "photo.caption": ["输入文字，再点图片放置","輸入文字，再點圖片放置","入力して画像をタップ","Type, then tap the image"],
+    "photo.red": ["红色","紅色","赤","Red"],
+    "photo.gold": ["橙色","橙色","オレンジ","Orange"],
+    "photo.green": ["绿色","綠色","緑","Green"],
+    "photo.blue": ["蓝色","藍色","青","Blue"],
+    "photo.black": ["黑色","黑色","黒","Black"],
+    "photo.white": ["白色","白色","白","White"],
+    "photo.weight": ["大小","大小","サイズ","Size"],
+    "photo.solid": ["不透明色块","不透明色塊","不透明な塗り潰し","Opaque fill"],
+    "photo.mosaicHint": ["拖动框选打码区域。敏感信息建议用「遮挡」。","拖曳框選馬賽克區域。敏感資訊建議用「遮蓋」。","ドラッグで範囲を選択。個人情報には塗り潰しを推奨します。","Drag over an area to pixelate it. Use Cover for sensitive details."],
+    "photo.coverHint": ["拖动框选，完全盖住文字或二维码。","拖曳框選，完全蓋住文字或 QR 碼。","ドラッグして文字や QR コードを覆います。","Drag to hide text or QR codes under a solid block."],
+    "photo.arrowHint": ["从起点拖向要指示的位置。","從起點拖向要指示的位置。","矢印を向けたい方向にドラッグします。","Drag toward the point you want to highlight."],
+    "photo.rectHint": ["拖动绘制方框。","拖曳繪製方框。","ドラッグして四角形を描きます。","Drag to outline an area."],
+    "photo.penHint": ["在图片上自由绘制。","在圖片上自由繪製。","画像の上に自由に描けます。","Draw directly on the image."],
+    "photo.textHint": ["输入标注后，点击或拖动选择放置位置。","輸入標註後，點選或拖曳選擇位置。","文字を入力し、タップまたはドラッグで配置します。","Type a label, then click or drag to place it."],
+    "photo.zoomOut": ["缩小","縮小","縮小","Zoom out"],
+    "photo.zoomIn": ["放大","放大","拡大","Zoom in"],
+    "photo.fit": ["适应窗口","符合視窗","全体表示","Fit"],
+    "photo.save": ["保存 PNG","儲存 PNG","PNG 保存","Save PNG"],
+    "photo.done": ["完成并上传","完成並上傳","完了して送信","Upload"],
+    "photo.local": ["仅在本地编辑，动图取静态帧。完成后压缩上传至","僅在本機編輯，動圖取靜態影格。完成後壓縮上傳至","端末内で編集し、アニメは静止画になります。完了後の圧縮送信先","Local edits only. Animations become stills. Upload sends a compressed copy to"],
+    "photo.loading": ["正在读取图片…","正在讀取圖片…","画像を読み込み中…","Loading image…"],
+    "photo.saving": ["正在保存 PNG…","正在儲存 PNG…","PNG を保存中…","Saving PNG…"],
+    "photo.compressing": ["正在压缩图片…","正在壓縮圖片…","画像を圧縮中…","Compressing image…"],
+    "photo.uploading": ["正在上传编辑后的图片…","正在上傳編輯後的圖片…","編集後の画像を送信中…","Uploading edited image…"],
+    "photo.changed": ["原回复框或草稿已变化，无法插入。请先将图片保存到本地。","原回覆框或草稿已變更，無法插入。請先將圖片儲存到本機。","返信欄または下書きが変更されました。画像を端末に保存してください。","The original reply box or draft changed. Save the image locally before closing."],
+    "photo.decodeError": ["无法读取这张图片，请重新复制或换用较小的图片。","無法讀取這張圖片，請重新複製或改用較小的圖片。","画像を読み込めません。もう一度コピーするか、小さな画像をお試しください。","Could not read this image. Copy it again or try a smaller image."],
+    "photo.exportError": ["图片导出失败，请重试或换用较小的图片。","圖片匯出失敗，請重試或改用較小的圖片。","画像の書き出しに失敗しました。再試行するか、小さな画像をお試しください。","Image export failed. Try again or use a smaller image."],
+    "photo.pan": ["移动画布","移動畫布","画像を移動","Pan image"],
+    "photo.panHint": ["拖动查看图片，选择工具继续编辑。","拖曳檢視圖片，選擇工具繼續編輯。","ドラッグで移動し、ツールを選んで編集を再開します。","Drag to pan. Select a tool to resume editing."]
 };
 // END GENERATED LOCALES
 
@@ -1745,7 +1783,7 @@ function setupMascot() {
     box.appendChild(svg);
     document.body.appendChild(box);
 
-    let start, frame, image, source, previewReader, previewTimer;
+    let start, frame, image, source;
     // 手机页的固定看板可能正好盖住快捷回复按钮。用看板所在的矩形作为观察区，
     // 滚动时由浏览器判断相交，避让期间不改动保存的位置，也不反复读布局。
     let avoidance, pending;
@@ -1845,25 +1883,6 @@ function setupMascot() {
         next.src = src;
     }
 
-    function clearPreview() {
-        if (!previewReader) return;
-        previewReader.abort();
-        previewReader = null;
-        clearTimeout(previewTimer);
-    }
-    function preview(file) {
-        if (box.hidden) return;
-        clearPreview();
-        const reader = new FileReader();
-        previewReader = reader;
-        reader.onload = () => {
-            if (reader !== previewReader || box.hidden) return;
-            show(reader.result);
-            previewTimer = setTimeout(update, 4000);
-        };
-        reader.onerror = () => { if (reader === previewReader) update(); };
-        reader.readAsDataURL(file);
-    }
     function update() {
         const size = Math.floor(Number(customize.kanbansize) / (mobile ? 2 : 1));
         const hidden = customize.showMascot === false || !customize.kanbanimg || customize.kanbanimg === nullimg ||
@@ -1871,7 +1890,6 @@ function setupMascot() {
         box.hidden = hidden;
         box.style.display = hidden ? 'none' : 'block';
         observeEditors();
-        clearPreview();
         show(hidden ? null : customize.kanbanimg);
         if (hidden) return;
         box.style.width = 128 * size / 100 + 'px';
@@ -1930,7 +1948,534 @@ function setupMascot() {
     box.addEventListener('pointercancel', finish);
     box.addEventListener('lostpointercapture', finish);
     update();
-    return { update, preview, box, observeEditors };
+    return { update, box, observeEditors };
+}
+
+// 手动选图和粘贴共用上传协议。粘贴只接收编辑窗口已重新编码的文件。
+function upimgfunc(file, state, review) {
+    const fail = problem => review ? review.fail(problem) : sppUi.failure(problem, { source: 'upload' });
+    const body = new FormData();
+    body.append('file', file, file.name);
+    let login;
+    if (localStorage.logindata) {
+        try { login = JSON.parse(localStorage.logindata); } catch { /* 损坏的会话不应静默改成游客上传。 */ }
+        if (!Array.isArray(login) || !login[0] || !login[1]) { fail('error.session'); return; }
+    }
+    const options = {
+        url: iApi + 'upload', type: 'POST', dataType: 'json', data: body,
+        contentType: false, processData: false, global: false, timeout: 90000
+    };
+    if (login && login[2]) options.headers = { Authorization: 'Bearer ' + login[2] };
+    const mode = state.frame ? 'iframe' : state.visual ? 'visual' : state.markdown ? 'markdown' : 'text';
+    const measure = sppDiagnostics.start('error.imageUpload', { mode });
+    let request;
+    try { request = $.ajax(options); }
+    catch { fail(requestProblem('error.imageUpload', { reason: 'error.network' })); return; }
+    request.done((data, status, xhr) => {
+        const links = data?.data?.links;
+        if (!data?.status || !isSafeBBUrl(links?.url)) {
+            fail(requestProblem('error.imageUpload', { data, trace: measure(xhr, status) }));
+            return;
+        }
+        if (review && !review.complete()) return;
+        insertSticker(state, links.url, null, links.bbcode);
+        if (!login) {
+            setTimeout(() => sppUi.success('common.guestupimgT'), 1000);
+        } else if (!login[2] && !localStorage.Alertless) {
+            sppUi.success('common.guestupimgT');
+            try { localStorage.setItem('Alertless', true); } catch { /* 不影响上传结果。 */ }
+        }
+    }).fail((xhr, status) => fail(requestProblem('error.imageUpload', { xhr, status, trace: measure(xhr, status) })));
+    return request;
+}
+
+function editPastedImage(event, state) {
+    const data = event.clipboardData;
+    if (!data || !canEdit(state)) return;
+    const image = file => /^image\/(jpeg|png|gif|jpg|webp)$/i.test(file?.type);
+    const file = Array.from(data.files || []).find(image) ||
+        Array.from(data.items || []).find(item => image(item) && item.kind !== 'string')?.getAsFile?.();
+    if (!image(file)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    openImageEditor(state, file);
+}
+
+// 编辑过程仅保留一份解码图和绘图命令。保存和上传各从原图重绘，缩放预览不降低导出画质。
+function imageScene(bitmap) {
+    const history = [], future = [];
+    const {width, height} = bitmap;
+    const edge = Math.max(width, height);
+    let turn = 0;
+    function dimensions(limit) {
+        const k = Math.min(1, limit / edge);
+        const w = Math.max(1, Math.round(width * k)), h = Math.max(1, Math.round(height * k));
+        return turn % 2 ? [h, w] : [w, h];
+    }
+
+    // 每个操作使用落笔时的方向与原图像素坐标，旋转时不反复变换旧坐标。
+    function orient(ctx, angle) {
+        const [w,h] = dimensions(Infinity);
+        const {canvas} = ctx;
+        ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, canvas.width / 2, canvas.height / 2);
+        ctx.rotate((turn - angle) * Math.PI / 2);
+        ctx.translate(-(angle % 2 ? height : width) / 2, -(angle % 2 ? width : height) / 2);
+    }
+    function redact(ctx, op) {
+        const m = ctx.getTransform();
+        const mapX = p => m.a * p.x + m.c * p.y + m.e;
+        const mapY = p => m.b * p.x + m.d * p.y + m.f;
+        const {a,b} = op;
+        const left = Math.max(0, Math.floor(Math.min(mapX(a),mapX(b))));
+        const top = Math.max(0, Math.floor(Math.min(mapY(a),mapY(b))));
+        const w = Math.min(ctx.canvas.width, Math.ceil(Math.max(mapX(a),mapX(b)))) - left;
+        const h = Math.min(ctx.canvas.height, Math.ceil(Math.max(mapY(a),mapY(b)))) - top;
+        if (w < 1 || h < 1) return;
+        ctx.resetTransform();
+        if (op.tool === 'cover') {
+            ctx.fillStyle = '#14151b';
+            ctx.fillRect(left,top,w,h);
+            return;
+        }
+        const grid = document.createElement('canvas');
+        const block = Math.max(6, op.weight * 5 * Math.hypot(m.a,m.b));
+        grid.width = Math.max(1, Math.round(w / block));
+        grid.height = Math.max(1, Math.round(h / block));
+        const sample = grid.getContext('2d');
+        sample.imageSmoothingQuality = 'high';
+        sample.drawImage(ctx.canvas,left,top,w,h,0,0,grid.width,grid.height);
+        // 替换选区，避免带透明度的色块叠加时仍能看到原图。
+        ctx.clearRect(left,top,w,h);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(grid,left,top,w,h);
+        grid.width = grid.height = 0;
+    }
+    function draw(canvas, op, draft = false) {
+        if (op.tool === 'rotate') return;
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        try {
+            orient(ctx, op.turn);
+            const {a,b,tool,color,weight} = op;
+            const dx = b.x - a.x, dy = b.y - a.y;
+            ctx.fillStyle = ctx.strokeStyle = color;
+            ctx.lineWidth = weight;
+            ctx.lineCap = ctx.lineJoin = 'round';
+            if (tool === 'cover' || tool === 'mosaic') {
+                if (!draft) { redact(ctx,op); return; }
+                ctx.fillStyle = tool === 'cover' ? '#14151b' : '#232135aa';
+                ctx.fillRect(a.x,a.y,dx,dy);
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = Math.max(1,weight/2);
+                ctx.setLineDash([weight*2,weight]);
+                ctx.strokeRect(a.x,a.y,dx,dy);
+            } else if (tool === 'rect') {
+                ctx.strokeRect(a.x,a.y,dx,dy);
+            } else if (tool === 'text') {
+                const size = weight * 6;
+                ctx.font = 'bold ' + size + 'px system-ui,sans-serif';
+                ctx.textBaseline = 'middle';
+                ctx.lineWidth = size / 9;
+                ctx.strokeStyle = color === '#151820' ? '#fff' : '#151820';
+                ctx.strokeText(op.text,b.x,b.y);
+                ctx.fillText(op.text,b.x,b.y);
+            } else if (tool === 'arrow') {
+                const length = Math.hypot(dx,dy);
+                const tip = Math.min(length * .52, weight * 4.6);
+                ctx.translate(a.x,a.y);
+                ctx.rotate(Math.atan2(dy,dx));
+                ctx.beginPath();
+                ctx.moveTo(0,0);
+                ctx.lineTo(length-tip*.65,0);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(length,0);
+                ctx.lineTo(length-tip,tip*.48);
+                ctx.lineTo(length-tip*.76,0);
+                ctx.lineTo(length-tip,-tip*.48);
+                ctx.closePath();
+                ctx.fill();
+            } else if (tool === 'pen') {
+                ctx.beginPath();
+                ctx.moveTo(a.x,a.y);
+                for (const p of op.points) ctx.lineTo(p.x,p.y);
+                ctx.lineTo(b.x,b.y);
+                ctx.stroke();
+            }
+        } finally { ctx.restore(); }
+    }
+    function render(canvas,limit) {
+        [canvas.width, canvas.height] = dimensions(limit);
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        orient(ctx,0);
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(bitmap,0,0);
+        ctx.restore();
+        for (const op of history) draw(canvas,op);
+    }
+    function commit(op) {
+        future.length = 0;
+        history.push(op);
+        if (op.tool === 'rotate') turn = (turn + 1) % 4;
+    }
+    function step(redo) {
+        const op = (redo ? future : history).pop();
+        if (!op) return;
+        (redo ? history : future).push(op);
+        if (op.tool === 'rotate') turn = (turn + (redo ? 1 : 3)) % 4;
+    }
+    return {dimensions, render, draw, commit, step, edge,
+        get turn() {return turn;}, get undoable() {return !!history.length;}, get redoable() {return !!future.length;}};
+}
+
+async function decodeClipboardImage(file) {
+    if (typeof createImageBitmap === 'function') return createImageBitmap(file);
+    const localUrl = URL.createObjectURL(file);
+    try {
+        const img = new Image();
+        img.src = localUrl;
+        await img.decode();
+        const still = document.createElement('canvas');
+        still.width = img.naturalWidth;
+        still.height = img.naturalHeight;
+        still.getContext('2d').drawImage(img,0,0);
+        return still;
+    } finally { URL.revokeObjectURL(localUrl); }
+}
+
+async function encodeImageScene(scene, save) {
+    const canvas = document.createElement('canvas');
+    try {
+        // 导出像素只来自扁平化画布，不复制原文件、EXIF 或任何可移除的遮挡图层。
+        scene.render(canvas, save ? Infinity : 2560);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve,save ? 'image/png' : 'image/webp',.88));
+        if (!blob?.size || !['image/png','image/webp'].includes(blob.type)) throw Error('Canvas export failed');
+        return new File([blob], 'sticker-' + Date.now() + (blob.type === 'image/webp' ? '.webp' : '.png'), {type:blob.type});
+    } finally { canvas.width = canvas.height = 0; }
+}
+
+// 粘贴窗口使用封闭的影子树，原图不进入论坛 DOM、贴纸缓存或看板。
+function openImageEditor(state, file) {
+    const {node, label, button, panel} = sppUi;
+    const view = panel({title:'photo.title',kind:'upload',symbol:'image',privateForm:true});
+    view.dialog.classList.add('photo-editor');
+    const session = localStorage.logindata, endpoint = iApi;
+    const form = state.textArea.form, frame = state.frame?.contentDocument;
+    const visual = state.visual, markdown = state.markdown;
+    const target = frame?.body || (visual ? state.editor : markdown ? state.source : state.textArea);
+    const selection = target.ownerDocument.getSelection();
+    const range = selection?.rangeCount && target.contains(selection.getRangeAt(0).commonAncestorContainer)
+        ? selection.getRangeAt(0).cloneRange() : null;
+    const caret = !frame && !visual && [target.selectionStart, target.selectionEnd, target.selectionDirection];
+    const draft = caret ? target.value : target.innerHTML;
+    let scene, bitmap, pending, drawing, observer, paintFrame, zoom = 1, panning = false;
+    let tool = 'mosaic', color = '#ef414b', work = 'photo.loading';
+    const meta = node('span','photo-meta muted');
+    view.closeButton.before(meta);
+    const bar = node('div','photo-bar'), tools = node('div','photo-tools'), history = node('div','photo-history');
+    const options = node('div','photo-options');
+    const viewport = node('div','photo-viewport');
+    const paper = node('div','photo-paper'), base = node('canvas'), layer = node('canvas','photo-layer');
+    const info = node('div','photo-info'), tip = node('span','photo-tip'), zoomTools = node('div','photo-zoom');
+    const status = node('span','photo-status muted');
+    status.setAttribute('role','status');
+    paper.append(base,layer);
+    viewport.append(paper,status);
+    bar.append(tools,history);
+    info.append(tip,zoomTools);
+    const note = label('p','photo-note muted','photo.local');
+    const destination = node('bdi');
+    try { destination.textContent = new URL(endpoint,document.baseURI).host; }
+    catch { destination.textContent = tr('error.invalidEndpoint'); }
+    const footer = node('div','photo-footer');
+    footer.append(note,destination);
+    view.body.append(bar,options,viewport,info);
+    view.actions.append(footer);
+
+    const labels = {mosaic:'photo.mosaic', cover:'photo.cover', arrow:'photo.arrow',
+        rect:'photo.rect', pen:'photo.pen', text:'photo.text'};
+    const hints = {mosaic:'photo.mosaicHint',cover:'photo.coverHint',arrow:'photo.arrowHint',
+        rect:'photo.rectHint',pen:'photo.penHint',text:'photo.textHint'};
+    const choices = new Map();
+    for (const [name,key] of Object.entries(labels)) {
+        const item = button(key,()=>{
+            panning = false;
+            tool = name;
+            refresh();
+            if (tool === 'text') caption.focus();
+        },'quiet',name);
+        item.dataset.tool = name;
+        choices.set(name,item);
+        tools.append(item);
+    }
+    const rotate = button('photo.rotate',()=>{
+        scene.commit({tool:'rotate'});
+        zoom = 1;
+        render();
+    },'quiet square','rotate',true);
+    const undo = button('editor.undo',()=>step(false),'quiet square','undo',true);
+    const redo = button('editor.redo',()=>step(true),'quiet square','redo',true);
+    history.append(rotate,undo,redo);
+    const caption = node('input','photo-caption');
+    caption.type = 'text';
+    caption.maxLength = 160;
+    caption.autocomplete = 'off';
+    caption.dataset.sppPlaceholder = 'photo.caption';
+    const palette = node('div','photo-palette');
+    const colors = ['#ef414b','#ffb51c','#00b887','#2684ff','#151820','#ffffff'];
+    const colorKeys = ['photo.red','photo.gold','photo.green','photo.blue','photo.black','photo.white'];
+    colors.forEach((value,index)=>{
+        const swatch = button(colorKeys[index],()=>{color=value;refresh();},'photo-swatch',null,true);
+        swatch.style.setProperty('--swatch',value);
+        swatch.dataset.color = value;
+        palette.append(swatch);
+    });
+    const weightLabel = node('label','photo-weight');
+    const weight = node('input');
+    weight.type = 'range';
+    weight.min = '1';
+    weight.max = '5';
+    weight.value = '3';
+    weightLabel.append(label('span','','photo.weight'),weight);
+    const solid = label('span','muted','photo.solid');
+    options.append(caption,palette,weightLabel,solid);
+    const zoomOut = button('photo.zoomOut',()=>magnify(-1),'quiet square','minus',true);
+    const pan = button('photo.pan',()=>{ panning = !panning; refresh(); },'quiet square','move',true);
+    const zoomIn = button('photo.zoomIn',()=>magnify(1),'quiet square','plus',true);
+    const fit = button('photo.fit',()=>magnify(0),'quiet');
+    zoomTools.append(pan,zoomOut,fit,zoomIn);
+    const save = button('photo.save',()=>output(true),'photo-save','download');
+    view.actions.append(save);
+    view.cancel();
+    // 使用独立按钮，输入标注文字时 Enter 绝不触发上传。
+    const send = button('photo.done',()=>output(false),'primary','upload');
+    send.dataset.action = 'accept';
+    view.actions.append(send);
+
+    function refresh() {
+        const locked = !!work || !scene || !!drawing;
+        for (const el of [...bar.querySelectorAll('button'),...options.querySelectorAll('input,button'),save,send]) {
+            el.disabled = locked;
+        }
+        if (zoom === 1) panning = false;
+        pan.hidden = zoom === 1;
+        pan.disabled = locked;
+        pan.setAttribute('aria-pressed',String(panning));
+        layer.style.cursor = panning ? (drawing ? 'grabbing' : 'grab') : 'crosshair';
+        for (const [name,el] of choices) el.setAttribute('aria-pressed',String(!panning && name === tool));
+        for (const el of palette.children) el.setAttribute('aria-pressed',String(el.dataset.color === color));
+        palette.hidden = tool === 'mosaic' || tool === 'cover';
+        weightLabel.hidden = tool === 'cover';
+        caption.hidden = tool !== 'text';
+        solid.hidden = tool !== 'cover';
+        status.hidden = !work;
+        status.textContent = work ? tr(work) : '';
+        paper.hidden = !scene;
+        undo.disabled = locked || !scene.undoable;
+        redo.disabled = locked || !scene.redoable;
+        zoomOut.disabled = fit.disabled = locked || zoom <= 1;
+        zoomIn.disabled = locked || zoom >= 4;
+        tip.textContent = tr(panning ? 'photo.panHint' : hints[tool]);
+        tip.setAttribute('role','status');
+        layer.setAttribute('aria-label',tip.textContent);
+        if (scene) meta.textContent = scene.dimensions(Infinity).join(' × ') + ' px';
+        view.dialog.setAttribute('aria-busy',String(!!work));
+    }
+    function layout() {
+        if (!scene || !view.active) return;
+        const [w,h] = scene.dimensions(Infinity);
+        const factor = Math.min((viewport.clientWidth-24)/w,(viewport.clientHeight-24)/h,2) * zoom;
+        if (factor <= 0) return;
+        paper.style.width = Math.max(1,w*factor) + 'px';
+        paper.style.height = Math.max(1,h*factor) + 'px';
+    }
+    function magnify(delta) {
+        if (!scene || drawing) return;
+        const x = (viewport.scrollLeft+viewport.clientWidth/2)/viewport.scrollWidth;
+        const y = (viewport.scrollTop+viewport.clientHeight/2)/viewport.scrollHeight;
+        zoom = delta ? Math.max(1,Math.min(4,zoom+delta)) : 1;
+        layout();
+        viewport.scrollLeft = x*viewport.scrollWidth-viewport.clientWidth/2;
+        viewport.scrollTop = y*viewport.scrollHeight-viewport.clientHeight/2;
+        refresh();
+    }
+    function render() {
+        scene.render(base,2048);
+        layer.width = base.width;
+        layer.height = base.height;
+        refresh();
+        layout();
+    }
+    function step(forward) {
+        if (!scene || drawing || work) return;
+        scene.step(forward);
+        render();
+    }
+    view.dialog.addEventListener('keydown',event=>{
+        if (event.isComposing || event.target === caption || !(event.ctrlKey || event.metaKey)) return;
+        if (event.code === 'KeyZ' || event.code === 'KeyY') {
+            event.preventDefault();
+            step(event.shiftKey || event.code === 'KeyY');
+        }
+    });
+    function point(event) {
+        const bounds = layer.getBoundingClientRect();
+        const [w,h] = scene.dimensions(Infinity);
+        return {x:w*Math.max(0,Math.min(1,(event.clientX-bounds.left)/bounds.width)),
+            y:h*Math.max(0,Math.min(1,(event.clientY-bounds.top)/bounds.height))};
+    }
+    function preview() {
+        paintFrame = null;
+        layer.getContext('2d').clearRect(0,0,layer.width,layer.height);
+        if (drawing) scene.draw(layer,drawing,true);
+    }
+    layer.addEventListener('pointerdown',event=>{
+        if (!scene || work || drawing || event.button !== 0) return;
+        event.preventDefault();
+        if (panning) {
+            layer.setPointerCapture?.(event.pointerId);
+            drawing = {id:event.pointerId,x:viewport.scrollLeft+event.clientX,y:viewport.scrollTop+event.clientY};
+            refresh();
+            return;
+        }
+        if (tool === 'text' && !caption.value.trim()) { caption.focus(); return; }
+        layer.setPointerCapture?.(event.pointerId);
+        const a = point(event);
+        const size = Math.max(1,scene.edge/240) * [0,.4,.65,1,1.65,2.5][Number(weight.value)];
+        drawing = {id:event.pointerId,tool,turn:scene.turn,color,weight:size,a,b:a,points:[],text:caption.value.trim()};
+        view.error('');
+        refresh();
+        preview();
+    });
+    layer.addEventListener('pointermove',event=>{
+        if (!drawing || drawing.id !== event.pointerId) return;
+        if (panning) {
+            viewport.scrollLeft = drawing.x-event.clientX;
+            viewport.scrollTop = drawing.y-event.clientY;
+            return;
+        }
+        drawing.b = point(event);
+        if (tool === 'pen') drawing.points.push(drawing.b);
+        if (!paintFrame) paintFrame = requestAnimationFrame(preview);
+    });
+    function finish(event) {
+        if (!drawing || drawing.id !== event.pointerId) return;
+        const op = drawing;
+        drawing = null;
+        if (panning) { refresh(); return; }
+        if (paintFrame) cancelAnimationFrame(paintFrame);
+        preview();
+        if (event.type === 'pointerup') {
+            op.b = point(event);
+            if (tool === 'text' || tool === 'pen' || (tool === 'arrow' ?
+                Math.hypot(op.b.x-op.a.x,op.b.y-op.a.y) > 0 : op.a.x !== op.b.x && op.a.y !== op.b.y)) {
+                scene.draw(base,op);
+                scene.commit(op);
+            }
+        }
+        refresh();
+    }
+    for (const type of ['pointerup','pointercancel','lostpointercapture']) layer.addEventListener(type,finish);
+    function fail(problem) {
+        if (!view.active) return;
+        work = '';
+        pending = null;
+        refresh();
+        view.error(problem);
+    }
+    function validTarget() {
+        if (!view.active) return false;
+        if (session !== localStorage.logindata || endpoint !== iApi) { fail('common.accountChanged'); return false; }
+        try {
+            const url = new URL(endpoint + 'upload',document.baseURI);
+            if (!/^https?:$/.test(url.protocol) || url.host !== destination.textContent) throw Error();
+        } catch { fail('error.invalidEndpoint'); return false; }
+        if (!canEdit(state) || state.textArea.form !== form || state.frame?.contentDocument !== frame ||
+            !target.isConnected || visual !== state.visual || markdown !== state.markdown ||
+            (caret ? target.value : target.innerHTML) !== draft) {
+            fail('photo.changed');
+            return false;
+        }
+        return true;
+    }
+    function restore() {
+        if (caret) target.setSelectionRange(...caret);
+        else if (range && target.contains(range.commonAncestorContainer)) {
+            if (visual) state.savedRange = range.cloneRange();
+            if (view.restoreFocus !== false) {
+                selection.removeAllRanges();
+                selection.addRange(range);
+            }
+        }
+    }
+    function complete() {
+        if (!validTarget()) return false;
+        pending = null;
+        view.close();
+        return true;
+    }
+    async function output(local) {
+        if (!scene || work || drawing || !view.active || (!local && !validTarget())) return;
+        view.error('');
+        work = local ? 'photo.saving' : 'photo.compressing';
+        refresh();
+        try {
+            const exported = await encodeImageScene(scene,local);
+            if (!view.active) return;
+            if (local) {
+                const link = node('a');
+                link.download = exported.name;
+                const href = link.href = URL.createObjectURL(exported);
+                try { link.click(); }
+                finally { setTimeout(URL.revokeObjectURL.bind(URL,href),60000); }
+                work = '';
+                refresh();
+                return;
+            }
+            if (!validTarget()) return;
+            work = 'photo.uploading';
+            refresh();
+            pending = upimgfunc(exported,state,{complete,fail});
+        } catch { fail('photo.exportError'); }
+    }
+    function release(image) {
+        if (image?.close) image.close();
+        else if (image) image.width = image.height = 0;
+    }
+    view.refresh = refresh;
+    view.onClose = ()=>{
+        observer?.disconnect();
+        window.removeEventListener('resize',layout);
+        if (paintFrame) cancelAnimationFrame(paintFrame);
+        pending?.abort?.();
+        release(bitmap);
+        bitmap = scene = drawing = null;
+        base.width = base.height = layer.width = layer.height = 0;
+        view.restoreFocus = !activeEditor || activeEditor === state;
+    };
+    view.afterClose = ()=>{
+        if (target.isConnected && (caret ? target.value : target.innerHTML) === draft) restore();
+    };
+    translateControls(view.dialog);
+    refresh();
+    view.open(view.closeButton);
+    if (typeof ResizeObserver === 'function') {
+        observer = new ResizeObserver(layout);
+        observer.observe(viewport);
+    } else window.addEventListener('resize',layout);
+    decodeClipboardImage(file).then(image=>{
+        if (!view.active) { release(image); return; }
+        bitmap = image;
+        if (!image.width || !image.height) throw Error('Empty image');
+        scene = imageScene(image);
+        work = '';
+        render();
+    }).catch(()=>{
+        if (!view.active) return;
+        scene = null;
+        fail('photo.decodeError');
+    });
 }
 
 const stickerImageCss = "/* 60 px 的固定点击区域始终占位，只有实际加载的图片启动旋转动画。 */\n.stickerpp-image-panel { line-height: 0; }\n.stickerpp-image-panel button.stickerpp-tile {\n    position: relative; display: inline-block; box-sizing: border-box; vertical-align: top;\n    width: 60px; height: 60px; min-width: 0; min-height: 0; padding: 0; margin: 0;\n    background: transparent; border: 0; border-radius: 9px; box-shadow: none;\n    appearance: none; cursor: pointer; opacity: 1; line-height: 0;\n    -webkit-tap-highlight-color: transparent; touch-action: manipulation;\n}\n.stickerpp-tile .stickerpp-smile {\n    display: block; width: 60px; height: 60px; object-fit: scale-down; padding: 0;\n    border: 0; margin: 0; visibility: hidden;\n}\n.stickerpp-tile:not([data-state=\"ready\"])::before {\n    content: \"\"; position: absolute; inset: 3px; border-radius: 8px;\n    background-color: rgba(103, 134, 169, .09);\n}\n.stickerpp-tile[data-state=\"loading\"]::after, .stickerpp-tile[data-state=\"error\"]::after {\n    content: \"\"; position: absolute; inset: 19px;\n    background: center / contain no-repeat url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b82ce' stroke-width='2.5'%3E%3Ccircle cx='12' cy='12' r='9' opacity='.2'/%3E%3Cpath d='M12 3a9 9 0 0 1 9 9' stroke-linecap='round'/%3E%3C/svg%3E\");\n}\n.stickerpp-tile[data-state=\"loading\"]::after { animation: stickerpp-rotate .85s linear infinite; }\n.stickerpp-image-panel button.stickerpp-tile:disabled { cursor: progress; opacity: 1; }\n.stickerpp-tile[data-state=\"error\"]::before { background-color: rgba(220, 119, 44, .11); }\n.stickerpp-tile[data-state=\"error\"]::after {\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cc7024' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10a8 8 0 1 0-1 7M20 4v6h-6'/%3E%3C/svg%3E\");\n}\n.stickerpp-tile[data-state=\"ready\"] .stickerpp-smile { visibility: visible; animation: stickerpp-appear .12s ease-out; }\n.stickerpp-image-panel button.stickerpp-tile:is(:enabled:hover, :focus-visible) {\n    outline: 2px solid var(--spp-focus, #4386ca); outline-offset: -2px;\n}\n@keyframes stickerpp-rotate { to { transform: rotate(360deg); } }\n@keyframes stickerpp-appear { from { opacity: 0; } to { opacity: 1; } }\n@media (prefers-reduced-motion: reduce) {\n    .stickerpp-tile[data-state=\"loading\"]::after, .stickerpp-tile[data-state=\"ready\"] .stickerpp-smile { animation: none; }\n}";
@@ -3226,7 +3771,6 @@ function setMarkdown(state, enabled, restore = false) {
                 event.stopPropagation();
                 syncMarkdown(state);
             });
-            source.addEventListener('paste', state.pasteImage);
         }
         state.source.value = state.converted?.output === state.textArea.value ? state.converted.source : state.textArea.value;
         state.written = state.textArea.value;
@@ -3257,8 +3801,7 @@ function setMarkdown(state, enabled, restore = false) {
     return true;
 }
 
-function bindComposer($container, state, pasteImage) {
-    state.pasteImage = pasteImage;
+function bindComposer($container, state) {
     state.mdToggle = $container.find('.stickerpp-md-mode')[0];
     state.previewToggle = $container.find('.stickerpp-preview-toggle')[0];
     const area = state.textArea;
@@ -3559,16 +4102,26 @@ function bindFrame(state, frame) {
     if (!frame) return;
     let doc;
     function activate() { activeEditor = state; }
-    function listen() {
+    function paste(event) {
+        if (doc?.body?.contains(event.target) && !event.target.closest?.('input, textarea, [contenteditable=false]')) {
+            editPastedImage(event, state);
+        }
+    }
+    function detach() {
         doc?.removeEventListener('focusin', activate);
+        doc?.removeEventListener('paste', paste, true);
+    }
+    function listen() {
+        detach();
         doc = frame.contentDocument;
         doc?.addEventListener('focusin', activate);
+        doc?.addEventListener('paste', paste, true);
     }
     frame.addEventListener('focus', activate);
     frame.addEventListener('load', listen);
     listen();
     state.unbindFrame = () => {
-        doc?.removeEventListener('focusin', activate);
+        detach();
         frame.removeEventListener('focus', activate);
         frame.removeEventListener('load', listen);
         state.unbindFrame = null;
@@ -3626,6 +4179,13 @@ function unmountEditor(state) {
 
 function watchEditorFields(start) {
     let started = false;
+    // 在论坛处理粘贴之前接管图片，纯文本、插件弹窗及无关输入框仍走原生流程。
+    window.addEventListener('paste', event => {
+        const target = event.target;
+        const state = editors.find(s => target === s.textArea || (s.markdown && target === s.source) ||
+            (s.visual && s.editor.contains(target)));
+        if (state) editPastedImage(event, state);
+    }, true);
     function reconcile(fields) {
         let changed = false;
         const hadEditors = editors.length > 0;
@@ -5327,21 +5887,8 @@ function createContainer(textArea, qufen) {
         modes.hidden = true;
         modes.before(sppUi.label('span', 'spp-quick-label', 'toolbar.singleReply'));
     }
-    bindComposer($container, state, pasteImage);
+    bindComposer($container, state);
     bindToolbar(state);
-    function pasteImage(event) {
-        if (!canEdit(state)) return;
-        const clipboard = event.clipboardData;
-        if (!clipboard) return;
-        const file = Array.from(clipboard.files || []).find(item => /^image\/(jpeg|png|gif|jpg|webp)$/i.test(item.type));
-        if (!file) return;
-        event.preventDefault();
-        const name = Date.now() + '.' + file.type.split('/')[1];
-        if (event.currentTarget === textArea) mascot.preview(file);
-        upimgfunc(file, state, name);
-    }
-    textArea.addEventListener('paste', pasteImage);
-    state.editor.addEventListener('paste', pasteImage);
     return state;
 }
 
@@ -5350,9 +5897,9 @@ function createContainer(textArea, qufen) {
 
 // BEGIN GENERATED DIALOGS — npm run build:editor
 
-const stickerBuild = {"version":"2.2.1"};
+const stickerBuild = {"version":"2.3.0"};
 
-const stickerDialogCss = "/* 只在插件的 Shadow DOM 内生效。固定标题与操作区，中间内容单独滚动。 */\n.modal, .notices {\n    color-scheme: light;\n    --paper: #fff;\n    --surface: #f6f6fb;\n    --wash: var(--spp-wash);\n    --ink: #25233b;\n    --secondary: #66667c;\n    --line: #e3e2ed;\n    --primary: var(--spp-accent);\n    --action: var(--spp-main);\n    --hover: var(--spp-hover);\n    --focus: var(--spp-focus);\n    --success: #12684c;\n    --success-bg: #ddf7ed;\n    --red: #b03048;\n    --red-bg: #ffedf1;\n    --shade: #2019421c;\n    font: 400 14px/1.55 system-ui, -apple-system, \"Segoe UI\", \"Microsoft YaHei\", \"PingFang SC\", \"Yu Gothic UI\", sans-serif;\n    font-variant-numeric: tabular-nums;\n    letter-spacing: normal;\n    color: var(--ink);\n    text-align: start;\n    direction: ltr;\n    overflow-wrap: anywhere;\n    -webkit-text-size-adjust: 100%;\n}\n:host([data-spp-theme=\"dark\"]) :is(.modal,.notices) {\n    color-scheme: dark;\n    --paper: #222332;\n    --surface: #2c2e41;\n    --ink: #f5f4ff;\n    --secondary: #babcd1;\n    --line: #3e4155;\n    --success: #82f2ca;\n    --success-bg: #163e38;\n    --red: #ff9aae;\n    --red-bg: #502938;\n    --shade: #07061366;\n}\n*, *::before, *::after { box-sizing: border-box; }\n[hidden], .modal:not([open]), .actions:empty, .notices:empty { display: none !important; }\nh2, h3, h4, p, dl, dd, pre { margin: 0; }\nbutton, input, textarea { font: inherit; letter-spacing: inherit; color: inherit; margin: 0; }\nbutton { appearance: none; border: 0; background: transparent; padding: 0; }\nbutton, summary, a { -webkit-tap-highlight-color: transparent; cursor: pointer; touch-action: manipulation; }\nbutton:disabled { opacity: .5; cursor: default; }\na { color: var(--primary); text-decoration: none; }\na:hover { text-decoration: underline; }\n:focus-visible:not(.modal) { outline: 2px solid var(--focus); outline-offset: 2px; }\n.modal:focus { outline: none; }\n.modal {\n    position: fixed; inset: 0; padding: 0; margin: auto;\n    width: min(448px, calc(100vw - 28px)); max-width: none; min-width: 0;\n    height: fit-content; max-height: none; background: transparent;\n    overflow: visible; border: 0; border-radius: 22px;\n    box-shadow: 0 24px 90px #130c343d, 0 2px 10px #130c3412;\n    z-index: 2147483647;\n}\n.modal::backdrop, .shade {\n    background: rgb(20 18 45 / 42%);\n    backdrop-filter: blur(4px);\n}\n.modal[data-kind=\"detail\"]::backdrop, .modal[data-kind=\"confirm\"]::backdrop { backdrop-filter: blur(2px); }\n.shade { position: fixed; inset: 0; z-index: 2147483647; }\n.sheet {\n    display: flex; flex-direction: column; overflow: hidden; min-width: 0;\n    max-height: calc(100vh - 36px); max-height: calc(100dvh - 36px);\n    background: var(--paper); border: 1px solid var(--line); border-radius: inherit;\n}\n.heading, .actions {\n    display: flex; align-items: center; gap: 10px; padding: 20px 24px; flex: none;\n}\n.heading { padding-bottom: 15px; }\n.heading h2 { flex: 1; font-size: 19px; line-height: 1.35; font-weight: 700; letter-spacing: -.02em; text-wrap: balance; }\n.icon { display: inline-flex; width: 18px; height: 18px; flex: none; align-items: center; justify-content:center; }\n.icon svg { display: block; width: 100%; height: 100%; }\n.mark {\n    display: grid; place-items: center; width: 38px; height: 38px;\n    background: var(--wash); border-radius: 13px; color: var(--primary); flex: none;\n}\n.mark .icon { width: 22px; height: 22px; }\n.danger .mark { background: var(--red-bg); color: var(--red); }\n.body { padding: 5px 24px 6px; overflow: auto; min-height: 0; overscroll-behavior: contain; scrollbar-width: thin; }\n.message { font-size: 15px; line-height: 1.7; white-space: pre-line; }\n.muted { color: var(--secondary); font-size: 13px; }\n.actions { justify-content: flex-end; flex-wrap: wrap; }\n.actions .switch-login { margin-inline-end: auto; }\n.body .signup-success { background: var(--success-bg); color: var(--success); padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; }\n.button {\n    display: inline-flex; justify-content: center; align-items: center; flex: none; gap: 6px;\n    padding: 9px 16px; min-height: 40px; max-width: 100%;\n    line-height: 1.35; background: var(--paper); color: var(--ink);\n    border: 1px solid var(--line); border-radius: 11px; font-size: 14px; font-weight: 600;\n    transition: background .15s ease, color .15s ease, border-color .15s ease;\n}\n.button:hover:enabled { background: var(--surface); }\n.quiet { border-color: transparent; background: transparent; color: var(--secondary); }\n.square { padding: 6px; width: 36px; min-height: 36px; }\n.square .icon { width: 20px; height: 20px; }\n.primary { color: var(--spp-on-main); background: var(--action); border-color: var(--spp-main-edge); }\n.primary:hover:enabled { background: var(--hover); }\n.destructive { color: white; background: #c2334c; border-color: transparent; }\n.destructive:hover:enabled { background: #ac243c; }\n.soft { border-color: transparent; color: var(--primary); background: var(--wash); }\n.soft:hover:enabled { background: color-mix(in srgb, var(--primary) 16%, var(--paper)); }\n.danger-link { color: var(--red); margin-inline-end: auto; padding-inline: 4px; }\n.danger-link:hover:enabled { background: var(--red-bg); }\n.modal[aria-busy=\"true\"] .actions [data-action=\"accept\"] { opacity: .8; }\n.modal[aria-busy=\"true\"] .actions [data-action=\"accept\"]::before,\n.archive-form[aria-busy=\"true\"] button[type=\"submit\"]::before {\n    content: \"\"; width: 15px; height: 15px; border: 2px solid; border-right-color: transparent;\n    border-radius: 50%; animation: spin .8s linear infinite;\n}\n@keyframes spin { to { transform: rotate(360deg); } }\n.field { display: grid; gap: 6px; margin-bottom: 14px; min-width: 0; }\n.field select {\n    display: block; width: 100%; min-width: 0; font: inherit; color: var(--ink);\n    background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 10px;\n}\n.site-info { color: var(--primary); font-weight: 600; margin-bottom: 8px; }\n@media (max-width: 540px) { .field select { font-size: 16px; } }\n.field:last-child { margin-bottom: 0; }\n.field-label { font-weight: 600; }\n.field input, .field textarea, .search {\n    width: 100%; min-width: 0; padding: 10px 12px; border-radius: 10px;\n    background: var(--surface); border: 1px solid var(--line); color: var(--ink);\n    caret-color: var(--primary);\n}\n.field textarea { resize: vertical; min-height: 84px; height: 140px; max-height: 42vh; }\n.field .muted { font-size: 12px; }\n.field :is(input, textarea, select):focus, .search:focus-within {\n    outline: 0; background: var(--paper); border-color: var(--focus);\n    box-shadow: 0 0 0 3px var(--wash);\n}\n.field [aria-invalid=\"true\"] { border-color: var(--red); }\n::placeholder { color: var(--secondary); opacity: .85; }\n.option { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; }\n.message + .option { margin-top: 12px; color: var(--secondary); }\n.destination { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 8px; margin: 0 0 16px; }\n.destination bdi { font-size: 13px; font-weight: 600; color: var(--ink); }\n.pending { display: none; }\n[aria-busy=\"true\"] .pending { display: block; }\n.option input { width: 16px; height: 16px; margin-top: 3px; flex: none; accent-color: var(--primary); }\n.error-feedback {\n    margin: 10px 24px 0; border-radius: 12px; padding: 9px 12px; background: var(--red-bg);\n    color: var(--red); font-size: 13px; max-height: 30vh; overflow: auto; flex: none;\n    display: flex; align-items: center; flex-wrap: wrap; gap: 2px 10px;\n}\n.error-box { flex: 1 1 190px; }\n.error-feedback .copy-log, .notice .copy-log {\n    min-height: 32px; padding: 5px 7px; font-size: 13px; margin-inline-start: auto;\n    background: transparent; color: var(--primary); border-color: transparent;\n}\n.error-feedback .copy-log { color: inherit; }\n.error-feedback .copy-log:hover:enabled { background: var(--paper); }\n.error-feedback .copy-log .icon, .notice .copy-log .icon { width: 15px; height: 15px; }\n.copy-log.copied, .copy-log.copied:hover:enabled { color: var(--success); background: var(--success-bg); }\n.error-actions { display: flex; gap: 9px; justify-content: center; flex-wrap: wrap; }\n.modal[data-kind=\"diagnostics\"] { width: min(564px, calc(100vw - 24px)); }\n.log-picker {\n    width: 100%; min-width: 0; text-overflow: ellipsis;\n    padding: 10px 8px; color: var(--ink); background: var(--surface);\n    border: 1px solid var(--line); border-radius: 10px; font: inherit;\n}\n.field .log-preview {\n    font: 13px/1.5 ui-monospace, \"Cascadia Mono\", Consolas, monospace;\n    height: clamp(132px, 38vh, 350px); white-space: pre-wrap; overflow-wrap: anywhere;\n    resize: vertical; user-select: text;\n}\n.log-help { margin: 4px 0 14px; }\n.log-manual { font-size: 13px; padding: 8px 12px; border-radius: 10px; background: var(--wash); color: var(--primary); }\n.log-preview[readonly] { margin: 0; }\n.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }\n.notices {\n    position: fixed; inset: auto 0 max(24px, env(safe-area-inset-bottom)) 0; z-index: 2147483647;\n    display: grid; gap: 8px; justify-items: center; pointer-events: none;\n    margin: auto; width: min(450px, calc(100% - 28px));\n}\n.modal > .notices { position: absolute; bottom: 70px; }\n.notice {\n    pointer-events: auto; display: flex; align-items: center; gap: 10px;\n    max-width: 100%; padding: 9px 10px 9px 16px; border-radius: 16px;\n    background: var(--paper); color: var(--ink); border: 1px solid var(--line);\n    box-shadow: 0 6px 32px var(--shade), 0 1px 3px var(--shade);\n}\n.notice-text { display: block; line-height: 1.6; white-space: pre-line; max-height: 25vh; overflow: auto; }\n.notice > .icon { color: var(--primary); }\n.notice.error > .icon { color: var(--red); }\n.notice.success > .icon { color: var(--success); border: 2px solid; border-radius: 50%; }\n.notice .square { width: 30px; min-height: 30px; }\n.notice .square .icon { width: 16px; height: 16px; }\n.notice.with-log { display:grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 10px; }\n.notice .copy-log { grid-column: 2 / 4; }\n\n/* 个性设置始终保持导航、滚动区和保存状态可用。 */\n.modal[data-kind=\"settings\"] { width: min(804px,calc(100vw - 28px)); }\n.modal[data-kind=\"settings\"] .sheet { height: min(624px,calc(100vh - 38px)); height: min(624px,calc(100dvh - 38px)); }\n[data-kind=\"settings\"] .heading { border-bottom: 1px solid var(--line); padding-block: 15px; }\n[data-kind=\"settings\"] .body { display: flex; flex: 1; padding: 0; overflow: hidden; }\n[data-kind=\"settings\"] slot { display: contents; }\n[data-kind=\"settings\"] .actions { padding-block: 12px; border-top: 1px solid var(--line); }\n[data-kind=\"settings\"] .actions .primary { min-width: 92px; }\n.spp-save-indicator { display: flex; align-items: center; gap: 7px; margin-right: auto; color: var(--secondary); font-size: 13px; }\n.spp-save-indicator .icon { color: var(--success); width: 16px; height: 16px; }\n.spp-save-indicator[data-state=\"prefs.failed\"] { color: var(--red); }\n.spp-save-indicator:not([data-state=\"prefs.saved\"]):not([data-state=\"prefs.auto\"]) .icon { display: none; }\n@media (max-width: 540px) {\n    .modal[data-kind=\"settings\"] { width: calc(100vw - 16px); }\n    .modal[data-kind=\"settings\"] .sheet { height: min(760px,calc(100vh - 18px)); height: min(760px,calc(100dvh - 18px)); }\n}\n@media (max-height: 500px) {\n    .modal[data-kind=\"settings\"] .sheet { height: calc(100dvh - 14px); }\n    .modal[data-kind=\"settings\"] :is(.heading,.actions) { padding-block: 6px; }\n}\n\n/* 商店 */\n.modal[data-kind=\"shop\"] { width: min(930px, calc(100vw - 40px)); }\n[data-kind=\"shop\"] .sheet { height: min(838px, calc(100vh - 52px)); height: min(838px, calc(100dvh - 52px)); }\n[data-kind=\"shop\"] .heading { padding: 21px 24px 10px; gap: 13px; }\n[data-kind=\"shop\"] h2 { font-size: 22px; }\n[data-kind=\"shop\"] .mark {\n    width: 41px; height: 41px; background: var(--action); color: var(--spp-on-main); transform: rotate(-7deg);\n    border-radius: 15px; box-shadow: inset 0 -3px #0002;\n}\n[data-kind=\"shop\"] .mark .icon { width: 26px; height: 26px; }\n.contribute { min-height: 36px; padding: 8px 13px; font-size: 13px; }\n.contribute .icon { width: 16px; height: 16px; }\n.shop-tools {\n    display: flex; align-items: flex-end; justify-content: space-between;\n    gap: 16px; padding: 0 24px; border-bottom: 1px solid var(--line);\n}\n.filters { display: inline-flex; gap: 24px; }\n.filter {\n    padding: 12px 1px 13px; min-height: 52px; color: var(--secondary);\n    border: none; border-radius: 0; background: transparent; position: relative;\n}\n.filter[aria-pressed=\"true\"], .filter:hover:enabled { color: var(--primary); background: transparent; }\n.filter[aria-pressed=\"true\"]::after {\n    content: \"\"; position: absolute; inset: auto 0 -1px; height: 3px;\n    background: var(--primary); border-radius: 3px 3px 0 0;\n}\n.counter { font-size: 12px; padding: 2px 7px; background: var(--surface); border-radius: 10px; }\n.filter[aria-pressed=\"true\"] .counter { background: var(--wash); }\n.search { width: min(48%, 258px); display: flex; align-items: center; gap: 8px; margin: 4px 0 11px; padding: 8px 11px; }\n.search .icon { width: 16px; height: 16px; color: var(--secondary); }\n.search input { flex: 1; min-width: 0; font-size: 13px; line-height: 19px; border: none; background: transparent; outline: 0; padding: 0; }\n.shop-scroll { flex: 1; padding: 20px 24px; }\n.grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px 16px; }\n.sticker-item { position: relative; min-width: 0; border-radius: 14px; text-align: start; }\n.thumbnail { position: relative; display: grid; place-items: center; background-color: var(--surface); overflow: hidden; }\n.thumbnail.loading::after {\n    content: \"\"; position: absolute; width: 21px; height: 21px; border: 2px solid var(--primary);\n    border-right-color: transparent; border-radius: 50%; animation: spin .85s linear infinite;\n}\n.thumbnail.loading img { visibility: hidden; }\n.thumbnail img { width: 100%; height: 100%; object-fit: contain; min-width: 0; min-height: 0; display: block; }\n.thumbnail .icon { width: 28px; height: 28px; opacity: .5; }\n.sticker-item-img {\n    width: 100%; height: clamp(92px, 13.6vh, 115px); border-radius: 14px;\n    background: var(--swatch, #f2effc); border: 2px solid transparent; padding: 11px;\n    transition: border-color .16s;\n}\n@media (min-width: 831px) {\n    /* 保留四排卡片与底部留白，窗口过矮时才进入滚动。 */\n    .sticker-item-img { height: clamp(82px, calc(25vh - 116px), 107px); }\n}\n@media (min-width: 831px) and (max-height: 804px) {\n    [data-kind=\"shop\"] .heading { padding-block: 13px 5px; }\n    [data-kind=\"shop\"] .actions { padding-block: 8px; }\n    [data-kind=\"shop\"] .grid { row-gap: 11px; }\n    [data-kind=\"shop\"] .shop-scroll { padding-block: 12px; }\n    [data-kind=\"shop\"] .pack-line { margin-top: 4px; }\n    .sticker-item-img { height: clamp(84px, calc(25vh - 97px), 107px); padding-block: 8px; }\n}\n.sticker-item:nth-child(6n + 2) { --swatch: #ffeff1; }\n.sticker-item:nth-child(6n + 3) { --swatch: #e8f6ff; }\n.sticker-item:nth-child(6n + 4) { --swatch: #fff4df; }\n.sticker-item:nth-child(6n + 5) { --swatch: #e7f7ef; }\n.sticker-item:nth-child(6n) { --swatch: #f8edfa; }\n.sticker-item-img img { transition: transform .18s ease-out; filter: drop-shadow(0 3px 3px #2e254014); }\n:host([data-spp-theme=\"dark\"]) .sticker-item-img {\n    background: color-mix(in srgb, var(--swatch, var(--primary)) 14%, var(--paper));\n}\n.sticker-item:focus-visible .sticker-item-img, .sticker-item:hover .sticker-item-img { border-color: var(--focus); }\n.sticker-item:hover .sticker-item-img img { transform: translateY(-1px) scale(1.06); }\n.sticker-item:hover .sticker-item-name { color: var(--primary); }\n.selected {\n    display: inline-flex; gap: 3px; align-items: center; position: absolute; top: 7px; right: 7px;\n    color: var(--success); background: var(--success-bg); padding: 3px 7px;\n    line-height: 1.3; border-radius: 7px; font-weight: 650; font-size: 11px;\n}\n.selected .icon { width: 13px; height: 13px; }\n.selected .icon svg { stroke-width: 2.7px; }\n.pack-line { display: flex; align-items: baseline; gap: 6px; margin: 8px 3px 0; }\n.sticker-item-name { flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.pack-count { color: var(--secondary); flex: none; font-size: 12px; }\n.skeleton { height: 132px; border-radius: 14px; background: var(--surface); animation: breathe 1s ease-in-out infinite alternate; }\n@keyframes breathe { to { opacity: .48; } }\n.empty { display: grid; justify-items: center; text-align: center; gap: 12px; grid-column: 1 / -1; padding: 12vh 16px 30px; color: var(--secondary); }\n.empty > .icon { width: 44px; height: 44px; color: var(--primary); }\n.empty p { max-width: 450px; }\n[data-kind=\"shop\"] .actions, [data-kind=\"submit\"] .actions {\n    border-top: 1px solid var(--line); padding: 12px 24px; justify-content: space-between; gap: 10px;\n}\n.pagination, .legal { display: flex; align-items: center; }\n.pagination { gap: 4px; }\n.pagination .square, .number {\n    display: grid; place-items: center; min-width: 32px; width: auto; min-height: 32px;\n    font-size: 13px; font-weight: 550; color: var(--secondary); border-radius: 9px; padding: 5px 7px;\n}\n.pagination .icon { width: 16px; height: 16px; }\n.number:hover { background: var(--surface); }\n.number[aria-current] { background: var(--action); color: var(--spp-on-main); cursor: default; font-weight: 700; }\n.legal { gap: 13px; flex-wrap: wrap; font-size: 12px; color: var(--secondary); margin-inline-start: auto; }\n.legal a { color: inherit; }\n.legal a:hover { color: var(--primary); }\n.credit { opacity: .88; }\n[data-kind=\"detail\"] { width: min(480px, calc(100vw - 28px)); }\n.pack-hero { display: flex; gap: 15px; align-items: center; }\n.detail-cover { width: 76px; height: 76px; border-radius: 17px; padding: 8px; flex: none; background: var(--wash); }\n.pack-meta h3 { font-size: 19px; margin-bottom: 4px; line-height: 1.35; }\n.pack-description { margin-top: 12px; white-space: pre-line; }\n.subheading { font-size: 14px; margin: 18px 0 8px; }\n.examples { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }\n.example { aspect-ratio: 1.25; padding: 7px; border-radius: 11px; }\n.question { margin-top: 15px; }\n[data-kind=\"submit\"] { width: min(600px, calc(100vw - 28px)); }\n.guide-list { display: grid; grid-template-columns: minmax(20%, auto) 1fr; gap: 8px 16px; margin: 18px 0; }\n.guide-list dt { font-weight: 600; }\n.guide-list dd { color: var(--secondary); }\n.sample { border-block: 1px solid var(--line); padding-block: 12px; color: var(--primary); }\n.sample h3 { font-size: 14px; display: inline; }\n.sample pre { font: 13px/1.55 ui-monospace, monospace; color: var(--ink); background: var(--surface); border-radius: 10px; white-space: pre-wrap; padding: 12px; margin-top: 10px; }\n.archives { margin-block: 16px 12px; }\n.archive-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }\n.stickerpp-archive-name { flex: 1; min-width: 75px; color: var(--secondary); }\n.result { margin-top: 10px; width: 100%; border: 0; background: #fff; border-radius: 8px; }\n.result-label { margin-top: 14px; }\n\n/* 选择贴纸时保留原来的序号输入，缩略图按页加载。 */\n[data-kind=\"library\"] { width: min(532px, calc(100vw - 24px)); }\n.library-tools { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }\n.library-tools .field { display: flex; align-items: center; gap: 9px; margin: 0 auto 0 0; }\n.library-tools .field input { width: 70px; padding: 7px; text-align: center; }\n.library-tools .square { flex-shrink: 1; }\n.gallery { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 9px; margin: 6px 0 13px; }\n.choice { display: grid; justify-items: stretch; border-radius: 12px; border: 2px solid transparent; background: var(--surface); color: var(--secondary); }\n.choice .thumbnail { aspect-ratio: 1.05; background: none; }\n.index { font-size: 12px; padding-bottom: 3px; }\n.choice:hover { border-color: var(--line); }\n.choice[aria-pressed=\"true\"] { background: var(--wash); border-color: var(--primary); color: var(--primary); font-weight: 650; }\n.danger .choice[aria-pressed=\"true\"] { background: var(--red-bg); border-color: var(--red); color: var(--red); }\n[data-kind=\"library\"] .actions { border-top: 1px solid var(--line); }\n[data-kind=\"library\"] .danger-link { font-size: 13px; }\n@media (max-width: 465px) {\n    .gallery { grid-template-columns: repeat(4,minmax(0,1fr)); }\n    .library-tools .field input { width: 54px; }\n    .library-tools .muted { font-size: 12px; }\n    .library-tools .square { min-width: 25px; padding-inline: 1px; }\n    [data-kind=\"library\"] .actions .button:not(.square) { padding-inline: 9px; }\n    [data-kind=\"library\"] .danger-link .icon { display: none; }\n}\n\n@media (max-width: 830px) {\n    .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }\n    [data-kind=\"shop\"] .actions { justify-content: center; padding-block: 9px; gap: 6px; }\n    .legal { margin-inline: auto; justify-content: center; }\n}\n@media (max-width: 700px) {\n    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }\n    .modal[data-kind=\"shop\"] { width: calc(100vw - 22px); }\n    .shop-tools { gap: 8px; padding-inline: 16px; }\n    .filters { gap: 18px; }\n    .contribute { font-size: 12px; }\n    .shop-scroll { padding-inline: 16px; }\n    .pagination { width: 100%; justify-content: center; }\n    .search input, .field input, .field textarea { font-size: 16px; }\n}\n@media (max-width: 540px) {\n    .modal { border-radius: 18px; }\n    .modal .sheet { max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); }\n    [data-kind=\"shop\"] .sheet { height: calc(100vh - 24px); height: calc(100dvh - 24px); }\n    .heading, [data-kind=\"shop\"] .heading { padding: 15px 15px 12px; gap: 8px; }\n    .heading h2, [data-kind=\"shop\"] h2 { font-size: 18px; }\n    .heading .mark, [data-kind=\"shop\"] .mark { width: 34px; height: 34px; border-radius: 12px; }\n    .heading .mark .icon, [data-kind=\"shop\"] .mark .icon { width: 21px; height: 21px; }\n    .body { padding-inline: 16px; }\n    .actions { padding: 15px 16px; gap: 8px; }\n    .actions .button:not(.square) { padding-inline: 12px; min-height: 42px; }\n    .error-feedback { margin-inline: 16px; }\n    .log-picker { font-size: 16px; }\n    [data-kind=\"diagnostics\"] .actions .button { padding-inline: 9px; }\n    [data-kind=\"diagnostics\"] .danger-link .icon { display: none; }\n    .contribute { padding: 8px; gap: 4px; min-height: 34px; max-width: 42%; }\n    .shop-tools { flex-direction: column-reverse; align-items: stretch; gap: 0; }\n    .search { width: 100%; margin: 0; padding-block: 9px; }\n    .search input::placeholder { font-size: 14px; }\n    .filters { gap: 20px; }\n    .filter { min-height: 46px; padding-block: 10px; }\n    .grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px 12px; }\n    .sticker-item-img { height: 102px; }\n    .sticker-item[data-enabled=\"true\"] .sticker-item-img { padding-top: 21px; }\n    .shop-scroll { padding: 15px; }\n    .pack-line { margin: 5px 1px 0; gap: 4px; }\n    .sticker-item-name { font-size: 13px; }\n    .pack-count, .selected { font-size: 11px; }\n    [data-kind=\"shop\"] .actions, [data-kind=\"submit\"] .actions { padding: 10px 8px; }\n    .pagination { gap: 2px; }\n    .pagination .square, .number { min-width: 0; width: 34px; min-height: 34px; padding-inline: 2px; }\n    .legal { font-size: 11px; gap: 5px 12px; }\n    .guide-list { grid-template-columns: minmax(24%, auto) 1fr; gap: 8px; font-size: 13px; }\n}\n@media (max-width: 369px) {\n    .pagination .edge, .contribute .icon { display: none; }\n    .heading { gap: 6px; }\n    .modal .heading h2 { font-size: 16px; }\n    .pack-line, .sticker-item-name, .pack-count { display: block; }\n    .modal[data-kind=\"diagnostics\"] .actions { gap: 5px; padding-inline: 12px; }\n    .modal[data-kind=\"diagnostics\"] .actions .button { padding-inline: 7px; font-size: 13px; }\n    [data-kind=\"diagnostics\"] .actions .icon { display: none; }\n}\n@media (max-height: 530px) {\n    .modal .sheet { max-height: calc(100vh - 14px); max-height: calc(100dvh - 14px); }\n    .modal .heading, .modal .actions { padding-block: 7px; }\n    .modal .shop-tools { flex-direction: row; align-items: center; }\n    .modal .filter { min-height: 36px; padding: 4px 0; }\n    .modal .search { margin: 0 0 4px; padding-block: 5px; width: min(45%, 240px); }\n    .modal .field textarea { max-height: 36vh; }\n    .modal .sheet .shop-scroll { padding-block: 10px; }\n}\n@media (max-height: 450px) and (min-width: 480px) {\n    .log-body {\n        display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);\n        grid-template-rows: min-content auto; column-gap: 14px; align-items: start;\n    }\n    .log-body .field { margin-bottom: 6px; }\n    .log-content { grid-area: 1 / 2 / 3 / 3; }\n    .log-body .log-manual, .log-body .log-help { font-size: 12px; line-height: 1.45; margin: 0; }\n    .log-body.manual-copy .log-help { display: none; }\n    .modal .log-content .log-preview { min-height: 100px; height: 42vh; resize: none; }\n    [data-kind=\"shop\"] .sheet { height: calc(100dvh - 14px); }\n    .grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }\n    .sticker-item { display: grid; grid-template-columns: 64px minmax(0,1fr); gap: 10px; align-items: center; }\n    .sticker-item-img, .sticker-item[data-enabled=\"true\"] .sticker-item-img { height: 64px; padding: 5px; }\n    .sticker-item .pack-line { display: grid; margin: 0; gap: 3px; }\n    .selected { top: 0; left: 0; right: auto; padding: 2px; }\n    .selected span:not(.icon) { position: absolute; clip-path: inset(50%); }\n    .search input::placeholder { font-size: 13px; }\n}\n@media (prefers-reduced-motion: no-preference) {\n    .modal[open], .notice { animation: arrive .16s cubic-bezier(.2,.7,.2,1); }\n    @keyframes arrive { from { opacity: 0; transform: translateY(6px); } }\n}\n@media (prefers-reduced-motion: reduce) {\n    *, *::before, *::after { animation: none !important; transition: none !important; }\n    .sticker-item:hover .sticker-item-img img { transform: none; }\n}\n@media (forced-colors: active) {\n    .button, .sticker-item, .number { border: 1px solid ButtonText; }\n    .filter[aria-pressed=\"true\"], .number[aria-current] { outline: 2px solid Highlight; }\n}";
+const stickerDialogCss = "/* 只在插件的 Shadow DOM 内生效。固定标题与操作区，中间内容单独滚动。 */\n.modal, .notices {\n    color-scheme: light;\n    --paper: #fff;\n    --surface: #f6f6fb;\n    --wash: var(--spp-wash);\n    --ink: #25233b;\n    --secondary: #66667c;\n    --line: #e3e2ed;\n    --primary: var(--spp-accent);\n    --action: var(--spp-main);\n    --hover: var(--spp-hover);\n    --focus: var(--spp-focus);\n    --success: #12684c;\n    --success-bg: #ddf7ed;\n    --red: #b03048;\n    --red-bg: #ffedf1;\n    --shade: #2019421c;\n    font: 400 14px/1.55 system-ui, -apple-system, \"Segoe UI\", \"Microsoft YaHei\", \"PingFang SC\", \"Yu Gothic UI\", sans-serif;\n    font-variant-numeric: tabular-nums;\n    letter-spacing: normal;\n    color: var(--ink);\n    text-align: start;\n    direction: ltr;\n    overflow-wrap: anywhere;\n    -webkit-text-size-adjust: 100%;\n}\n:host([data-spp-theme=\"dark\"]) :is(.modal,.notices) {\n    color-scheme: dark;\n    --paper: #222332;\n    --surface: #2c2e41;\n    --ink: #f5f4ff;\n    --secondary: #babcd1;\n    --line: #3e4155;\n    --success: #82f2ca;\n    --success-bg: #163e38;\n    --red: #ff9aae;\n    --red-bg: #502938;\n    --shade: #07061366;\n}\n*, *::before, *::after { box-sizing: border-box; }\n[hidden], .modal:not([open]), .actions:empty, .notices:empty { display: none !important; }\nh2, h3, h4, p, dl, dd, pre { margin: 0; }\nbutton, input, textarea { font: inherit; letter-spacing: inherit; color: inherit; margin: 0; }\nbutton { appearance: none; border: 0; background: transparent; padding: 0; }\nbutton, summary, a { -webkit-tap-highlight-color: transparent; cursor: pointer; touch-action: manipulation; }\nbutton:disabled { opacity: .5; cursor: default; }\na { color: var(--primary); text-decoration: none; }\na:hover { text-decoration: underline; }\n:focus-visible:not(.modal) { outline: 2px solid var(--focus); outline-offset: 2px; }\n.modal:focus { outline: none; }\n.modal {\n    position: fixed; inset: 0; padding: 0; margin: auto;\n    width: min(448px, calc(100vw - 28px)); max-width: none; min-width: 0;\n    height: fit-content; max-height: none; background: transparent;\n    overflow: visible; border: 0; border-radius: 22px;\n    box-shadow: 0 24px 90px #130c343d, 0 2px 10px #130c3412;\n    z-index: 2147483647;\n}\n.modal::backdrop, .shade {\n    background: rgb(20 18 45 / 42%);\n    backdrop-filter: blur(4px);\n}\n.modal[data-kind=\"detail\"]::backdrop, .modal[data-kind=\"confirm\"]::backdrop { backdrop-filter: blur(2px); }\n.shade { position: fixed; inset: 0; z-index: 2147483647; }\n.sheet {\n    display: flex; flex-direction: column; overflow: hidden; min-width: 0;\n    max-height: calc(100vh - 36px); max-height: calc(100dvh - 36px);\n    background: var(--paper); border: 1px solid var(--line); border-radius: inherit;\n}\n.heading, .actions {\n    display: flex; align-items: center; gap: 10px; padding: 20px 24px; flex: none;\n}\n.heading { padding-bottom: 15px; }\n.heading h2 { flex: 1; font-size: 19px; line-height: 1.35; font-weight: 700; letter-spacing: -.02em; text-wrap: balance; }\n.icon { display: inline-flex; width: 18px; height: 18px; flex: none; align-items: center; justify-content:center; }\n.icon svg { display: block; width: 100%; height: 100%; }\n.mark {\n    display: grid; place-items: center; width: 38px; height: 38px;\n    background: var(--wash); border-radius: 13px; color: var(--primary); flex: none;\n}\n.mark .icon { width: 22px; height: 22px; }\n.danger .mark { background: var(--red-bg); color: var(--red); }\n.body { padding: 5px 24px 6px; overflow: auto; min-height: 0; overscroll-behavior: contain; scrollbar-width: thin; }\n.message { font-size: 15px; line-height: 1.7; white-space: pre-line; }\n.muted { color: var(--secondary); font-size: 13px; }\n.actions { justify-content: flex-end; flex-wrap: wrap; }\n.actions .switch-login { margin-inline-end: auto; }\n.body .signup-success { background: var(--success-bg); color: var(--success); padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; }\n.button {\n    display: inline-flex; justify-content: center; align-items: center; flex: none; gap: 6px;\n    padding: 9px 16px; min-height: 40px; max-width: 100%;\n    line-height: 1.35; background: var(--paper); color: var(--ink);\n    border: 1px solid var(--line); border-radius: 11px; font-size: 14px; font-weight: 600;\n    transition: background .15s ease, color .15s ease, border-color .15s ease;\n}\n.button:hover:enabled { background: var(--surface); }\n.quiet { border-color: transparent; background: transparent; color: var(--secondary); }\n.square { padding: 6px; width: 36px; min-height: 36px; }\n.square .icon { width: 20px; height: 20px; }\n.primary { color: var(--spp-on-main); background: var(--action); border-color: var(--spp-main-edge); }\n.primary:hover:enabled { background: var(--hover); }\n.destructive { color: white; background: #c2334c; border-color: transparent; }\n.destructive:hover:enabled { background: #ac243c; }\n.soft { border-color: transparent; color: var(--primary); background: var(--wash); }\n.soft:hover:enabled { background: color-mix(in srgb, var(--primary) 16%, var(--paper)); }\n.danger-link { color: var(--red); margin-inline-end: auto; padding-inline: 4px; }\n.danger-link:hover:enabled { background: var(--red-bg); }\n.modal[aria-busy=\"true\"] .actions [data-action=\"accept\"] { opacity: .8; }\n.modal[aria-busy=\"true\"] .actions [data-action=\"accept\"]::before,\n.archive-form[aria-busy=\"true\"] button[type=\"submit\"]::before {\n    content: \"\"; width: 15px; height: 15px; border: 2px solid; border-right-color: transparent;\n    border-radius: 50%; animation: spin .8s linear infinite;\n}\n@keyframes spin { to { transform: rotate(360deg); } }\n.field { display: grid; gap: 6px; margin-bottom: 14px; min-width: 0; }\n.field select {\n    display: block; width: 100%; min-width: 0; font: inherit; color: var(--ink);\n    background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 10px;\n}\n.site-info { color: var(--primary); font-weight: 600; margin-bottom: 8px; }\n@media (max-width: 540px) { .field select { font-size: 16px; } }\n.field:last-child { margin-bottom: 0; }\n.field-label { font-weight: 600; }\n.field input, .field textarea, .search {\n    width: 100%; min-width: 0; padding: 10px 12px; border-radius: 10px;\n    background: var(--surface); border: 1px solid var(--line); color: var(--ink);\n    caret-color: var(--primary);\n}\n.field textarea { resize: vertical; min-height: 84px; height: 140px; max-height: 42vh; }\n.field .muted { font-size: 12px; }\n.field :is(input, textarea, select):focus, .search:focus-within {\n    outline: 0; background: var(--paper); border-color: var(--focus);\n    box-shadow: 0 0 0 3px var(--wash);\n}\n.field [aria-invalid=\"true\"] { border-color: var(--red); }\n::placeholder { color: var(--secondary); opacity: .85; }\n.option { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; }\n.message + .option { margin-top: 12px; color: var(--secondary); }\n.destination { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 8px; margin: 0 0 16px; }\n.destination bdi { font-size: 13px; font-weight: 600; color: var(--ink); }\n.pending { display: none; }\n[aria-busy=\"true\"] .pending { display: block; }\n.option input { width: 16px; height: 16px; margin-top: 3px; flex: none; accent-color: var(--primary); }\n.error-feedback {\n    margin: 10px 24px 0; border-radius: 12px; padding: 9px 12px; background: var(--red-bg);\n    color: var(--red); font-size: 13px; max-height: 30vh; overflow: auto; flex: none;\n    display: flex; align-items: center; flex-wrap: wrap; gap: 2px 10px;\n}\n.error-box { flex: 1 1 190px; }\n.error-feedback .copy-log, .notice .copy-log {\n    min-height: 32px; padding: 5px 7px; font-size: 13px; margin-inline-start: auto;\n    background: transparent; color: var(--primary); border-color: transparent;\n}\n.error-feedback .copy-log { color: inherit; }\n.error-feedback .copy-log:hover:enabled { background: var(--paper); }\n.error-feedback .copy-log .icon, .notice .copy-log .icon { width: 15px; height: 15px; }\n.copy-log.copied, .copy-log.copied:hover:enabled { color: var(--success); background: var(--success-bg); }\n.error-actions { display: flex; gap: 9px; justify-content: center; flex-wrap: wrap; }\n.modal[data-kind=\"diagnostics\"] { width: min(564px, calc(100vw - 24px)); }\n.log-picker {\n    width: 100%; min-width: 0; text-overflow: ellipsis;\n    padding: 10px 8px; color: var(--ink); background: var(--surface);\n    border: 1px solid var(--line); border-radius: 10px; font: inherit;\n}\n.field .log-preview {\n    font: 13px/1.5 ui-monospace, \"Cascadia Mono\", Consolas, monospace;\n    height: clamp(132px, 38vh, 350px); white-space: pre-wrap; overflow-wrap: anywhere;\n    resize: vertical; user-select: text;\n}\n.log-help { margin: 4px 0 14px; }\n.log-manual { font-size: 13px; padding: 8px 12px; border-radius: 10px; background: var(--wash); color: var(--primary); }\n.log-preview[readonly] { margin: 0; }\n.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }\n.notices {\n    position: fixed; inset: auto 0 max(24px, env(safe-area-inset-bottom)) 0; z-index: 2147483647;\n    display: grid; gap: 8px; justify-items: center; pointer-events: none;\n    margin: auto; width: min(450px, calc(100% - 28px));\n}\n.modal > .notices { position: absolute; bottom: 70px; }\n.notice {\n    pointer-events: auto; display: flex; align-items: center; gap: 10px;\n    max-width: 100%; padding: 9px 10px 9px 16px; border-radius: 16px;\n    background: var(--paper); color: var(--ink); border: 1px solid var(--line);\n    box-shadow: 0 6px 32px var(--shade), 0 1px 3px var(--shade);\n}\n.notice-text { display: block; line-height: 1.6; white-space: pre-line; max-height: 25vh; overflow: auto; }\n.notice > .icon { color: var(--primary); }\n.notice.error > .icon { color: var(--red); }\n.notice.success > .icon { color: var(--success); border: 2px solid; border-radius: 50%; }\n.notice .square { width: 30px; min-height: 30px; }\n.notice .square .icon { width: 16px; height: 16px; }\n.notice.with-log { display:grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 10px; }\n.notice .copy-log { grid-column: 2 / 4; }\n\n/* 个性设置始终保持导航、滚动区和保存状态可用。 */\n.modal[data-kind=\"settings\"] { width: min(804px,calc(100vw - 28px)); }\n.modal[data-kind=\"settings\"] .sheet { height: min(624px,calc(100vh - 38px)); height: min(624px,calc(100dvh - 38px)); }\n[data-kind=\"settings\"] .heading { border-bottom: 1px solid var(--line); padding-block: 15px; }\n[data-kind=\"settings\"] .body { display: flex; flex: 1; padding: 0; overflow: hidden; }\n[data-kind=\"settings\"] slot { display: contents; }\n[data-kind=\"settings\"] .actions { padding-block: 12px; border-top: 1px solid var(--line); }\n[data-kind=\"settings\"] .actions .primary { min-width: 92px; }\n.spp-save-indicator { display: flex; align-items: center; gap: 7px; margin-right: auto; color: var(--secondary); font-size: 13px; }\n.spp-save-indicator .icon { color: var(--success); width: 16px; height: 16px; }\n.spp-save-indicator[data-state=\"prefs.failed\"] { color: var(--red); }\n.spp-save-indicator:not([data-state=\"prefs.saved\"]):not([data-state=\"prefs.auto\"]) .icon { display: none; }\n@media (max-width: 540px) {\n    .modal[data-kind=\"settings\"] { width: calc(100vw - 16px); }\n    .modal[data-kind=\"settings\"] .sheet { height: min(760px,calc(100vh - 18px)); height: min(760px,calc(100dvh - 18px)); }\n}\n@media (max-height: 500px) {\n    .modal[data-kind=\"settings\"] .sheet { height: calc(100dvh - 14px); }\n    .modal[data-kind=\"settings\"] :is(.heading,.actions) { padding-block: 6px; }\n}\n\n/* 商店 */\n.modal[data-kind=\"shop\"] { width: min(930px, calc(100vw - 40px)); }\n[data-kind=\"shop\"] .sheet { height: min(838px, calc(100vh - 52px)); height: min(838px, calc(100dvh - 52px)); }\n[data-kind=\"shop\"] .heading { padding: 21px 24px 10px; gap: 13px; }\n[data-kind=\"shop\"] h2 { font-size: 22px; }\n[data-kind=\"shop\"] .mark {\n    width: 41px; height: 41px; background: var(--action); color: var(--spp-on-main); transform: rotate(-7deg);\n    border-radius: 15px; box-shadow: inset 0 -3px #0002;\n}\n[data-kind=\"shop\"] .mark .icon { width: 26px; height: 26px; }\n.contribute { min-height: 36px; padding: 8px 13px; font-size: 13px; }\n.contribute .icon { width: 16px; height: 16px; }\n.shop-tools {\n    display: flex; align-items: flex-end; justify-content: space-between;\n    gap: 16px; padding: 0 24px; border-bottom: 1px solid var(--line);\n}\n.filters { display: inline-flex; gap: 24px; }\n.filter {\n    padding: 12px 1px 13px; min-height: 52px; color: var(--secondary);\n    border: none; border-radius: 0; background: transparent; position: relative;\n}\n.filter[aria-pressed=\"true\"], .filter:hover:enabled { color: var(--primary); background: transparent; }\n.filter[aria-pressed=\"true\"]::after {\n    content: \"\"; position: absolute; inset: auto 0 -1px; height: 3px;\n    background: var(--primary); border-radius: 3px 3px 0 0;\n}\n.counter { font-size: 12px; padding: 2px 7px; background: var(--surface); border-radius: 10px; }\n.filter[aria-pressed=\"true\"] .counter { background: var(--wash); }\n.search { width: min(48%, 258px); display: flex; align-items: center; gap: 8px; margin: 4px 0 11px; padding: 8px 11px; }\n.search .icon { width: 16px; height: 16px; color: var(--secondary); }\n.search input { flex: 1; min-width: 0; font-size: 13px; line-height: 19px; border: none; background: transparent; outline: 0; padding: 0; }\n.shop-scroll { flex: 1; padding: 20px 24px; }\n.grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px 16px; }\n.sticker-item { position: relative; min-width: 0; border-radius: 14px; text-align: start; }\n.thumbnail { position: relative; display: grid; place-items: center; background-color: var(--surface); overflow: hidden; }\n.thumbnail.loading::after {\n    content: \"\"; position: absolute; width: 21px; height: 21px; border: 2px solid var(--primary);\n    border-right-color: transparent; border-radius: 50%; animation: spin .85s linear infinite;\n}\n.thumbnail.loading img { visibility: hidden; }\n.thumbnail img { width: 100%; height: 100%; object-fit: contain; min-width: 0; min-height: 0; display: block; }\n.thumbnail .icon { width: 28px; height: 28px; opacity: .5; }\n.sticker-item-img {\n    width: 100%; height: clamp(92px, 13.6vh, 115px); border-radius: 14px;\n    background: var(--swatch, #f2effc); border: 2px solid transparent; padding: 11px;\n    transition: border-color .16s;\n}\n@media (min-width: 831px) {\n    /* 保留四排卡片与底部留白，窗口过矮时才进入滚动。 */\n    .sticker-item-img { height: clamp(82px, calc(25vh - 116px), 107px); }\n}\n@media (min-width: 831px) and (max-height: 804px) {\n    [data-kind=\"shop\"] .heading { padding-block: 13px 5px; }\n    [data-kind=\"shop\"] .actions { padding-block: 8px; }\n    [data-kind=\"shop\"] .grid { row-gap: 11px; }\n    [data-kind=\"shop\"] .shop-scroll { padding-block: 12px; }\n    [data-kind=\"shop\"] .pack-line { margin-top: 4px; }\n    .sticker-item-img { height: clamp(84px, calc(25vh - 97px), 107px); padding-block: 8px; }\n}\n.sticker-item:nth-child(6n + 2) { --swatch: #ffeff1; }\n.sticker-item:nth-child(6n + 3) { --swatch: #e8f6ff; }\n.sticker-item:nth-child(6n + 4) { --swatch: #fff4df; }\n.sticker-item:nth-child(6n + 5) { --swatch: #e7f7ef; }\n.sticker-item:nth-child(6n) { --swatch: #f8edfa; }\n.sticker-item-img img { transition: transform .18s ease-out; filter: drop-shadow(0 3px 3px #2e254014); }\n:host([data-spp-theme=\"dark\"]) .sticker-item-img {\n    background: color-mix(in srgb, var(--swatch, var(--primary)) 14%, var(--paper));\n}\n.sticker-item:focus-visible .sticker-item-img, .sticker-item:hover .sticker-item-img { border-color: var(--focus); }\n.sticker-item:hover .sticker-item-img img { transform: translateY(-1px) scale(1.06); }\n.sticker-item:hover .sticker-item-name { color: var(--primary); }\n.selected {\n    display: inline-flex; gap: 3px; align-items: center; position: absolute; top: 7px; right: 7px;\n    color: var(--success); background: var(--success-bg); padding: 3px 7px;\n    line-height: 1.3; border-radius: 7px; font-weight: 650; font-size: 11px;\n}\n.selected .icon { width: 13px; height: 13px; }\n.selected .icon svg { stroke-width: 2.7px; }\n.pack-line { display: flex; align-items: baseline; gap: 6px; margin: 8px 3px 0; }\n.sticker-item-name { flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.pack-count { color: var(--secondary); flex: none; font-size: 12px; }\n.skeleton { height: 132px; border-radius: 14px; background: var(--surface); animation: breathe 1s ease-in-out infinite alternate; }\n@keyframes breathe { to { opacity: .48; } }\n.empty { display: grid; justify-items: center; text-align: center; gap: 12px; grid-column: 1 / -1; padding: 12vh 16px 30px; color: var(--secondary); }\n.empty > .icon { width: 44px; height: 44px; color: var(--primary); }\n.empty p { max-width: 450px; }\n[data-kind=\"shop\"] .actions, [data-kind=\"submit\"] .actions {\n    border-top: 1px solid var(--line); padding: 12px 24px; justify-content: space-between; gap: 10px;\n}\n.pagination, .legal { display: flex; align-items: center; }\n.pagination { gap: 4px; }\n.pagination .square, .number {\n    display: grid; place-items: center; min-width: 32px; width: auto; min-height: 32px;\n    font-size: 13px; font-weight: 550; color: var(--secondary); border-radius: 9px; padding: 5px 7px;\n}\n.pagination .icon { width: 16px; height: 16px; }\n.number:hover { background: var(--surface); }\n.number[aria-current] { background: var(--action); color: var(--spp-on-main); cursor: default; font-weight: 700; }\n.legal { gap: 13px; flex-wrap: wrap; font-size: 12px; color: var(--secondary); margin-inline-start: auto; }\n.legal a { color: inherit; }\n.legal a:hover { color: var(--primary); }\n.credit { opacity: .88; }\n[data-kind=\"detail\"] { width: min(480px, calc(100vw - 28px)); }\n.pack-hero { display: flex; gap: 15px; align-items: center; }\n.detail-cover { width: 76px; height: 76px; border-radius: 17px; padding: 8px; flex: none; background: var(--wash); }\n.pack-meta h3 { font-size: 19px; margin-bottom: 4px; line-height: 1.35; }\n.pack-description { margin-top: 12px; white-space: pre-line; }\n.subheading { font-size: 14px; margin: 18px 0 8px; }\n.examples { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }\n.example { aspect-ratio: 1.25; padding: 7px; border-radius: 11px; }\n.question { margin-top: 15px; }\n[data-kind=\"submit\"] { width: min(600px, calc(100vw - 28px)); }\n.guide-list { display: grid; grid-template-columns: minmax(20%, auto) 1fr; gap: 8px 16px; margin: 18px 0; }\n.guide-list dt { font-weight: 600; }\n.guide-list dd { color: var(--secondary); }\n.sample { border-block: 1px solid var(--line); padding-block: 12px; color: var(--primary); }\n.sample h3 { font-size: 14px; display: inline; }\n.sample pre { font: 13px/1.55 ui-monospace, monospace; color: var(--ink); background: var(--surface); border-radius: 10px; white-space: pre-wrap; padding: 12px; margin-top: 10px; }\n.archives { margin-block: 16px 12px; }\n.archive-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }\n.stickerpp-archive-name { flex: 1; min-width: 75px; color: var(--secondary); }\n.result { margin-top: 10px; width: 100%; border: 0; background: #fff; border-radius: 8px; }\n.result-label { margin-top: 14px; }\n\n/* 选择贴纸时保留原来的序号输入，缩略图按页加载。 */\n[data-kind=\"library\"] { width: min(532px, calc(100vw - 24px)); }\n.library-tools { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }\n.library-tools .field { display: flex; align-items: center; gap: 9px; margin: 0 auto 0 0; }\n.library-tools .field input { width: 70px; padding: 7px; text-align: center; }\n.library-tools .square { flex-shrink: 1; }\n.gallery { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 9px; margin: 6px 0 13px; }\n.choice { display: grid; justify-items: stretch; border-radius: 12px; border: 2px solid transparent; background: var(--surface); color: var(--secondary); }\n.choice .thumbnail { aspect-ratio: 1.05; background: none; }\n.index { font-size: 12px; padding-bottom: 3px; }\n.choice:hover { border-color: var(--line); }\n.choice[aria-pressed=\"true\"] { background: var(--wash); border-color: var(--primary); color: var(--primary); font-weight: 650; }\n.danger .choice[aria-pressed=\"true\"] { background: var(--red-bg); border-color: var(--red); color: var(--red); }\n[data-kind=\"library\"] .actions { border-top: 1px solid var(--line); }\n[data-kind=\"library\"] .danger-link { font-size: 13px; }\n@media (max-width: 465px) {\n    .gallery { grid-template-columns: repeat(4,minmax(0,1fr)); }\n    .library-tools .field input { width: 54px; }\n    .library-tools .muted { font-size: 12px; }\n    .library-tools .square { min-width: 25px; padding-inline: 1px; }\n    [data-kind=\"library\"] .actions .button:not(.square) { padding-inline: 9px; }\n    [data-kind=\"library\"] .danger-link .icon { display: none; }\n}\n\n@media (max-width: 830px) {\n    .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }\n    [data-kind=\"shop\"] .actions { justify-content: center; padding-block: 9px; gap: 6px; }\n    .legal { margin-inline: auto; justify-content: center; }\n}\n@media (max-width: 700px) {\n    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }\n    .modal[data-kind=\"shop\"] { width: calc(100vw - 22px); }\n    .shop-tools { gap: 8px; padding-inline: 16px; }\n    .filters { gap: 18px; }\n    .contribute { font-size: 12px; }\n    .shop-scroll { padding-inline: 16px; }\n    .pagination { width: 100%; justify-content: center; }\n    .search input, .field input, .field textarea { font-size: 16px; }\n}\n@media (max-width: 540px) {\n    .modal { border-radius: 18px; }\n    .modal .sheet { max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); }\n    [data-kind=\"shop\"] .sheet { height: calc(100vh - 24px); height: calc(100dvh - 24px); }\n    .heading, [data-kind=\"shop\"] .heading { padding: 15px 15px 12px; gap: 8px; }\n    .heading h2, [data-kind=\"shop\"] h2 { font-size: 18px; }\n    .heading .mark, [data-kind=\"shop\"] .mark { width: 34px; height: 34px; border-radius: 12px; }\n    .heading .mark .icon, [data-kind=\"shop\"] .mark .icon { width: 21px; height: 21px; }\n    .body { padding-inline: 16px; }\n    .actions { padding: 15px 16px; gap: 8px; }\n    .actions .button:not(.square) { padding-inline: 12px; min-height: 42px; }\n    .error-feedback { margin-inline: 16px; }\n    .log-picker { font-size: 16px; }\n    [data-kind=\"diagnostics\"] .actions .button { padding-inline: 9px; }\n    [data-kind=\"diagnostics\"] .danger-link .icon { display: none; }\n    .contribute { padding: 8px; gap: 4px; min-height: 34px; max-width: 42%; }\n    .shop-tools { flex-direction: column-reverse; align-items: stretch; gap: 0; }\n    .search { width: 100%; margin: 0; padding-block: 9px; }\n    .search input::placeholder { font-size: 14px; }\n    .filters { gap: 20px; }\n    .filter { min-height: 46px; padding-block: 10px; }\n    .grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px 12px; }\n    .sticker-item-img { height: 102px; }\n    .sticker-item[data-enabled=\"true\"] .sticker-item-img { padding-top: 21px; }\n    .shop-scroll { padding: 15px; }\n    .pack-line { margin: 5px 1px 0; gap: 4px; }\n    .sticker-item-name { font-size: 13px; }\n    .pack-count, .selected { font-size: 11px; }\n    [data-kind=\"shop\"] .actions, [data-kind=\"submit\"] .actions { padding: 10px 8px; }\n    .pagination { gap: 2px; }\n    .pagination .square, .number { min-width: 0; width: 34px; min-height: 34px; padding-inline: 2px; }\n    .legal { font-size: 11px; gap: 5px 12px; }\n    .guide-list { grid-template-columns: minmax(24%, auto) 1fr; gap: 8px; font-size: 13px; }\n}\n@media (max-width: 369px) {\n    .pagination .edge, .contribute .icon { display: none; }\n    .heading { gap: 6px; }\n    .modal .heading h2 { font-size: 16px; }\n    .pack-line, .sticker-item-name, .pack-count { display: block; }\n    .modal[data-kind=\"diagnostics\"] .actions { gap: 5px; padding-inline: 12px; }\n    .modal[data-kind=\"diagnostics\"] .actions .button { padding-inline: 7px; font-size: 13px; }\n    [data-kind=\"diagnostics\"] .actions .icon { display: none; }\n}\n@media (max-height: 530px) {\n    .modal .sheet { max-height: calc(100vh - 14px); max-height: calc(100dvh - 14px); }\n    .modal .heading, .modal .actions { padding-block: 7px; }\n    .modal .shop-tools { flex-direction: row; align-items: center; }\n    .modal .filter { min-height: 36px; padding: 4px 0; }\n    .modal .search { margin: 0 0 4px; padding-block: 5px; width: min(45%, 240px); }\n    .modal .field textarea { max-height: 36vh; }\n    .modal .sheet .shop-scroll { padding-block: 10px; }\n}\n@media (max-height: 450px) and (min-width: 480px) {\n    .log-body {\n        display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);\n        grid-template-rows: min-content auto; column-gap: 14px; align-items: start;\n    }\n    .log-body .field { margin-bottom: 6px; }\n    .log-content { grid-area: 1 / 2 / 3 / 3; }\n    .log-body .log-manual, .log-body .log-help { font-size: 12px; line-height: 1.45; margin: 0; }\n    .log-body.manual-copy .log-help { display: none; }\n    .modal .log-content .log-preview { min-height: 100px; height: 42vh; resize: none; }\n    [data-kind=\"shop\"] .sheet { height: calc(100dvh - 14px); }\n    .grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }\n    .sticker-item { display: grid; grid-template-columns: 64px minmax(0,1fr); gap: 10px; align-items: center; }\n    .sticker-item-img, .sticker-item[data-enabled=\"true\"] .sticker-item-img { height: 64px; padding: 5px; }\n    .sticker-item .pack-line { display: grid; margin: 0; gap: 3px; }\n    .selected { top: 0; left: 0; right: auto; padding: 2px; }\n    .selected span:not(.icon) { position: absolute; clip-path: inset(50%); }\n    .search input::placeholder { font-size: 13px; }\n}\n@media (prefers-reduced-motion: no-preference) {\n    .modal[open], .notice { animation: arrive .16s cubic-bezier(.2,.7,.2,1); }\n    @keyframes arrive { from { opacity: 0; transform: translateY(6px); } }\n}\n@media (prefers-reduced-motion: reduce) {\n    *, *::before, *::after { animation: none !important; transition: none !important; }\n    .sticker-item:hover .sticker-item-img img { transform: none; }\n}\n@media (forced-colors: active) {\n    .button, .sticker-item, .number { border: 1px solid ButtonText; }\n    .filter[aria-pressed=\"true\"], .number[aria-current] { outline: 2px solid Highlight; }\n}\n.modal.photo-editor { width: min(980px,calc(100vw - 28px)); }\n.photo-editor .sheet { height: min(814px,calc(100vh - 36px)); height: min(814px,calc(100dvh - 36px)); }\n.photo-editor .heading { padding: 14px 20px; border-bottom: 1px solid var(--line); }\n.photo-editor .body { display: flex; flex-direction: column; flex: 1; padding: 0 18px; }\n.photo-editor .photo-meta { font-variant-numeric: tabular-nums; }\n.photo-bar, .photo-tools, .photo-history, .photo-options, .photo-palette, .photo-weight, .photo-info, .photo-zoom {\n    display: flex; align-items: center; gap: 4px; flex: none;\n}\n.photo-bar { padding-top: 10px; justify-content: space-between; flex-wrap: wrap; }\n.photo-tools { flex-wrap: wrap; }\n.photo-bar .button { min-height: 36px; font-weight: 550; padding: 6px 10px; border-radius: 9px; color: var(--ink); }\n.photo-history { margin-inline-start: auto; border-inline-start: 1px solid var(--line); padding-inline-start: 6px; }\n.photo-bar .square { padding: 5px; }\n.photo-editor :is(.photo-tools,.photo-zoom) [aria-pressed=true] {\n    background: var(--wash); color: var(--primary); border-color: color-mix(in srgb,var(--action) 25%,transparent);\n}\n.photo-options { min-height: 48px; flex-wrap: wrap; gap: 5px 20px; padding: 7px 6px; }\n.photo-options .photo-weight { gap: 10px; color: var(--secondary); font-size: 13px; }\n.photo-weight input { width: 116px; accent-color: var(--action); cursor: pointer; }\n.photo-palette { gap: 6px; }\n.photo-palette .photo-swatch {\n    border-radius: 50%; background: var(--swatch); min-height: 24px; width: 24px; padding: 0;\n    border: 2px solid var(--paper); box-shadow: 0 0 0 1px var(--line);\n}\n.photo-palette .photo-swatch[aria-pressed=true], .photo-palette .photo-swatch:hover:enabled {\n    background: var(--swatch); box-shadow: 0 0 0 2px var(--primary);\n}\n.photo-caption {\n    min-width: 0; width: 230px; padding: 6px 10px; background: var(--surface); color: var(--ink);\n    border-radius: 9px; border: 1px solid var(--line);\n}\n.photo-viewport {\n    position: relative; overflow: auto; flex: 1 0 150px; border-radius: 14px; border: 1px solid var(--line);\n    display: flex; background: var(--surface); padding: 10px; overscroll-behavior: contain; user-select: none;\n}\n.photo-paper {\n    margin: auto; position: relative; flex: none; box-shadow: 0 1px 6px var(--shade),0 6px 26px var(--shade);\n    background: repeating-conic-gradient(#e7e8ee 0 25%, #fff 0 50%) 50% / 16px 16px;\n}\n.photo-paper canvas { position: absolute; inset: 0; width: 100%; height: 100%; }\n.photo-layer { cursor: crosshair; touch-action: none; }\n.photo-status { position: absolute; inset: 0; display: grid; place-items: center; background: var(--surface); }\n.photo-info { padding: 6px 2px; font-size: 13px; color: var(--secondary); justify-content: space-between; }\n.photo-zoom .button { min-height: 32px; padding: 4px; font-size: 12px; }\n.photo-zoom .square { width: 32px; }\n.photo-tools .button, .photo-zoom .button { transition: none; }\n.photo-tools .button:disabled, .photo-palette .button:disabled { opacity: 1; }\n.photo-editor .actions { padding: 14px 18px; border-top: 1px solid var(--line); }\n.photo-footer { margin-right: auto; flex: 1 1 200px; min-width: 0; color: var(--secondary); font-size: 12px; }\n.photo-footer bdi { font-weight: 600; }\n.photo-editor[aria-busy=true] .actions .primary .icon { display: none; }\n@media (max-width: 780px) {\n    .modal.photo-editor { width: calc(100vw - 12px); border-radius: 17px; }\n    .photo-editor .sheet { height: calc(100vh - 12px); height: calc(100dvh - 12px); max-height: calc(100dvh - 12px); }\n    .photo-editor .heading, .photo-editor .actions { padding: 9px 12px; gap: 6px; }\n    .photo-editor .heading h2 { font-size: 16px; }\n    .photo-editor .body { padding: 0 9px; }\n    .photo-editor .photo-meta { font-size: 11px; }\n    .photo-editor .heading .mark { width: 32px; height: 32px; }\n    .photo-bar { padding-top: 6px; }\n    .photo-tools { flex: 1; display: grid; grid-template-columns: repeat(6,1fr); }\n    .photo-tools .button { padding: 5px 2px; flex-direction: column; font-size: 11px; gap: 2px; }\n    .photo-history { border: none; padding: 0; gap: 0; }\n    .photo-options { padding: 5px 2px; min-height: 42px; gap: 5px 12px; }\n    .photo-options input.photo-caption { width: 100%; font-size: 16px; }\n    .photo-weight input { width: 80px; }\n    .photo-weight { gap: 4px; }\n    .photo-info { font-size: 12px; }\n    .photo-footer { flex-basis: 100%; }\n    .photo-footer .photo-note, .photo-footer bdi { display: inline; font-size: 11px; margin-right: 4px; }\n    .photo-editor .actions .button:not(.square) { padding: 7px 10px; font-size: 13px; }\n    .photo-editor .photo-save { margin-right: auto; }\n}\n@media (max-width: 620px) {\n    .photo-tools { flex-basis: 100%; }\n    .photo-tools .button { max-width: 100%; min-width: 0; }\n    .photo-editor .heading { padding-right: 8px; }\n    .photo-history { position: absolute; top: 9px; right: 48px; }\n    .photo-editor .photo-meta { display: none; }\n    .photo-editor .heading h2 { padding-right: 106px; }\n    .photo-editor .heading .mark { display: none; }\n    .photo-editor .actions { padding-inline: 8px; }\n    .photo-editor .actions .button:not(.square) { padding-inline: 8px; gap: 4px; }\n    .photo-options .photo-weight { gap: 4px; }\n    .photo-palette { gap: 4px; }\n}\n@media (max-width: 390px) {\n    .photo-editor .actions .button .icon { display: none; }\n    .photo-options .photo-weight input { width: 62px; }\n    .photo-tools { gap: 2px; }\n}\n@media (max-height: 510px) {\n    .photo-editor .heading { padding-block: 4px; }\n    .photo-history { top: 4px; }\n    .photo-editor .actions { padding-block: 5px; }\n    .photo-editor .photo-viewport { flex-basis: 196px; }\n    .photo-editor .error-feedback { margin-top: 3px; padding: 4px 8px; max-height: 20vh; }\n}";
 
 // src/messages.js
 // 仅对序号和分组 ID 接受全角数字，链接和用户输入的正文保持原样。
@@ -5706,6 +6253,16 @@ const sppDiagnostics = (() => {
 // 独立的界面层不改写论坛的 alert、confirm、prompt 或样式。只在需要提示时创建。
 const sppUi = (() => {
     const icons = {
+        rotate: 'M20 4v6h-6M20 10a8.5 8.5 0 1 0 .2 5',
+        mosaic: 'M3 3h18v18H3ZM9 3v18M15 3v18M3 9h18M3 15h18M4 4l4 4m2 2 4 4m2 2 4 4M4 20l4-4M16 8l4-4',
+        cover: 'M3 6h18v12H3ZM6 9h12M6 12h12M6 15h12',
+        arrow: 'M4 20 20 4M7 4h13v13',
+        rect: 'M3 5h18v14H3Z',
+        pen: 'M4 16 17 3l4 4L8 20l-5 1ZM14 6l4 4M4 16l4 4',
+        text: 'M4 8V4h16v4M12 4v16M8 20h8',
+        minus: 'M5 12h14',
+        plus: 'M5 12h14M12 5v14',
+        move: 'M12 3v18M3 12h18M8 7l4-4 4 4M8 17l4 4 4-4M7 8l-4 4 4 4M17 8l4 4-4 4',
         undo: 'M10 5 4 11l6 6M4 11h10q6 0 6 7',
         redo: 'M14 5l6 6-6 6m6-6H10q-6 0-6 7',
         music: 'M10 16V5l10-2v11M10 9l10-2M10 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0ZM20 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0Z',
@@ -5974,8 +6531,9 @@ const sppUi = (() => {
                 const style = document.documentElement.style;
                 if (style.overflow === 'hidden') style.setProperty('overflow', ...previousOverflow);
             }
-            if (opener?.isConnected) opener.focus({ preventScroll: true });
+            if (opener?.isConnected && view.restoreFocus !== false) opener.focus({ preventScroll: true });
             else top()?.closeButton.focus({ preventScroll: true });
+            view.afterClose?.();
         }
         // 表单可在请求中关闭。关闭后的返回值不会再改动下一次打开的窗口或账号。
         function send(action, options, done) {
@@ -7181,39 +7739,6 @@ function isSyncStickerUrl(value) {
     }
 }
 
-// 上传图片方法
-function upimgfunc(file, state, name = file.name) {
-    const body = new FormData();
-    body.append('file', file, name);
-    let login;
-    if (localStorage.logindata) {
-        try { login = JSON.parse(localStorage.logindata); } catch { /* 损坏的会话不应静默改成游客上传。 */ }
-        if (!Array.isArray(login) || !login[0] || !login[1]) { sppUi.failure('error.session'); return; }
-    }
-    const options = {
-        url: iApi + 'upload', type: 'POST', dataType: 'json', data: body,
-        contentType: false, processData: false
-    };
-    if (login && login[2]) {
-        options.headers = { Authorization: 'Bearer ' + login[2] };
-    }
-    const mode = state.frame ? 'iframe' : state.visual ? 'visual' : state.markdown ? 'markdown' : 'text';
-    const measure = sppDiagnostics.start('error.imageUpload', { mode });
-    $.ajax(options).done((data, status, xhr) => {
-        const links = data?.data?.links;
-        if (!data?.status || typeof links?.url !== 'string' || !links.url.trim()) {
-            sppUi.failure(requestProblem('error.imageUpload', { data, trace: measure(xhr, status) }), { source: 'upload' });
-            return;
-        }
-        insertSticker(state, links.url, null, links.bbcode);
-        if (!login) {
-            setTimeout(() => sppUi.success('common.guestupimgT'), 1000);
-        } else if (!login[2] && !localStorage.Alertless) {
-            sppUi.success('common.guestupimgT');
-            try { localStorage.setItem('Alertless', true); } catch { /* 不影响上传结果。 */ }
-        }
-    }).fail((xhr, status) => sppUi.failure(requestProblem('error.imageUpload', { xhr, status, trace: measure(xhr, status) }), { source: 'upload' }));
-}
 // 仅补齐缺失的组，手动刷新时才重新下载全部。所有请求成功后按输入顺序写入。
 async function loadOnlineGroups(field, force = false) {
     const edited = field.value !== field.defaultValue;

@@ -51,7 +51,7 @@ function setupMascot() {
     box.appendChild(svg);
     document.body.appendChild(box);
 
-    let start, frame, image, source, previewReader, previewTimer;
+    let start, frame, image, source;
     // 手机页的固定看板可能正好盖住快捷回复按钮。用看板所在的矩形作为观察区，
     // 滚动时由浏览器判断相交，避让期间不改动保存的位置，也不反复读布局。
     let avoidance, pending;
@@ -151,25 +151,6 @@ function setupMascot() {
         next.src = src;
     }
 
-    function clearPreview() {
-        if (!previewReader) return;
-        previewReader.abort();
-        previewReader = null;
-        clearTimeout(previewTimer);
-    }
-    function preview(file) {
-        if (box.hidden) return;
-        clearPreview();
-        const reader = new FileReader();
-        previewReader = reader;
-        reader.onload = () => {
-            if (reader !== previewReader || box.hidden) return;
-            show(reader.result);
-            previewTimer = setTimeout(update, 4000);
-        };
-        reader.onerror = () => { if (reader === previewReader) update(); };
-        reader.readAsDataURL(file);
-    }
     function update() {
         const size = Math.floor(Number(customize.kanbansize) / (mobile ? 2 : 1));
         const hidden = customize.showMascot === false || !customize.kanbanimg || customize.kanbanimg === nullimg ||
@@ -177,7 +158,6 @@ function setupMascot() {
         box.hidden = hidden;
         box.style.display = hidden ? 'none' : 'block';
         observeEditors();
-        clearPreview();
         show(hidden ? null : customize.kanbanimg);
         if (hidden) return;
         box.style.width = 128 * size / 100 + 'px';
@@ -236,5 +216,5 @@ function setupMascot() {
     box.addEventListener('pointercancel', finish);
     box.addEventListener('lostpointercapture', finish);
     update();
-    return { update, preview, box, observeEditors };
+    return { update, box, observeEditors };
 }

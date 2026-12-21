@@ -17,6 +17,12 @@ async function verify(browser, width, height, dark) {
         page.on('request', req => { if (/^https?:/.test(req.url())) errors.push(req.url()); });
         page.on('dialog', dialog => { errors.push(dialog.message()); return dialog.dismiss(); });
         await page.addInitScript(() => {
+            const attach = Element.prototype.attachShadow;
+            Element.prototype.attachShadow = function (options) {
+                const root = attach.call(this, options);
+                if (options.mode === 'closed') window.testRoot = root;
+                return root;
+            };
             window.copied = '';
             Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { window.copied = text; } } });
         });
@@ -99,6 +105,12 @@ async function verify(browser, width, height, dark) {
         assert.equal(await el('#demo-language').inputValue(), 'zh-CN');
         assert.equal(await el('#olimglists0').inputValue(), '25');
         assert.doesNotMatch(await first('[name=message]').inputValue(), /\[img\]/);
+        await click('#demo-photo');
+        await page.waitForFunction(()=>window.testRoot?.querySelector('.photo-editor .photo-save:enabled'));
+        await page.evaluate(()=>window.testRoot.querySelector('[data-action=accept]').click());
+        await page.waitForFunction(()=>document.querySelector('[name=message]').value.includes('images.example/sticker-'));
+        await first('.stickerpp-preview-toggle').click();
+        await page.waitForFunction(()=>document.querySelector('.stickerpp-rendered img')?.naturalWidth===1600);
         assert.deepEqual(errors, []);
         console.log('PASS offline demo', width, height, 'two replies, settings, shop, diagnostic copy, reset, no network requests');
     } finally { await context.close(); }

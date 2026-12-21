@@ -3,6 +3,7 @@
 // 离线预览使用完整发布脚本。仅在生成 HTML 时接入示例数据和本地图片。
 const { readFileSync, writeFileSync, mkdirSync } = require('node:fs');
 const { resolve, join } = require('node:path');
+const {drawSamplePost} = require('./fixtures/image-editor.cjs');
 const output = process.argv[2];
 if (!output) throw Error('请指定预览输出目录');
 const read = name => readFileSync(resolve(__dirname, '..', name), 'utf8').replace(/\r\n/g, '\n');
@@ -40,7 +41,7 @@ function storage() {
 }
 function setupDemo() {
     const localStorage = storage(), sessionStorage = storage();
-    localStorage.StickerConf = JSON.stringify({ language: 'zh-CN', olimglists: [25],
+    localStorage.StickerConf = JSON.stringify({ language: 'zh-CN', olimglists: [25], imgapi:'https://offline.example/',
         siteThemes: { 'club.example': { mode: 'dark', accent: '#008174' } } });
     localStorage.onlineraws = JSON.stringify([{ ...sample.pack(25), title: 'KF娘' }]);
     localStorage.userimgst = JSON.stringify(Array.from({ length: 16 }, (_, i) => 'https://images.example/' + (i + 1) + '.png'));
@@ -54,14 +55,16 @@ function setupDemo() {
         ':17000:https://sticker.inari.site/cached/' + i + '.png', '');
     const fetch = async () => new Response(null, { status: 404 });
     window.requestIdleCallback = () => 0;
+    const editedImages = new Map();
     function demoImage(url) {
+        if (editedImages.has(url)) return editedImages.get(url);
         const parts = /(?:images\.example\/(\d+)\/)?(\d+)\.[a-z]+/i.exec(url);
         const index = Number(parts?.[1] || parts?.[2]) || 1;
         const svg = sample.graphic(1 + (index - 1) % 20, Number(parts?.[2]) || 0);
         return 'data:image/svg+xml,' + encodeURIComponent(svg.replace('<svg ', '<svg width="96" height="96" '));
     }
     let demoFailure = false;
-    window.jQuery.ajax = ({ url }) => {
+    window.jQuery.ajax = ({ url, data }) => {
         const request = window.jQuery.Deferred();
         const fail = demoFailure;
         demoFailure = false;
@@ -69,7 +72,12 @@ function setupDemo() {
             const params = new URL(url, location.href).searchParams;
             const method = params.get('s')?.split('.').pop();
             if (fail) request.reject({ status: 429 }, 'error');
-            else if (['GetList', 'GetListR'].includes(method)) {
+            else if (url === 'https://offline.example/upload' && data?.get('file')) {
+                const file = data.get('file');
+                const src = 'https://images.example/' + file.name;
+                editedImages.set(src, URL.createObjectURL(file));
+                request.resolve({status:true,data:{links:{url:src}}},'success',{status:200});
+            } else if (['GetList', 'GetListR'].includes(method)) {
                 request.resolve(sample.catalog(Number(params.get('page')) || 1), 'success', { status: 200 });
             } else if (method === 'Get') {
                 const group = sample.pack(Number(params.get('id')));
@@ -97,6 +105,7 @@ function bindDemo() {
         );
         byId('site-label').textContent = word('模拟站点','模擬網站','サンプルサイト','Sample site');
         byId('appearance').textContent = word('调整外观','調整外觀','外観を変更','Edit theme');
+        byId('photo').textContent = word('试用图片编辑','試用圖片編輯','画像編集を試す','Try image editing');
         updateSwatch();
         other.textContent = second.hidden
             ? word('再开一个回复框', '再開一個回覆框', '返信欄を追加', 'Add a reply box')
@@ -124,6 +133,15 @@ function bindDemo() {
         updateSwatch();
     };
     byId('appearance').onclick = () => preferencesWindow.open('appearance');
+    byId('photo').onclick = () => {
+        const state = editors[0];
+        drawSamplePost().toBlob(blob=>{
+            if (blob && canEdit(state)) {
+                focusComposer(state);
+                openImageEditor(state, new File([blob],'sample.png',{type:'image/png'}));
+            }
+        });
+    };
     document.addEventListener('change', updateSwatch);
     document.addEventListener('click', () => queueMicrotask(updateSwatch));
     document.addEventListener('focusout', () => queueMicrotask(updateSwatch));
@@ -158,7 +176,7 @@ const fixture = read('scripts/fixtures/shop.cjs').split('module.exports')[0];
 const code = [
     '(function () { "use strict";',
     'const sample = (() => {', fixture, 'return { graphic, catalog, pack }; })();',
-    storage.toString(), inner(setupDemo), script, inner(bindDemo),
+    storage.toString(), drawSamplePost.toString(), inner(setupDemo), script, inner(bindDemo),
     '}).call(window);'
 ].join('\n');
 const tag = source => '<script>\n' + source.replace(/<\/script/gi, '<\\/script') + '\n</script>';

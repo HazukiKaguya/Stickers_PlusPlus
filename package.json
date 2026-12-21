@@ -1,6 +1,6 @@
 {
   "name": "stickers-plusplus",
-  "version": "2.2.1",
+  "version": "2.3.0",
   "private": true,
   "scripts": {
     "build": "npm run build:editor && npm run build:locales",

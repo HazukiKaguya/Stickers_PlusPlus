@@ -244,7 +244,6 @@ function setMarkdown(state, enabled, restore = false) {
                 event.stopPropagation();
                 syncMarkdown(state);
             });
-            source.addEventListener('paste', state.pasteImage);
         }
         state.source.value = state.converted?.output === state.textArea.value ? state.converted.source : state.textArea.value;
         state.written = state.textArea.value;
@@ -275,8 +274,7 @@ function setMarkdown(state, enabled, restore = false) {
     return true;
 }
 
-function bindComposer($container, state, pasteImage) {
-    state.pasteImage = pasteImage;
+function bindComposer($container, state) {
     state.mdToggle = $container.find('.stickerpp-md-mode')[0];
     state.previewToggle = $container.find('.stickerpp-preview-toggle')[0];
     const area = state.textArea;

@@ -1,6 +1,16 @@
 // 独立的界面层不改写论坛的 alert、confirm、prompt 或样式。只在需要提示时创建。
 const sppUi = (() => {
     const icons = {
+        rotate: 'M20 4v6h-6M20 10a8.5 8.5 0 1 0 .2 5',
+        mosaic: 'M3 3h18v18H3ZM9 3v18M15 3v18M3 9h18M3 15h18M4 4l4 4m2 2 4 4m2 2 4 4M4 20l4-4M16 8l4-4',
+        cover: 'M3 6h18v12H3ZM6 9h12M6 12h12M6 15h12',
+        arrow: 'M4 20 20 4M7 4h13v13',
+        rect: 'M3 5h18v14H3Z',
+        pen: 'M4 16 17 3l4 4L8 20l-5 1ZM14 6l4 4M4 16l4 4',
+        text: 'M4 8V4h16v4M12 4v16M8 20h8',
+        minus: 'M5 12h14',
+        plus: 'M5 12h14M12 5v14',
+        move: 'M12 3v18M3 12h18M8 7l4-4 4 4M8 17l4 4 4-4M7 8l-4 4 4 4M17 8l4 4-4 4',
         undo: 'M10 5 4 11l6 6M4 11h10q6 0 6 7',
         redo: 'M14 5l6 6-6 6m6-6H10q-6 0-6 7',
         music: 'M10 16V5l10-2v11M10 9l10-2M10 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0ZM20 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0Z',
@@ -269,8 +279,9 @@ const sppUi = (() => {
                 const style = document.documentElement.style;
                 if (style.overflow === 'hidden') style.setProperty('overflow', ...previousOverflow);
             }
-            if (opener?.isConnected) opener.focus({ preventScroll: true });
+            if (opener?.isConnected && view.restoreFocus !== false) opener.focus({ preventScroll: true });
             else top()?.closeButton.focus({ preventScroll: true });
+            view.afterClose?.();
         }
         // 表单可在请求中关闭。关闭后的返回值不会再改动下一次打开的窗口或账号。
         function send(action, options, done) {

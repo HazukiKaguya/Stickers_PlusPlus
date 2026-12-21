@@ -23,6 +23,8 @@ const imageBundle = [
     read(join(root, 'src', 'sticker-cache.js')),
     read(join(root, 'src', 'sticker-images.js')),
     read(join(root, 'src', 'mascot.js')),
+    read(join(root, 'src', 'image-upload.js')),
+    read(join(root, 'src', 'image-editor.js')),
     'const stickerImageCss = ' + JSON.stringify(read(join(root, 'src', 'sticker-images.css'))) + ';',
     '// END GENERATED IMAGES'
 ].join('\n\n');
@@ -38,7 +40,7 @@ const toolbarBundle = [
 const dialogBundle = [
     '// BEGIN GENERATED DIALOGS — npm run build:editor',
     'const stickerBuild = ' + JSON.stringify({ version }) + ';',
-    'const stickerDialogCss = ' + JSON.stringify(read(join(root, 'src', 'dialogs.css'))) + ';',
+    'const stickerDialogCss = ' + JSON.stringify(['dialogs', 'image-editor'].map(name => read(join(root, 'src', name + '.css'))).join('\n')) + ';',
     ...['messages', 'diagnostics', 'dialogs', 'shop', 'sticker-library', 'account-dialogs'].map(name => '// src/' + name + '.js\n' + read(join(root, 'src', name + '.js'))),
     '// END GENERATED DIALOGS'
 ].join('\n\n');

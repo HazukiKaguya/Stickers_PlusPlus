@@ -5,6 +5,7 @@ const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const jquery = require('jquery');
+const {photoFixture} = require('./photo-helpers.cjs');
 
 const url = 'https://images.example/preview.png';
 const bbcode = `[img]${url}[/img]`;
@@ -120,13 +121,19 @@ for (const filename of ['Stickerspp.user.js', 'Stickersppg.user.js']) {
         assert.equal($('textarea').val(), draft + code);
     });
 
-    test(`${filename} 两个文本框分别粘贴时只上传一次且只写入对应文本框`, t => {
+    test(`${filename} 两个文本框分别粘贴时只上传一次且只写入对应文本框`, async t => {
         const { window, $, uploads } = forum(t, source, '<textarea></textarea><textarea id="spp-reply-textarea"></textarea>');
+        const photo = photoFixture(window);
         for (const [index, area] of $('textarea').get().entries()) {
             const file = new window.File(['png'], 'p.png', { type: 'image/png' });
             const event = new window.Event('paste', { bubbles: true, cancelable: true });
             event.clipboardData = { files: [file], items: [{ type: file.type, getAsFile: () => file }] };
             area.dispatchEvent(event);
+            assert.equal(uploads.length,index);
+            assert.equal(photo.encoded.length,index);
+            await photo.finish();
+            assert.deepEqual(photo.encoded[index],[2560,1280,'image/webp',.88]);
+            assert.equal(uploads[index].data.get('file').type,'image/webp');
             assert.equal(uploads.length, index + 1);
             assert.deepEqual($('textarea').get().map(el => el.value), [bbcode, index ? bbcode : '']);
         }
@@ -218,13 +225,16 @@ for (const filename of ['Stickerspp.user.js', 'Stickersppg.user.js']) {
         assert.equal(uploads.length, 2);
     });
 
-    test(`${filename} 编辑模式各自独立，粘贴只更新当前可视化编辑器`, t => {
+    test(`${filename} 编辑模式各自独立，粘贴只更新当前可视化编辑器`, async t => {
         const { $, window, uploads } = forum(t, source, '<textarea>正文</textarea><textarea>备注</textarea>');
+        const photo = photoFixture(window);
         $('#realedit0')[0].click();
         const editor = $('#Htmleditarea0')[0];
         const event = new window.Event('paste', { bubbles: true, cancelable: true });
         event.clipboardData = { files: [new window.File(['png'], 'p.png', { type: 'image/png' })] };
         editor.dispatchEvent(event);
+        assert.equal(uploads.length,0);
+        await photo.finish();
         assert.equal(uploads.length, 1);
         assert.equal(editor.querySelector('img').src, url);
         assert.equal($('textarea')[0].value, '正文' + bbcode);

@@ -107,16 +107,26 @@ function bindFrame(state, frame) {
     if (!frame) return;
     let doc;
     function activate() { activeEditor = state; }
-    function listen() {
+    function paste(event) {
+        if (doc?.body?.contains(event.target) && !event.target.closest?.('input, textarea, [contenteditable=false]')) {
+            editPastedImage(event, state);
+        }
+    }
+    function detach() {
         doc?.removeEventListener('focusin', activate);
+        doc?.removeEventListener('paste', paste, true);
+    }
+    function listen() {
+        detach();
         doc = frame.contentDocument;
         doc?.addEventListener('focusin', activate);
+        doc?.addEventListener('paste', paste, true);
     }
     frame.addEventListener('focus', activate);
     frame.addEventListener('load', listen);
     listen();
     state.unbindFrame = () => {
-        doc?.removeEventListener('focusin', activate);
+        detach();
         frame.removeEventListener('focus', activate);
         frame.removeEventListener('load', listen);
         state.unbindFrame = null;
@@ -174,6 +184,13 @@ function unmountEditor(state) {
 
 function watchEditorFields(start) {
     let started = false;
+    // 在论坛处理粘贴之前接管图片，纯文本、插件弹窗及无关输入框仍走原生流程。
+    window.addEventListener('paste', event => {
+        const target = event.target;
+        const state = editors.find(s => target === s.textArea || (s.markdown && target === s.source) ||
+            (s.visual && s.editor.contains(target)));
+        if (state) editPastedImage(event, state);
+    }, true);
     function reconcile(fields) {
         let changed = false;
         const hadEditors = editors.length > 0;
