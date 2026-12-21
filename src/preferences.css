@@ -19,6 +19,37 @@
 #spp-preferences .spp-pref-nav button[role="tab"]:focus-visible { outline-offset: -3px; }
 #spp-preferences .spp-pref-about { padding-left: 14px; color: var(--spp-soft); font-size: 12px; }
 #spp-preferences .spp-pref-pages { padding: 23px 27px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+#spp-preferences .spp-pref-side { min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+#spp-preferences #spp-pref-upload .spp-pref-row { margin: 4px 0; min-height: 32px; }
+#spp-preferences #spp-pref-upload .spp-scope { margin-top: 0; }
+#spp-preferences #spp-pref-upload > h3 { margin: 12px 0 6px; padding-top: 10px; }
+#spp-preferences #spp-pref-upload select { height: 35px; padding: 5px 8px; }
+#spp-preferences #spp-pref-upload .spp-upload-details {
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 14px;
+}
+#spp-preferences #spp-pref-upload .spp-upload-details .spp-pref-row:not(.spp-upload-quality) {
+    display: grid; gap: 4px; grid-template-columns: minmax(0,1fr);
+}
+#spp-preferences #spp-pref-upload .spp-upload-details select { width: 100%; }
+#spp-preferences #spp-pref-upload .spp-upload-quality { grid-column: 1 / -1; }
+#spp-preferences .spp-upload-reset { margin-inline-start: auto; }
+#spp-preferences #spp-pref-upload .spp-upload-quality > span:last-child {
+    display: flex; align-items: center; gap: 10px; width: 205px; font-variant-numeric: tabular-nums;
+}
+#spp-preferences .spp-upload-quality input { width: 100%; margin: 0; accent-color: var(--spp-control); }
+#spp-preferences .spp-upload-quality output { min-width: 3em; text-align: end; }
+#spp-preferences .spp-upload-summary { color: var(--spp-accent); font-weight: 600; }
+@media (min-width: 740px) {
+    #spp-preferences .spp-pref-pages:has(#spp-pref-upload:not([hidden])) { padding-block: 12px; }
+    #spp-preferences #spp-pref-upload .spp-upload-details:has(.spp-upload-quality:not([hidden])) {
+        grid-template-columns: 1fr 1fr 1.35fr;
+    }
+    #spp-preferences #spp-pref-upload .spp-upload-quality {
+        display: grid; grid-column: auto; grid-template-columns: minmax(0,1fr); gap: 4px;
+    }
+    #spp-preferences #spp-pref-upload .spp-upload-quality > span:last-child { width: 100%; height: 35px; }
+    #spp-preferences #spp-pref-upload > h3 { margin-top: 9px; padding-top: 7px; }
+}
 #spp-preferences h3 {
     margin: 0 0 10px; font-size: 16px; font-weight: 700; line-height: 1.5;
 }
@@ -131,7 +162,9 @@
     #spp-preferences.stickerpp-conf-panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
     #spp-preferences .spp-pref-side { padding: 8px 11px; border-right: none; border-bottom: 1px solid var(--spp-border); }
     #spp-preferences .spp-pref-about { display: none; }
-    #spp-preferences .spp-pref-nav { display: flex; gap: 4px; overflow: auto hidden; scrollbar-width: none; }
+    #spp-preferences .spp-pref-nav { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 3px; }
+    #spp-preferences .spp-pref-nav button[role=tab] { padding: 8px 3px; min-width: 0; white-space: normal; }
+    #spp-preferences .spp-pref-nav button .icon { display: none; }
     #spp-preferences .spp-pref-nav button { flex: 1 0 auto; justify-content: center; padding: 9px; gap: 5px; --spp-type: 13px; }
     #spp-preferences .spp-pref-pages { padding: 14px 17px; }
     #spp-preferences .spp-pref-toggle { gap: 10px; }
@@ -141,6 +174,12 @@
     #spp-preferences :is(select,input[type="text"],input[type="number"]) { font-size: 16px; }
 }
 @media (max-width: 495px) {
+    #spp-preferences .spp-pref-nav { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    #spp-preferences .spp-pref-nav button[role=tab] { min-height: 32px; padding-block: 5px; }
+    #spp-preferences #spp-pref-upload > .spp-pref-row select { width: 56%; }
+    #spp-preferences #spp-pref-upload .spp-format { width: 68%; }
+    #spp-preferences #spp-pref-upload .spp-pref-row > span:first-child { flex: 1; }
+    #spp-preferences #spp-pref-upload .spp-upload-quality > span:last-child { width: 56%; }
     #spp-preferences .spp-pref-nav button .icon { display: none; }
     #spp-preferences .spp-pref-nav button { padding-inline: 7px; }
     #spp-preferences .spp-pref-row { gap: 6px; }

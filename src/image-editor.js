@@ -2,21 +2,29 @@
 function imageScene(bitmap) {
     const history = [], future = [];
     const {width, height} = bitmap;
-    const edge = Math.max(width, height);
+    const original = {x:0,y:0,w:width,h:height};
+    let box = original;
     let turn = 0;
     function dimensions(limit) {
-        const k = Math.min(1, limit / edge);
-        const w = Math.max(1, Math.round(width * k)), h = Math.max(1, Math.round(height * k));
+        const k = Math.min(1, limit / Math.max(box.w,box.h));
+        const w = Math.max(1, Math.round(box.w * k)), h = Math.max(1, Math.round(box.h * k));
         return turn % 2 ? [h, w] : [w, h];
     }
 
-    // 每个操作使用落笔时的方向与原图像素坐标，旋转时不反复变换旧坐标。
-    function orient(ctx, angle) {
+    // 裁剪框始终记录在未旋转的原图中。标注按落笔时的裁剪框和方向映射到当前视图。
+    function cropBox({x,y,w,h}) {
+        const right = box.w - y - h, bottom = box.h - x - w;
+        const [left,top] = [[x,y],[y,bottom],[box.w-x-w,box.h-y-h],[right,x]][turn];
+        return {x:box.x+left, y:box.y+top, w:turn%2?h:w, h:turn%2?w:h};
+    }
+    function orient(ctx, angle, from) {
         const [w,h] = dimensions(Infinity);
         const {canvas} = ctx;
         ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, canvas.width / 2, canvas.height / 2);
-        ctx.rotate((turn - angle) * Math.PI / 2);
-        ctx.translate(-(angle % 2 ? height : width) / 2, -(angle % 2 ? width : height) / 2);
+        ctx.rotate(turn * Math.PI / 2);
+        ctx.translate(from.x-box.x+(from.w-box.w)/2, from.y-box.y+(from.h-box.h)/2);
+        ctx.rotate(-angle * Math.PI / 2);
+        ctx.translate(-(angle % 2 ? from.h : from.w) / 2, -(angle % 2 ? from.w : from.h) / 2);
     }
     function redact(ctx, op) {
         const m = ctx.getTransform();
@@ -48,11 +56,11 @@ function imageScene(bitmap) {
         grid.width = grid.height = 0;
     }
     function draw(canvas, op, draft = false) {
-        if (op.tool === 'rotate') return;
+        if (op.tool === 'rotate' || op.tool === 'crop') return;
         const ctx = canvas.getContext('2d');
         ctx.save();
         try {
-            orient(ctx, op.turn);
+            orient(ctx, op.turn, op.box || box);
             const {a,b,tool,color,weight} = op;
             const dx = b.x - a.x, dy = b.y - a.y;
             ctx.fillStyle = ctx.strokeStyle = color;
@@ -105,24 +113,27 @@ function imageScene(bitmap) {
         [canvas.width, canvas.height] = dimensions(limit);
         const ctx = canvas.getContext('2d');
         ctx.save();
-        orient(ctx,0);
+        orient(ctx,0,box);
         ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(bitmap,0,0);
+        ctx.drawImage(bitmap,box.x,box.y,box.w,box.h,0,0,box.w,box.h);
         ctx.restore();
         for (const op of history) draw(canvas,op);
     }
     function commit(op) {
+        op.box = box;
         future.length = 0;
         history.push(op);
         if (op.tool === 'rotate') turn = (turn + 1) % 4;
+        if (op.tool === 'crop') box = op.result = cropBox(op.region);
     }
     function step(redo) {
         const op = (redo ? future : history).pop();
         if (!op) return;
         (redo ? history : future).push(op);
         if (op.tool === 'rotate') turn = (turn + (redo ? 1 : 3)) % 4;
+        if (op.tool === 'crop') box = redo ? op.result : op.box;
     }
-    return {dimensions, render, draw, commit, step, edge,
+    return {dimensions, render, draw, commit, step, get edge() {return Math.max(box.w,box.h);},
         get turn() {return turn;}, get undoable() {return !!history.length;}, get redoable() {return !!future.length;}};
 }
 
@@ -141,14 +152,23 @@ async function decodeClipboardImage(file) {
     } finally { URL.revokeObjectURL(localUrl); }
 }
 
-async function encodeImageScene(scene, save) {
+async function encodeImageScene(scene, settings) {
     const canvas = document.createElement('canvas');
     try {
         // 导出像素只来自扁平化画布，不复制原文件、EXIF 或任何可移除的遮挡图层。
-        scene.render(canvas, save ? Infinity : 2560);
-        const blob = await new Promise(resolve => canvas.toBlob(resolve,save ? 'image/png' : 'image/webp',.88));
-        if (!blob?.size || !['image/png','image/webp'].includes(blob.type)) throw Error('Canvas export failed');
-        return new File([blob], 'sticker-' + Date.now() + (blob.type === 'image/webp' ? '.webp' : '.png'), {type:blob.type});
+        scene.render(canvas, settings?.limit || Infinity);
+        const format = settings?.format || 'png';
+        if (format === 'jpeg') {
+            const ctx = canvas.getContext('2d');
+            ctx.globalCompositeOperation = 'destination-over';
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0,0,canvas.width,canvas.height);
+        }
+        const quality = format === 'png' ? undefined : settings.quality/100;
+        const blob = await new Promise(resolve => canvas.toBlob(resolve,'image/'+format,quality));
+        const extension = {'image/png':'png','image/webp':'webp','image/jpeg':'jpg'}[blob?.type];
+        if (!blob?.size || !extension) throw Error('Canvas export failed');
+        return new File([blob], 'sticker-' + Date.now() + '.' + extension, {type:blob.type});
     } finally { canvas.width = canvas.height = 0; }
 }
 
@@ -158,6 +178,7 @@ function openImageEditor(state, file) {
     const view = panel({title:'photo.title',kind:'upload',symbol:'image',privateForm:true});
     view.dialog.classList.add('photo-editor');
     const session = localStorage.logindata, endpoint = iApi;
+    const settings = uploadSettings();
     const form = state.textArea.form, frame = state.frame?.contentDocument;
     const visual = state.visual, markdown = state.markdown;
     const target = frame?.body || (visual ? state.editor : markdown ? state.source : state.textArea);
@@ -186,13 +207,14 @@ function openImageEditor(state, file) {
     try { destination.textContent = new URL(endpoint,document.baseURI).host; }
     catch { destination.textContent = tr('error.invalidEndpoint'); }
     const footer = node('div','photo-footer');
-    footer.append(note,destination);
+    const summary = node('span','photo-output-info');
+    footer.append(note,destination,summary);
     view.body.append(bar,options,viewport,info);
     view.actions.append(footer);
 
-    const labels = {mosaic:'photo.mosaic', cover:'photo.cover', arrow:'photo.arrow',
+    const labels = {crop:'photo.crop',mosaic:'photo.mosaic', cover:'photo.cover', arrow:'photo.arrow',
         rect:'photo.rect', pen:'photo.pen', text:'photo.text'};
-    const hints = {mosaic:'photo.mosaicHint',cover:'photo.coverHint',arrow:'photo.arrowHint',
+    const hints = {crop:'photo.cropHint',mosaic:'photo.mosaicHint',cover:'photo.coverHint',arrow:'photo.arrowHint',
         rect:'photo.rectHint',pen:'photo.penHint',text:'photo.textHint'};
     const choices = new Map();
     for (const [name,key] of Object.entries(labels)) {
@@ -236,25 +258,34 @@ function openImageEditor(state, file) {
     weight.value = '3';
     weightLabel.append(label('span','','photo.weight'),weight);
     const solid = label('span','muted','photo.solid');
-    options.append(caption,palette,weightLabel,solid);
+    const crop = imageCropControls(paper,()=>scene.dimensions(Infinity),region=>{
+        scene.commit({tool:'crop',region});
+        zoom = 1;
+        render();
+    },()=>{if (!drawing) refresh();});
+    options.append(caption,palette,weightLabel,solid,crop.controls);
     const zoomOut = button('photo.zoomOut',()=>magnify(-1),'quiet square','minus',true);
     const pan = button('photo.pan',()=>{ panning = !panning; refresh(); },'quiet square','move',true);
     const zoomIn = button('photo.zoomIn',()=>magnify(1),'quiet square','plus',true);
     const fit = button('photo.fit',()=>magnify(0),'quiet');
     zoomTools.append(pan,zoomOut,fit,zoomIn);
-    const save = button('photo.save',()=>output(true),'photo-save','download');
-    view.actions.append(save);
+    const save = button('photo.save',()=>output('save'),'photo-save','download');
+    const copy = button('photo.copy',()=>output('copy'),'photo-copy','copy');
+    view.actions.append(save,copy);
     view.cancel();
     // 使用独立按钮，输入标注文字时 Enter 绝不触发上传。
-    const send = button('photo.done',()=>output(false),'primary','upload');
+    const send = button('photo.done',()=>output('upload'),'primary','upload');
     send.dataset.action = 'accept';
     view.actions.append(send);
 
     function refresh() {
         const locked = !!work || !scene || !!drawing;
-        for (const el of [...bar.querySelectorAll('button'),...options.querySelectorAll('input,button'),save,send]) {
-            el.disabled = locked;
+        for (const el of [...bar.querySelectorAll('button'),...options.querySelectorAll('input,button'),save,copy,send]) {
+            el.disabled = locked || crop.active;
         }
+        crop.controls.hidden = tool !== 'crop';
+        crop.lock(locked);
+        if (crop.active && !locked) choices.get('crop').disabled = false;
         if (zoom === 1) panning = false;
         pan.hidden = zoom === 1;
         pan.disabled = locked;
@@ -262,21 +293,26 @@ function openImageEditor(state, file) {
         layer.style.cursor = panning ? (drawing ? 'grabbing' : 'grab') : 'crosshair';
         for (const [name,el] of choices) el.setAttribute('aria-pressed',String(!panning && name === tool));
         for (const el of palette.children) el.setAttribute('aria-pressed',String(el.dataset.color === color));
-        palette.hidden = tool === 'mosaic' || tool === 'cover';
-        weightLabel.hidden = tool === 'cover';
+        palette.hidden = tool === 'mosaic' || tool === 'cover' || tool === 'crop';
+        weightLabel.hidden = tool === 'cover' || tool === 'crop';
         caption.hidden = tool !== 'text';
         solid.hidden = tool !== 'cover';
         status.hidden = !work;
         status.textContent = work ? tr(work) : '';
         paper.hidden = !scene;
-        undo.disabled = locked || !scene.undoable;
-        redo.disabled = locked || !scene.redoable;
+        undo.disabled = locked || (!crop.active && !scene.undoable);
+        redo.disabled = locked || crop.active || !scene.redoable;
         zoomOut.disabled = fit.disabled = locked || zoom <= 1;
         zoomIn.disabled = locked || zoom >= 4;
-        tip.textContent = tr(panning ? 'photo.panHint' : hints[tool]);
+        tip.textContent = tr(panning ? 'photo.panHint' : crop.active ? 'photo.cropMove' : hints[tool]);
         tip.setAttribute('role','status');
         layer.setAttribute('aria-label',tip.textContent);
-        if (scene) meta.textContent = scene.dimensions(Infinity).join(' × ') + ' px';
+        if (scene) {
+            meta.textContent = scene.dimensions(Infinity).join(' × ') + ' px';
+            const format = settings.format === 'webp' ? 'WebP' : settings.format.toUpperCase();
+            summary.textContent = ' · ' + format + ' · ' + scene.dimensions(settings.limit || Infinity).join(' × ') +
+                (settings.format === 'png' ? '' : ' · ' + settings.quality + '%');
+        }
         view.dialog.setAttribute('aria-busy',String(!!work));
     }
     function layout() {
@@ -306,6 +342,7 @@ function openImageEditor(state, file) {
     }
     function step(forward) {
         if (!scene || drawing || work) return;
+        if (crop.active) { if (!forward) crop.clear(); return; }
         scene.step(forward);
         render();
     }
@@ -324,6 +361,7 @@ function openImageEditor(state, file) {
     }
     function preview() {
         paintFrame = null;
+        if (drawing?.tool === 'crop') { crop.update(drawing); return; }
         layer.getContext('2d').clearRect(0,0,layer.width,layer.height);
         if (drawing) scene.draw(layer,drawing,true);
     }
@@ -341,6 +379,7 @@ function openImageEditor(state, file) {
         const a = point(event);
         const size = Math.max(1,scene.edge/240) * [0,.4,.65,1,1.65,2.5][Number(weight.value)];
         drawing = {id:event.pointerId,tool,turn:scene.turn,color,weight:size,a,b:a,points:[],text:caption.value.trim()};
+        if (tool === 'crop') crop.start(drawing);
         view.error('');
         refresh();
         preview();
@@ -362,6 +401,14 @@ function openImageEditor(state, file) {
         drawing = null;
         if (panning) { refresh(); return; }
         if (paintFrame) cancelAnimationFrame(paintFrame);
+        paintFrame = null;
+        if (op.tool === 'crop') {
+            if (event.type === 'pointerup') {
+                op.b = point(event);
+                crop.update(op);
+            } else crop.cancel(op);
+            return;
+        }
         preview();
         if (event.type === 'pointerup') {
             op.b = point(event);
@@ -412,15 +459,33 @@ function openImageEditor(state, file) {
         view.close();
         return true;
     }
-    async function output(local) {
-        if (!scene || work || drawing || !view.active || (!local && !validTarget())) return;
+    async function output(action) {
+        if (!scene || work || drawing || crop.active || !view.active || (action === 'upload' && !validTarget())) return;
         view.error('');
-        work = local ? 'photo.saving' : 'photo.compressing';
+        work = action === 'copy' ? 'photo.copying' : action === 'save' ? 'photo.saving' : 'photo.compressing';
         refresh();
         try {
-            const exported = await encodeImageScene(scene,local);
+            if (action === 'copy') {
+                if (!navigator.clipboard?.write || typeof ClipboardItem !== 'function') {
+                    fail('photo.noCopy');
+                    return;
+                }
+                // 在用户点击的同一事件中请求写入。部分浏览器在 await 后不再允许访问剪贴板。
+                const png = encodeImageScene(scene).then(blob=>{
+                    if (!view.active) throw Error('Closed');
+                    return blob;
+                });
+                png.catch(()=>{}); // 若浏览器同步拒绝写入，也要接住随后发生的编码失败。
+                await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);
+                if (!view.active) return;
+                work = '';
+                refresh();
+                sppUi.success('photo.copied');
+                return;
+            }
+            const exported = await encodeImageScene(scene,action === 'upload' ? settings : null);
             if (!view.active) return;
-            if (local) {
+            if (action === 'save') {
                 const link = node('a');
                 link.download = exported.name;
                 const href = link.href = URL.createObjectURL(exported);
@@ -434,7 +499,7 @@ function openImageEditor(state, file) {
             work = 'photo.uploading';
             refresh();
             pending = upimgfunc(exported,state,{complete,fail});
-        } catch { fail('photo.exportError'); }
+        } catch { fail(action === 'copy' ? 'photo.noCopy' : 'photo.exportError'); }
     }
     function release(image) {
         if (image?.close) image.close();

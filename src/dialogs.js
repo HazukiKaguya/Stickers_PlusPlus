@@ -2,6 +2,7 @@
 const sppUi = (() => {
     const icons = {
         rotate: 'M20 4v6h-6M20 10a8.5 8.5 0 1 0 .2 5',
+        crop: 'M6 3v13a2 2 0 0 0 2 2h13M3 6h13a2 2 0 0 1 2 2v13',
         mosaic: 'M3 3h18v18H3ZM9 3v18M15 3v18M3 9h18M3 15h18M4 4l4 4m2 2 4 4m2 2 4 4M4 20l4-4M16 8l4-4',
         cover: 'M3 6h18v12H3ZM6 9h12M6 12h12M6 15h12',
         arrow: 'M4 20 20 4M7 4h13v13',

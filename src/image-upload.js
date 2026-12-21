@@ -1,4 +1,4 @@
-// 手动选图和粘贴共用上传协议。粘贴只接收编辑窗口已重新编码的文件。
+// 仅在用户选择直接上传，或编辑器明确确认并导出后调用。
 function upimgfunc(file, state, review) {
     const fail = problem => review ? review.fail(problem) : sppUi.failure(problem, { source: 'upload' });
     const body = new FormData();
@@ -36,14 +36,35 @@ function upimgfunc(file, state, review) {
     return request;
 }
 
-function editPastedImage(event, state) {
-    const data = event.clipboardData;
-    if (!data || !canEdit(state)) return;
-    const image = file => /^image\/(jpeg|png|gif|jpg|webp)$/i.test(file?.type);
-    const file = Array.from(data.files || []).find(image) ||
-        Array.from(data.items || []).find(item => image(item) && item.kind !== 'string')?.getAsFile?.();
+function receiveImage(file,state,source) {
+    if (!canEdit(state)) return;
+    const action = uploadSettings()[source];
+    if (action === 'edit') openImageEditor(state,file);
+    else if (action === 'direct') upimgfunc(file,state);
+}
+
+function transferImage(event,state) {
+    const paste = event.type === 'paste';
+    const data = paste ? event.clipboardData : event.dataTransfer;
+    if (!data || !canEdit(state) || (!paste && uploadSettings().drop === 'native')) return;
+    const image = file => /^image\/(jpeg|png|gif|jpg|webp|avif|bmp)$/i.test(file?.type);
+    const items = Array.from(data.items || []).filter(item=>item.kind !== 'string' && image(item));
+    if (event.type === 'dragover') {
+        if (items.length || Array.from(data.files || []).some(image)) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            data.dropEffect = 'copy';
+        }
+        return;
+    }
+    const files = Array.from(data.files || []);
+    const file = files.find(image) || items[0]?.getAsFile?.();
     if (!image(file)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    openImageEditor(state, file);
+    if (!paste && (files.length > 1 || items.length > 1)) {
+        sppUi.notice('photo.single');
+        return;
+    }
+    receiveImage(file,state,paste ? 'paste' : 'drop');
 }

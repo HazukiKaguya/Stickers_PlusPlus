@@ -353,6 +353,10 @@ async function checkLayouts(browser,file,width,height,locale,dark) {
         await page.keyboard.press('ArrowRight');
         assert.equal(await el('#spp-tab-mascot').getAttribute('aria-selected'),'true');
         await validate('look');
+        await tab('upload');
+        await validate('upload');
+        await el('[data-upload=preset]').selectOption('custom');
+        await validate('upload-custom');
         await tab('advanced');
         await validate('api');
         await click('.stickerpp-res-olimglists');

@@ -117,6 +117,38 @@ function manager(t, source) {
 for (const filename of ['Stickerspp.user.js', 'Stickersppg.user.js']) {
     const source = readFileSync(join(__dirname, '..', filename), 'utf8');
 
+    test(filename + ' 上传设置随账号跨站更新，单站只覆盖修改项，可恢复继承', async t=>{
+        const {open,profile}=manager(t,source);
+        const a=open('forum-a'), b=open('forum-b');
+        for (const page of [a,b]) {
+            page.click('.stickerpp-user-cfg');
+            page.click('#spp-tab-upload');
+        }
+        const control=(page,name)=>page.$('[data-upload="'+name+'"]')[0];
+        function change(page,name,value) {
+            const el=control(page,name);
+            el.value=value;
+            el.dispatchEvent(new el.ownerDocument.defaultView.Event('change',{bubbles:true}));
+        }
+        a.click('[name="spp-upload-scope"][value="default"]');
+        change(a,'preset','small');
+        await tick();
+        assert.equal(control(b,'preset').value,'small');
+        change(b,'pick','edit');
+        await tick();
+        assert.equal(control(a,'pick').value,'direct');
+        change(a,'preset','original');
+        await tick();
+        assert.equal(control(b,'preset').value,'original');
+        assert.equal(control(b,'pick').value,'edit');
+        const conf=()=>JSON.parse(profile(account).StickerConf);
+        assert.deepEqual(conf().siteUploads,{'forum-b.example':{pick:'edit'}});
+        assert.equal(conf().upload.limit,0);
+        b.click('.spp-upload-reset');
+        assert.equal(control(b,'pick').value,'direct');
+        assert.deepEqual(conf().siteUploads,{});
+    });
+
     test(filename + ' 同账号通用外观跨站生效，本站覆盖按域名隔离，取消后立即继承最新默认', async t => {
         const { open, profile } = manager(t, source);
         const a = open('forum-a'), b = open('forum-b'), secondA = open('forum-a');

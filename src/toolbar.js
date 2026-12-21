@@ -386,7 +386,7 @@ function bindToolbar(state) {
     }).on(window.PointerEvent ? 'pointerleave' : 'mouseleave', '.stickerpp-smile', function () {
         $('.stickerpp-zoom-in').remove();
     }).on('change', '.stickerpp-user-p', function (e) {
-        if (this.files[0]) upimgfunc(this.files[0], state);
+        if (this.files[0]) receiveImage(this.files[0], state, 'pick');
         this.value = '';
     }).on('click', '.stickerpp-user-t', function (e) {
         e.preventDefault(); picker.click();

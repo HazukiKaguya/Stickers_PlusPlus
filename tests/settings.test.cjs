@@ -140,7 +140,7 @@ for (const filename of ['Stickerspp.user.js', 'Stickersppg.user.js']) {
         assert.equal(page.$('a[data-key^="_Example"]').length, 0);
     });
 
-    test(`${filename} 2.2.0 迁移补齐外观并保留用户地址、贴纸分组、访客提示和位置`, t => {
+    test(`${filename} 2.3.0 迁移补齐外观和上传偏好，保留用户地址、分组、访客提示和位置`, t => {
         const page = forum(t, source);
         const existing = {
             version: '2.1.6', language: 'ja', cacheImages: false, preloadImages: false,
@@ -153,7 +153,9 @@ for (const filename of ['Stickerspp.user.js', 'Stickersppg.user.js']) {
         Object.assign(page.local, records, { StickerConf: JSON.stringify(existing) });
         const upgraded = page.reload();
         const config = upgraded.config();
-        assert.equal(config.version, '2.2.0');
+        assert.equal(config.version, '2.3.0');
+        assert.deepEqual(config.upload,{paste:'edit',pick:'direct',drop:'native',format:'webp',quality:88,limit:2560});
+        assert.deepEqual(config.siteUploads,{});
         assert.deepEqual(config.appearance, { mode:'auto', accent:'#6745D7' });
         assert.deepEqual(config.siteThemes, {});
         for (const [key,value] of Object.entries(existing)) {
@@ -169,7 +171,7 @@ for (const filename of ['Stickerspp.user.js', 'Stickersppg.user.js']) {
         const siteThemes = { 'forum.example':{ mode:'light',accent:'#008174' } };
         page.local.StickerConf = JSON.stringify({ appearance, siteThemes });
         const upgraded = page.reload();
-        assert.equal(upgraded.config().version, '2.2.0');
+        assert.equal(upgraded.config().version, '2.3.0');
         assert.deepEqual(upgraded.config().appearance, appearance);
         assert.deepEqual(upgraded.config().siteThemes, siteThemes);
         const future = JSON.stringify({ version:'2.10.0', newField:{ enabled:true }, appearance });

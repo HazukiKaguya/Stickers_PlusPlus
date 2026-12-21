@@ -1,10 +1,11 @@
 // 每页一份共享设置，控件单独挂载到弹窗，与任何论坛表单或编辑草稿无关。
 const preferencesWindow = (() => {
-    let root, view, activePage, statusLabel, previewUrl, appearance;
+    let root, view, activePage, statusLabel, previewUrl, appearance, upload;
     const tabs = [
         ['general', 'prefs.general', 'sliders'],
         ['appearance', 'theme.tab', 'palette'],
         ['mascot', 'prefs.mascot', 'sticker'],
+        ['upload', 'photo.settings', 'upload'],
         ['packs', 'prefs.packs', 'grid'],
         ['advanced', 'prefs.advanced', 'server']
     ];
@@ -95,6 +96,9 @@ const preferencesWindow = (() => {
                 ${slider('kanbansize','settings.kanbansize',200)}
                 ${slider('kbopacity','settings.kbopacity',100)}
             </section>
+            <section id="spp-pref-upload" role="tabpanel" aria-labelledby="spp-tab-upload" hidden>
+                ${uploadSettingsMarkup()}
+            </section>
             <section id="spp-pref-packs" class="stickerpp-loc-panel" role="tabpanel" aria-labelledby="spp-tab-packs" hidden>
                 <div class="spp-pref-row">${heading('packs.local')}<span class="spp-local-count"></span></div>
                 <div class="stickerpp-local-packs">${packs}</div>
@@ -180,6 +184,7 @@ const preferencesWindow = (() => {
     function sync() {
         if (!root) return;
         appearance?.sync();
+        upload?.sync();
         const visible = customize.showMascot !== false && customize.kanbanimg && customize.kanbanimg !== nullimg &&
             Number(customize.kanbansize) > 0 && Number(customize.kbopacity) > 0;
         find('.stickerpp-res-hidekanban').checked = !!visible;
@@ -305,6 +310,7 @@ const preferencesWindow = (() => {
         root.innerHTML = markup();
         sppAppearance.paint(root);
         appearance = bindThemeSettings(find('#spp-pref-appearance'), { status, issue, saved });
+        upload = bindUploadSettings(find('#spp-pref-upload'), saved);
         document.body.append(root);
         const $root = $(root);
         find('.spp-mascot-sample img').onload = find('.spp-mascot-sample img').onerror = preview;
@@ -413,6 +419,7 @@ const preferencesWindow = (() => {
                 for (const key of settings) issue(input(key), '');
                 displaySettings();
                 appearance.open();
+                upload.open();
                 status('prefs.saved');
                 sppUi.success('common.resT');
             } });
@@ -434,6 +441,7 @@ const preferencesWindow = (() => {
         displayLocalGroups();
         translate();
         appearance.open();
+        upload.open();
         input('writeable').checked = false;
         input('olimglists').disabled = true;
         for (const key of settings) issue(input(key), '');
@@ -463,5 +471,5 @@ const preferencesWindow = (() => {
         switchPage(page);
         view.open(find('#spp-tab-' + page));
     }
-    return { setup, open, sync, translate, resetAppearance: () => appearance?.open() };
+    return { setup, open, sync, translate, resetAppearance() { appearance?.open(); upload?.open(); } };
 })();

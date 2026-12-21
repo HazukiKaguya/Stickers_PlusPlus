@@ -24,6 +24,7 @@ const imageBundle = [
     read(join(root, 'src', 'sticker-images.js')),
     read(join(root, 'src', 'mascot.js')),
     read(join(root, 'src', 'image-upload.js')),
+    read(join(root, 'src', 'image-crop.js')),
     read(join(root, 'src', 'image-editor.js')),
     'const stickerImageCss = ' + JSON.stringify(read(join(root, 'src', 'sticker-images.css'))) + ';',
     '// END GENERATED IMAGES'
@@ -34,7 +35,7 @@ if (!/^\d+\.\d+\.\d+$/.test(version)) throw Error('请检查 package.json 的版
 const toolbarBundle = [
     '// BEGIN GENERATED TOOLBAR — npm run build:editor',
     'const stickerToolbarCss = ' + JSON.stringify(['toolbar','preferences','theme-controls'].map(name => read(join(root, 'src', name + '.css'))).join('\n')) + ';',
-    ...['site-controls','appearance','theme-controls','preferences','toolbar'].map(name => '// src/' + name + '.js\n' + read(join(root, 'src', name + '.js'))),
+    ...['site-controls','appearance','theme-controls','upload-settings','preferences','toolbar'].map(name => '// src/' + name + '.js\n' + read(join(root, 'src', name + '.js'))),
     '// END GENERATED TOOLBAR'
 ].join('\n\n');
 const dialogBundle = [

@@ -39,6 +39,10 @@ async function check(browser,filename,width,language) {
             };
             window.field=document.querySelector('textarea');
             window.network=[];
+            window.copies=[];
+            Object.defineProperty(navigator,'clipboard',{value:{write:async items=>{
+                copies.push(await items[0].getType('image/png'));
+            }}});
             window.bubbled=0;
             document.addEventListener('paste',()=>window.bubbled++,true);
             window.jQuery.ajax=opts=>{
@@ -143,6 +147,25 @@ async function check(browser,filename,width,language) {
         await select('cover');
         await drag(.13,.265,.305,.324);
         await click('[data-spp-title="photo.rotate"]');
+        // 旋转后对非居中区域连续裁剪，复制的图里仍须保留原来的遮挡。
+        await select('crop');
+        await drag(.54,.10,.86,.36);
+        await click('.photo-crop-controls .soft');
+        await drag(.12,.11,.94,.86);
+        await click('.photo-crop-controls .soft');
+        await click('.photo-copy');
+        await page.waitForFunction(()=>copies.length===1 && !findTool('.photo-copy').disabled);
+        const clipped = await page.evaluate(async()=>{
+            const img=await createImageBitmap(copies[0]);
+            const ctx=document.createElement('canvas').getContext('2d');
+            ctx.drawImage(img,-Math.floor(img.width*.5),-Math.floor(img.height*.37));
+            return [img.width,img.height,[...ctx.getImageData(0,0,1,1).data]];
+        });
+        assert.ok(Math.abs(clipped[0]-472)<14 && Math.abs(clipped[1]-624)<16,clipped.join(','));
+        assert.deepEqual(clipped[2],[20,21,27,255]);
+        await page.evaluate(()=>{copies.length=0;encoded.length=0;});
+        await click('[data-spp-title="editor.undo"]');
+        await click('[data-spp-title="editor.undo"]');
         await click('[data-spp-title="photo.zoomIn"]');
         await click('[data-spp-title="photo.pan"]');
         const beforePan=await page.evaluate(()=>findTool('.photo-viewport').scrollTop);
@@ -186,8 +209,83 @@ async function check(browser,filename,width,language) {
         await page.waitForFunction(()=>network.length===3);
         await click('[data-action=cancel]');
         assert.equal(await page.evaluate(()=>aborted),true);
+        // 先在原图上遮挡，再裁成正方形，验证旋转后复制、撤销和重做的结果。
+        await page.evaluate(()=>paste());
+        await ready();
+        await page.evaluate(()=>Promise.all(findTool('dialog').getAnimations().map(a=>a.finished)));
+        await select('crop');
+        await drag(.06,.52,.95,.91);
+        await drag(.06,.52,.075,.55);
+        await drag(.5,.7,.49,.69);
+        assert.equal(await page.evaluate(()=>findTool('[data-action=accept]').disabled),true);
+        await snap('crop');
+        await click('.photo-crop-controls .quiet');
+        await select('cover');
+        await drag(.4,.37,.61,.64);
+        await select('crop');
+        await page.evaluate(()=>{
+            const el=findTool('.photo-ratio');
+            el.value='1:1';el.dispatchEvent(new Event('change'));
+        });
+        await click('.photo-crop-controls .soft');
+        await click('[data-spp-title="photo.rotate"]');
+        await click('[data-spp-title="editor.undo"]');
+        await click('[data-spp-title="editor.undo"]');
+        assert.match(await page.evaluate(()=>findTool('.photo-meta').textContent),/3200 × 1800/);
+        await click('[data-spp-title="editor.redo"]');
+        await click('[data-spp-title="editor.redo"]');
+        await click('.photo-copy');
+        await page.waitForFunction(()=>copies.length===1);
+        const copied=await page.evaluate(async()=>{
+            const img=await createImageBitmap(copies[0]);
+            const c=document.createElement('canvas').getContext('2d');
+            c.drawImage(img,-900,-900);
+            return [copies[0].type,img.width,img.height,[...c.getImageData(0,0,1,1).data],network.length];
+        });
+        assert.deepEqual(copied,['image/png',1800,1800,[20,21,27,255],3]);
+        await click('[data-spp-title="editor.undo"]');
+        await click('[data-spp-title="editor.undo"]');
+        await click('[data-spp-title="photo.rotate"]');
+        await click('.photo-copy');
+        await page.waitForFunction(()=>copies.length===2 && !findTool('.photo-copy').disabled);
+        assert.deepEqual(await page.evaluate(async()=>{
+            const img=await createImageBitmap(copies[1]);
+            return [img.width,img.height,network.length];
+        }),[1800,3200,3]);
+        await click('[data-action=cancel]');
+        await page.locator('.stickerpp-user-cfg').first().click();
+        await page.locator('#spp-tab-upload').click();
+        const pick=(key,value)=>page.locator('[data-upload="'+key+'"]').selectOption(value);
+        await pick('pick','edit');
+        await pick('drop','edit');
+        await pick('preset','custom');
+        await pick('format','jpeg');
+        await pick('limit','1280');
+        await snap('upload-settings');
+        assert.ok(await page.evaluate(()=>['.spp-pref-nav','#spp-pref-upload','.spp-pref-pages'].every(s=>{
+            const el=document.querySelector(s);return el.scrollWidth<=el.clientWidth+1;
+        })));
+        await page.keyboard.press('Escape');
+        await page.evaluate(()=>{
+            const dt=new DataTransfer();
+            dt.items.add(sample);
+            field.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));
+        });
+        await ready();
+        await finish();
+        await page.waitForFunction(()=>network.length===4);
+        const jpg=await page.evaluate(async()=>{
+            const file=network[3].file;
+            const img=await createImageBitmap(file);
+            const ctx=document.createElement('canvas').getContext('2d');
+            ctx.drawImage(img,0,0);
+            return [file.type,img.width,img.height,[...ctx.getImageData(0,0,1,1).data]];
+        });
+        assert.deepEqual(jpg.slice(0,3),['image/jpeg',1280,720]);
+        assert.ok(jpg[3].every(n=>n>220));
+        await click('[data-action=cancel]');
         assert.deepEqual(errors,[]);
-        console.log('PASS',filename,width,language,'PNG, WebP, rotation, transparency, privacy, retry, cancel');
+        console.log('PASS',filename,width,language,'crop, clipboard PNG, upload settings, drop, JPEG, WebP, rotation, transparency, retry');
     } finally { await context.close(); }
 }
 (async()=>{

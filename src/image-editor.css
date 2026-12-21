@@ -34,17 +34,38 @@
     display: flex; background: var(--surface); padding: 10px; overscroll-behavior: contain; user-select: none;
 }
 .photo-paper {
-    margin: auto; position: relative; flex: none; box-shadow: 0 1px 6px var(--shade),0 6px 26px var(--shade);
+    margin: auto; position: relative; flex: none; overflow: hidden; box-shadow: 0 1px 6px var(--shade),0 6px 26px var(--shade);
     background: repeating-conic-gradient(#e7e8ee 0 25%, #fff 0 50%) 50% / 16px 16px;
 }
 .photo-paper canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .photo-layer { cursor: crosshair; touch-action: none; }
+.photo-crop-frame {
+    pointer-events: none; position: absolute; outline: 2px solid #fff; outline-offset: -2px;
+    box-shadow: 0 0 0 5000px #0b10239c, inset 0 0 0 3px #0b102355;
+    background: linear-gradient(90deg,transparent 33.1%,#fff9 33.33%,transparent 33.6%,transparent 66.4%,#fff9 66.67%,transparent 66.9%),
+        linear-gradient(transparent 33%,#fff9 33.33%,transparent 33.7%,transparent 66.3%,#fff9 66.67%,transparent 67%);
+}
+.photo-crop-frame i {
+    position: absolute; width: 14px; height: 14px; border: solid white;
+    filter: drop-shadow(0 1px 1px #1119);
+}
+.photo-crop-frame .nw { top: 0; left: 0; border-width: 4px 0 0 4px; }
+.photo-crop-frame .ne { top: 0; right: 0; border-width: 4px 4px 0 0; }
+.photo-crop-frame .sw { bottom: 0; left: 0; border-width: 0 0 4px 4px; }
+.photo-crop-frame .se { bottom: 0; right: 0; border-width: 0 4px 4px 0; }
+.photo-crop-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; width: 100%; }
+.photo-crop-controls .button { min-height: 32px; padding: 5px 9px; font-size: 13px; }
+.photo-crop-size { margin-right: auto; font-size: 12px; color: var(--secondary); font-variant-numeric: tabular-nums; }
+.photo-ratio {
+    font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+    border-radius: 8px; padding: 5px 8px; height: 34px;
+}
 .photo-status { position: absolute; inset: 0; display: grid; place-items: center; background: var(--surface); }
 .photo-info { padding: 6px 2px; font-size: 13px; color: var(--secondary); justify-content: space-between; }
 .photo-zoom .button { min-height: 32px; padding: 4px; font-size: 12px; }
 .photo-zoom .square { width: 32px; }
 .photo-tools .button, .photo-zoom .button { transition: none; }
-.photo-tools .button:disabled, .photo-palette .button:disabled { opacity: 1; }
+.photo-palette .button:disabled { opacity: 1; }
 .photo-editor .actions { padding: 14px 18px; border-top: 1px solid var(--line); }
 .photo-footer { margin-right: auto; flex: 1 1 200px; min-width: 0; color: var(--secondary); font-size: 12px; }
 .photo-footer bdi { font-weight: 600; }
@@ -58,7 +79,7 @@
     .photo-editor .photo-meta { font-size: 11px; }
     .photo-editor .heading .mark { width: 32px; height: 32px; }
     .photo-bar { padding-top: 6px; }
-    .photo-tools { flex: 1; display: grid; grid-template-columns: repeat(6,1fr); }
+    .photo-tools { flex: 1; display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); }
     .photo-tools .button { padding: 5px 2px; flex-direction: column; font-size: 11px; gap: 2px; }
     .photo-history { border: none; padding: 0; gap: 0; }
     .photo-options { padding: 5px 2px; min-height: 42px; gap: 5px 12px; }
@@ -69,7 +90,7 @@
     .photo-footer { flex-basis: 100%; }
     .photo-footer .photo-note, .photo-footer bdi { display: inline; font-size: 11px; margin-right: 4px; }
     .photo-editor .actions .button:not(.square) { padding: 7px 10px; font-size: 13px; }
-    .photo-editor .photo-save { margin-right: auto; }
+    .photo-editor .photo-copy { margin-right: auto; }
 }
 @media (max-width: 620px) {
     .photo-tools { flex-basis: 100%; }
@@ -84,8 +105,17 @@
     .photo-options .photo-weight { gap: 4px; }
     .photo-palette { gap: 4px; }
 }
+@media (max-width: 470px) {
+    .photo-editor .actions { display: grid; grid-template-columns: 1fr 1fr; }
+    .photo-footer { grid-column: 1 / -1; }
+    .photo-editor .actions .button:not(.square) { margin: 0; min-height: 36px; padding: 6px; }
+    .photo-crop-controls { gap: 4px; }
+    .photo-crop-controls .button { padding-inline: 6px; }
+    .photo-crop-controls .button .icon { display: none; }
+    .photo-ratio { padding-inline: 4px; font-size: 13px; }
+}
 @media (max-width: 390px) {
-    .photo-editor .actions .button .icon { display: none; }
+    .photo-tools .button { font-size: 10px; padding-inline: 0; }
     .photo-options .photo-weight input { width: 62px; }
     .photo-tools { gap: 2px; }
 }

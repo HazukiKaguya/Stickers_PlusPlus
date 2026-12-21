@@ -39,6 +39,62 @@ function page(t,script,frame=false) {
 
 for (const file of ['Stickerspp.user.js','Stickersppg.user.js']) {
     const script=new Script(readFileSync(join(__dirname,'..',file),'utf8'),{filename:file});
+    test(file+' 复制图片被拒绝时可继续编辑，不上传，不写入回复或日志原图',async t=>{
+        const f=page(t,script);
+        f.w.ClipboardItem=class {constructor(data){this.data=data;}};
+        Object.defineProperty(f.w.navigator,'clipboard',{value:{write:async items=>{
+            assert.equal((await items[0].data['image/png']).type,'image/png');
+            throw new Error('denied');
+        }}});
+        f.paste();
+        await tick();
+        f.find('.photo-copy').click();
+        await tick();
+        assert.match(f.find('.error-box').textContent,/剪贴板/);
+        assert.deepEqual(f.encoded,[[3400,1700,'image/png',undefined]]);
+        assert.equal(f.requests.length,0);
+        assert.equal(f.area.value,'甲乙');
+        assert.equal(f.find('.photo-save').disabled,false);
+    });
+    test(file+' 选图、粘贴和拖放偏好独立，未接管的拖放和文字不受影响',async t=>{
+        const f=page(t,script);
+        const drop=(files)=>{
+            const event=new f.w.Event('drop',{bubbles:true,cancelable:true});
+            event.dataTransfer={files};
+            f.area.dispatchEvent(event);
+            return event.defaultPrevented;
+        };
+        assert.equal(drop([f.file]),false);
+        const change=(key,value)=>{
+            const el=f.doc.querySelector('[data-upload="'+key+'"]');
+            el.value=value;
+            el.dispatchEvent(new f.w.Event('change',{bubbles:true}));
+        };
+        change('pick','edit');
+        change('paste','direct');
+        change('drop','edit');
+        change('preset','custom');
+        change('format','png');
+        change('limit','1920');
+        assert.ok(f.doc.querySelector('.spp-upload-quality').hidden);
+        const picker=f.doc.querySelector('.stickerpp-user-p');
+        Object.defineProperty(picker,'files',{value:[f.file]});
+        picker.dispatchEvent(new f.w.Event('change',{bubbles:true}));
+        assert.equal(f.requests.length,0);
+        await f.finish();
+        assert.deepEqual(f.encoded,[[1920,960,'image/png',undefined]]);
+        f.done();
+        assert.equal(drop([f.file,f.file]),true);
+        assert.equal(drop([]),false);
+        assert.equal(drop([f.file]),true);
+        await tick();
+        f.find('[data-action=cancel]').click();
+        assert.equal(f.requests.length,1);
+        f.paste();
+        assert.equal(f.requests.length,2);
+        assert.equal(f.requests[1].options.data.get('file').name,'private.png');
+        assert.equal(f.encoded.length,1);
+    });
     test(file+' 纯文本粘贴保留原生行为，读取剪贴板条目后取消不发送、不编码',async t=>{
         const f=page(t,script);
         assert.equal(f.paste(f.area,{files:[],items:[{kind:'string',type:'text/plain'}]}),false);
